@@ -12,6 +12,7 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 /** Server-authoritative Fabricator mobile production. */
 final class Factory {
@@ -23,7 +24,7 @@ final class Factory {
     }
     static boolean busy(CompoundTag n){return n.contains("fabOut")||n.getInt("fabLeft")>0;}
     static void clear(CompoundTag n){
-        n.remove("fabOut");n.remove("fabLeft");n.remove("fabHold");n.remove("fabRemain");n.remove("fabReady");n.remove("fabTx");
+        n.remove("fabOut");n.remove("fabLeft");n.remove("fabHold");n.remove("fabRemain");n.remove("fabReady");n.remove("fabTx");n.remove("fabOwner");
     }
     static boolean start(ServerPlayer p,CompoundTag n){
         if(!fabricator(Suit.active(Suit.worn(p)).index())){Suit.message(p,"Fabricator production needs the mobile factory shell");return false;}
@@ -67,6 +68,7 @@ final class Factory {
         n.putInt("heat",Math.min(100,n.getInt("heat")+HEAT));
         n.putLong("fabReady",now+TIME+10);
         n.putString("fabTx",tx);
+        n.putUUID("fabOwner",p.getUUID());
         Suit.save(Suit.worn(p),n);
         Suit.message(p,"Fabricating "+match.result.getHoverName().getString());
         return true;
@@ -100,11 +102,14 @@ final class Factory {
         clear(n);
         persist(p,n);
     }
-    static void restore(ServerPlayer p,CompoundTag n){
+    static void restore(ServerPlayer p,CompoundTag n){restore(p,n,null);}
+    static void restore(ServerPlayer p,CompoundTag n,List<ItemStack> sink){
+        if(!ownsJob(p,n,n.contains("fabTx")?n.getString("fabTx"):null))return;
         if(n.contains("fabHold")){
             for(var stack:loadAll(p,n.getList("fabHold",Tag.TAG_COMPOUND))){
                 if(stack.isEmpty())continue;
-                if(!give(p,stack.copy()))p.drop(stack.copy(),false);
+                if(sink!=null)sink.add(stack.copy());
+                else if(!give(p,stack.copy()))p.drop(stack.copy(),false);
             }
             n.remove("fabHold");
         }
@@ -113,6 +118,20 @@ final class Factory {
         n.remove("fabRemain");
         closeTx(p,n,false);
         persist(p,n);
+    }
+    static boolean ownsJob(ServerPlayer p,CompoundTag n,String txId){
+        if(p==null||n==null)return false;
+        UUID owner=jobOwner(p,n,txId);
+        return owner==null||owner.equals(p.getUUID());
+    }
+    static UUID jobOwner(ServerPlayer p,CompoundTag n,String txId){
+        if(n!=null&&n.hasUUID("fabOwner"))return n.getUUID("fabOwner");
+        if(txId!=null&&!txId.isEmpty()&&p!=null){
+            UUID ledger=Ledger.get(p).ownerOf(txId);
+            if(ledger!=null)return ledger;
+        }
+        if(n!=null&&n.hasUUID("owner"))return n.getUUID("owner");
+        return p==null?null:p.getUUID();
     }
     static void closeTx(ServerPlayer p,CompoundTag n,boolean commit){
         if(!n.contains("fabTx"))return;
@@ -127,6 +146,8 @@ final class Factory {
         for(var stack:p.getInventory().armor)persistSlot(stack,n,serial,false);
         for(var stack:p.getInventory().items)persistSlot(stack,n,serial,false);
         for(var stack:p.getInventory().offhand)persistSlot(stack,n,serial,false);
+        var ender=p.getEnderChestInventory();
+        for(int i=0;i<ender.getContainerSize();i++)persistSlot(ender.getItem(i),n,serial,false);
     }
     static void persistSlot(ItemStack stack,CompoundTag n,java.util.UUID serial,boolean wornFallback){
         if(!(stack.getItem() instanceof Suit))return;

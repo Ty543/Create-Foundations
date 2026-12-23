@@ -31,6 +31,14 @@ final class Depot extends BlockEntity {
         super(Foundry.DEPOT.get(),pos,state);kind=TYPES.indexOf(((Unit)state.getBlock()).role);
     }
     boolean authorized(Player player){return !player.isSpectator()&&player.isAlive()&&player.getUUID().equals(owner);}
+    CompoundTag sourcePayload(ServerPlayer p,ItemStack stack,int slot){
+        if(level==null)return Ledger.suitPayload(p,stack);
+        return Ledger.suitPayload(p,stack,level.dimension().location().toString(),worldPosition,slot);
+    }
+    @Override public void setLevel(Level level){super.setLevel(level);SuitStores.track(this);}
+    @Override public void onLoad(){super.onLoad();SuitStores.track(this);}
+    @Override public void setRemoved(){SuitStores.untrack(this);super.setRemoved();}
+    @Override public void onChunkUnloaded(){SuitStores.untrack(this);super.onChunkUnloaded();}
     @Override protected void saveAdditional(CompoundTag t,HolderLookup.Provider r){
         super.saveAdditional(t,r);
         if(owner!=null)t.putUUID("owner",owner);
@@ -125,7 +133,7 @@ final class Depot extends BlockEntity {
                 ||!Operations.place(p,s.copy(),net.minecraft.world.phys.Vec3.atBottomCenterOf(worldPosition.above()),p.getYRot())){
                 Suit.message(p,"Requires a worn physical frame and overhead space");return false;
             }
-            String tx=Ledger.get(p).begin(p,"hangar_transfer",Ledger.suitPayload(p,s));
+            String tx=Ledger.get(p).begin(p,"hangar_transfer",sourcePayload(p,s,0));
             p.setItemSlot(EquipmentSlot.CHEST,ItemStack.EMPTY);Ledger.get(p).commit(tx);return true;
         }
         var s=Suit.worn(a);
@@ -134,7 +142,7 @@ final class Depot extends BlockEntity {
         switch(key){
             case 1 -> {
                 if(p.getInventory().getFreeSlot()<0)return false;
-                String tx=Ledger.get(p).begin(p,"hangar_transfer",Ledger.suitPayload(p,s));
+                String tx=Ledger.get(p).begin(p,"hangar_transfer",sourcePayload(p,s,0));
                 a.setItemSlot(EquipmentSlot.CHEST,ItemStack.EMPTY);a.discard();
                 if(!p.getInventory().add(s)){Recovery.get(p).store(p,s);Ledger.get(p).rollback(tx);return false;}
                 Ledger.get(p).commit(tx);return true;
@@ -201,7 +209,7 @@ final class Depot extends BlockEntity {
                 if(n.getLong("ready")>p.level().getGameTime())return false;
                 n.putBoolean("on",false);Suit.save(worn,n);
             }
-            String tx=Ledger.get(p).begin(p,"locker_swap",Ledger.suitPayload(p,worn.isEmpty()?stored:worn));
+            String tx=Ledger.get(p).begin(p,"locker_swap",sourcePayload(p,worn.isEmpty()?stored:worn,key));
             p.setItemSlot(EquipmentSlot.CHEST,ItemStack.EMPTY);
             if(!stored.isEmpty()&&!Suit.fit(p,stored,35)){p.setItemSlot(EquipmentSlot.CHEST,worn);Ledger.get(p).rollback(tx);return false;}
             rack.setStackInSlot(key,worn);
@@ -232,7 +240,7 @@ final class Depot extends BlockEntity {
                     if(n.getBoolean("on")||n.contains("shell")){Suit.message(p,"Power down and release the shell first");return false;}
                     int slot=p.getInventory().findSlotMatchingItem(new ItemStack(Foundry.item("plate")));
                     if(slot<0){Suit.message(p,"Carry a plate to refit the selected section");return false;}
-                    String tx=Ledger.get(p).begin(p,"maintenance_swap",Ledger.suitPayload(p,worn));
+                    String tx=Ledger.get(p).begin(p,"maintenance_swap",sourcePayload(p,worn,bayPart));
                     p.getInventory().removeItem(slot,1);
                     n.putInt(Catalog.PARTS.get(bayPart),0);Suit.save(worn,n);
                     Ledger.get(p).commit(tx);

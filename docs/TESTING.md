@@ -70,6 +70,12 @@ Run the commands in the README from the project root with a JDK 21. GameTest run
 | rawSpare | Recover a Fabricator job twice with an uninitialized spare suit in inventory and keep nine iron ingots |
 | offhandRecovery | Move a busy Fabricator suit to the offhand, log out and back in, and refund the job |
 | deathDrop | Drop a busy Fabricator suit into the death vault, respawn, and recover a refunded suit with nine iron ingots |
+| replacementDeath | Kill a Fabricator pilot, restore a replacement player, and deliver the vaulted suit plus nine refunded ingots |
+| interruptedDock | Leave a docked suit in the gantry after an interrupted transfer journal and reconcile without duplicating the serial |
+| pendingSwap | Reject a competing relocation while another request is pending, keep Accept bound to the first actor, and block relocation from overwriting a rescue |
+| foreignJob | Log out a carrier holding another pilot's busy Fabricator suit without refunding the carrier or closing the owner's journal |
+| storedJob | Store a busy Fabricator suit in the ender chest, log out and back in, and keep the job refundable or still journaled |
+| beforeConsume | Replay an unconsumed Fabricator reservation and close it without refunding extra ingots |
 
 The suite calls internal actions with fake players and clears cooldowns when testing a sequence. It does not simulate every input, a real player's travel, shell ability behavior, packet latency, or two networked clients. The machine reload test is an in-memory serialization round trip. The active-system smoke test does not validate each environmental effect. The resource audit checks JSON parsing, internal ingredient references and cycles, geometry counts and dimensions, names, file signatures and packaged bytes. It cannot establish survival balance, visual fit, audio quality or that every external ingredient is accessible.
 
@@ -179,5 +185,23 @@ This checkpoint was recorded on 23 December 2026 from `grok/fix-codex-round2-bug
 The same archive was also exercised with `./gradlew runGameTestServer -PwithTools -PwithFlight` (evidence/gametest-addons.log). It reported 48/48. Archive SHA-256: `3799be020e09fa7e169bb9a4d3fa31f09cc11d16238d5c950a45505d8d1b3646`. Archive size: 1,342,179 bytes.
 
 The five new GameTests cover a second-frame relocation denial that must leave the first approval intact, competing rescue offers, recovery beside an uninitialized spare suit, Fabricator logout while the suit is in the offhand, and death-drop vaulting of a busy Fabricator suit. Pending consent is stored separately from approved relocation and rescue state. Denial clears only the pending request. Recovery scans worn armor, main inventory and offhand. Death recovery refunds a dropped Fabricator job before vaulting, and respawn retrieves vaulted suits before ledger reconciliation. Factory and remote dispatch open the Ledger transaction before consuming inputs or equipping a suit. Motion memories use a concurrent map.
+
+Live client review of consent, two networked clients and the exact Gears & Footsteps pack export remain outstanding.
+
+## Round-3 audit packaged checkpoint
+
+This checkpoint was recorded on 23 December 2026 from `cursor/fix-round3-audit-bugs-27ed` after the independent Codex CLI re-test of `d48129f`. Java 21 ran the five required commands. Every required GameTest suite discovered 54 tests and reported `All 54 required tests passed`.
+
+| Command | Result |
+|---|---|
+| `./gradlew build` | BUILD SUCCESSFUL |
+| `python3 tools/audit.py build/libs/create_foundry-1.21.1-0.1.0-dev.jar` | 11 service lessons, 482 acceptance records, packaged resources match, 60 recipes, 30 rigs, 435 localization keys |
+| `./gradlew runGameTestServer` | 54 tests, all passed. Log: evidence/gametest-base.log |
+| `./gradlew runPackagedTests` | 54 tests, all passed. Archive loaded from build/installed-base/mods. Log: evidence/installed-base.log |
+| `./gradlew runPackagedTests -PwithTools -PwithFlight` | 54 tests, all passed. JEI, Jade, CC: Tweaked and Sable loaded. Log: evidence/installed-addons.log |
+
+Archive SHA-256: `ff06fb5b332c7d05d194cd185a541d0f1128f10a87bdb373fc8ce488bf5ff485`. Archive size: 1,354,135 bytes.
+
+The six new GameTests cover replacement-player death refunds, interrupted dock journal replay, competing relocation and rescue prompts, foreign Fabricator carriers, ender-chest Fabricator jobs, and unconsumed reservation replay. Death recovery vaults Fabricator refunds for the replacement player. Interrupted suit transfers restore a copy only when the serial is gone from players, ender chests, loaded docks, lockers and hangars. Consent rejects a second pending prompt. Fabricator refunds stay with the job owner. Busy suits in ender chests or other loaded stores keep their journal entries. Ledger flush failures are logged.
 
 Live client review of consent, two networked clients and the exact Gears & Footsteps pack export remain outstanding.
