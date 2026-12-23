@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "ABA",
+    "CDC",
+    "ABA"
+  ],
+  "key": {
+    "A": {
+      "item": "create_foundry:plate"
+    },
+    "B": {
+      "item": "create_foundry:circuit"
+    },
+    "C": {
+      "item": "create:brass_sheet"
+    },
+    "D": {
+      "item": "minecraft:anvil"
+    }
+  },
+  "result": {
+    "id": "create_foundry:maintenance",
+    "count": 1
+  }
+}

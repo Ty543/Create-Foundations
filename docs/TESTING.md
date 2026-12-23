@@ -43,6 +43,9 @@ Run the commands in the README from the project root with a JDK 21. GameTest run
 | droneJobs | Deny issuing commands outside Overseer, assign the three units separately and recall all |
 | transferOnce | Check empty source hand after core deployment and count a single returned serial after exit |
 | parallelFactory | Restore two queued orders, dispatch to two separately powered gantries, compare boosted progress, check distinct serials and inspect a damaged export before and after repairs |
+| maintenance | Deny a foreign pilot, require rotation, then charge, clean, repair, paint and refit a worn Gecko at the maintenance bay |
+| emergencyRecovery | List vault frames, reject another pilot, recover one serial, recover the rest and enforce workbench distance |
+| lessonIndex | Confirm the maintenance bay, recovery menu and every specialty module resolve |
 
 The suite calls internal actions with fake players and clears cooldowns when testing a sequence. It does not simulate every input, a real player's travel, shell ability behavior, packet latency, or two networked clients. The machine reload test is an in-memory serialization round trip. The active-system smoke test does not validate each environmental effect. The resource audit checks JSON parsing, internal ingredient references and cycles, geometry counts and dimensions, names, file signatures and packaged bytes. It cannot establish survival balance, visual fit, audio quality or that every external ingredient is accessible.
 

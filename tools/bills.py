@@ -67,7 +67,7 @@ for j,(key,tint,weight,armor,module,material,hint) in enumerate(forms):
     if j>=22:bill['nano_alloy']=2*tier
     totals.append((key,'Build',expand(bill)))
     if j!=22:totals.append((key,'Research',expand({'circuit':4 if j>22 else 1,module:1})))
-for key in ['gantry','arm','frame_post','platform','component_bin','upgrade','locker','workbench','hangar','charging_pad','trial_gate','transmitter','beacon','portable_foundry','suitcase','firmware','blueprint','flux_core','cycle_core']:
+for key in ['gantry','arm','frame_post','platform','component_bin','upgrade','locker','workbench','hangar','charging_pad','trial_gate','transmitter','beacon','portable_foundry','suitcase','firmware','blueprint','flux_core','cycle_core','maintenance']:
     totals.append((key,'Utility',expand({key:1})))
 items=sorted(set().union(*(counts for _,_,counts in totals)))
 with open(docs/'materials.csv','w',newline='') as stream:

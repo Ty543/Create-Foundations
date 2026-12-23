@@ -10,8 +10,19 @@ final class DepotMenu extends AbstractContainerMenu {
     final ContainerData values;
     DepotMenu(int id,Inventory inv,Depot depot){
         super(Foundry.DEPOT_MENU.get(),id);this.depot=depot;
-        values=inv.player.level().isClientSide?new SimpleContainerData(14):new ContainerData(){
+        values=inv.player.level().isClientSide?new SimpleContainerData(23):new ContainerData(){
             public int get(int index){
+                if(index>=14){
+                    var worn=Suit.worn(inv.player);
+                    if(!(worn.getItem() instanceof Suit suit)||!Suit.allowed(worn,inv.player))return 0;
+                    var n=Suit.read(worn);
+                    return switch(index){
+                        case 14->n.getInt("energy");case 15->Power.capacity(suit.form,n);case 16->n.getInt("integrity");
+                        case 17->n.getInt("heat");case 18->inv.player.getInventory().countItem(Foundry.item("plate"));
+                        case 19->depot.bayPart;case 20->Suit.active(worn).index()+1;case 21->n.getInt(Catalog.PARTS.get(depot.bayPart));
+                        default->n.getBoolean("on")?1:0;
+                    };
+                }
                 if(index>=9){
                     var a=depot.display();if(a==null)return 0;
                     var stack=Suit.worn(a);var n=Suit.read(stack);
@@ -26,7 +37,7 @@ final class DepotMenu extends AbstractContainerMenu {
                 default->inv.player.level().hasNeighborSignal(depot.getBlockPos())?1:0;
             };}
             public void set(int index,int value){throw new UnsupportedOperationException("Read-only station state");}
-            public int getCount(){return 14;}
+            public int getCount(){return 23;}
         };
         addDataSlots(values);
         if(depot.kind==0){

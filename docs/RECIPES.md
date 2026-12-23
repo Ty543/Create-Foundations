@@ -36,6 +36,7 @@ Each row lists one production batch. A slash starts another row in the grid and 
 | leg assembly | 1 | crafting shaped | `·A·/BCB/·D·` A = circuit, B = plate, C = spider eye, D = joint |
 | lift chamber | 1 | crafting shaped | `·A·/BCB/·D·` A = circuit, B = plate, C = breeze rod, D = joint |
 | locker | 1 | crafting shaped | `ABA/CDC/ABA` A = plate, B = joint, C = brass sheet, D = chest |
+| maintenance | 1 | crafting shaped | `ABA/CDC/ABA` A = plate, B = circuit, C = brass sheet, D = anvil |
 | manipulator | 1 | crafting shaped | `·A·/BCB/·D·` A = circuit, B = plate, C = piston, D = joint |
 | micro factory | 1 | mechanical crafting | `·ABC·/BDEDB/CFHFC/BDEDB/·CBA·` A = nano alloy, B = reinforced plate, C = servo, D = circuit, E = precision mechanism, F = core, H = crafter |
 | nano alloy | 2 | mixing (heated) | brass ingot + amethyst shard + netherite scrap + redstone + zinc ingot |

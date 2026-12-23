@@ -29,7 +29,13 @@ final class Tutorial implements PonderPlugin {
     @Override public void registerScenes(PonderSceneRegistrationHelper<ResourceLocation> helper){
         helper.forComponents(Foundry.id("gantry"),Foundry.id("arm"),Foundry.id("frame_post"),Foundry.id("component_bin"),Foundry.id("platform"))
             .addStoryBoard("bay",Tutorial::station);
-        for(var form:Catalog.FORMS)helper.forComponents(Foundry.id(form.id()),Foundry.id(form.module())).addStoryBoard("bay",(s,u)->demonstrate(s,u,form));
+        helper.forComponents(Foundry.id("gantry"),Foundry.id("platform")).addStoryBoard("bay",Tutorial::gantryEquip);
+        helper.forComponents(Foundry.id("gantry")).addStoryBoard("bay",Tutorial::docking);
+        helper.forComponents(Foundry.id("hangar"),Foundry.id("platform")).addStoryBoard("bay",Tutorial::contraptions);
+        for(var form:Catalog.FORMS){
+            helper.forComponents(Foundry.id(form.id()),Foundry.id(form.module())).addStoryBoard("bay",(s,u)->demonstrate(s,u,form));
+            helper.forComponents(Foundry.id(form.module())).addStoryBoard("bay",(s,u)->modules(s,u,form));
+        }
         for(var row:lessons){
             var items=new java.util.ArrayList<ResourceLocation>();
             items.add(Foundry.id(row[2]));items.add(Foundry.id(row[3]));
@@ -121,6 +127,83 @@ final class Tutorial implements PonderPlugin {
         s.world().modifyEntity(link,entity->{if(entity instanceof ArmorStand a){var stack=Suit.worn(a);var n=Suit.read(stack);n.putBoolean("open",false);n.putBoolean("on",true);Suit.save(stack,n);}});
         s.rotateCameraY(-20);
         s.overlay().showText(90).text(form.hint()).pointAt(pos.add(0,1,0)).attachKeyFrame();
+        s.idle(95);s.markAsFinished();
+    }
+    static void gantryEquip(SceneBuilder s,SceneBuildingUtil u){
+        s.title("lesson_gantry_equip","Equipping from the gantry");
+        s.configureBasePlate(0,0,5);s.showBasePlate();s.idle(8);
+        s.world().showSection(u.select().layersFrom(1),Direction.DOWN);s.idle(12);
+        var platform=new Vec3(2.5,1.8,3.5);
+        s.overlay().showText(90).text("Finish a frame so it occupies the controller output. Keep rotation connected.").pointAt(new Vec3(2.5,2,2.5));
+        s.idle(95);
+        var stand=s.world().createEntity(level->{
+            var a=new ArmorStand(level,2.5,1,3.5);
+            a.setInvisible(true);a.setNoGravity(true);a.setNoBasePlate(true);
+            var stack=new ItemStack(Foundry.item("falcon"));var n=Suit.read(stack);n.putBoolean("on",true);Suit.save(stack,n);
+            a.setItemSlot(EquipmentSlot.CHEST,stack);return a;
+        });
+        s.rotateCameraY(30);
+        s.overlay().showText(95).text("Stand on the platform with an empty chest slot, then choose Equip.").pointAt(platform).attachKeyFrame();
+        s.idle(100);
+        s.world().modifyEntity(stand,entity->{if(entity instanceof ArmorStand a)a.setPos(2.5,1,3.2);});
+        s.effects().indicateSuccess(u.grid().at(2,1,3));
+        s.overlay().showText(90).text("The gantry fits the output onto the pilot. Shells cannot be worn this way.").pointAt(platform).attachKeyFrame();
+        s.idle(95);s.markAsFinished();
+    }
+    static void modules(SceneBuilder s,SceneBuildingUtil u,Catalog.Form form){
+        s.title("lesson_modules_"+form.id(),form.module().replace('_',' ').toUpperCase(java.util.Locale.ROOT)+" modules");
+        s.configureBasePlate(0,0,5);s.showBasePlate();s.idle(6);
+        s.world().showSection(u.select().position(2,1,2),Direction.DOWN);s.idle(10);
+        var gantry=new Vec3(2.5,2,2.5);
+        s.world().createItemEntity(new Vec3(2.5,3,2.5),Vec3.ZERO,new ItemStack(Foundry.item(form.module()),form.modules()));
+        s.overlay().showText(90).text("Research consumes one "+form.module().replace('_',' ')+" and "+(form.shell()?4:1)+" circuit"+(form.shell()?"s":"")+".").pointAt(gantry);
+        s.idle(95);
+        s.rotateCameraY(25);
+        s.overlay().showText(95).text("Assembly then spends "+form.modules()+" specialty module"+(form.modules()==1?"":"s")+" with the shared frame bill.").pointAt(gantry).attachKeyFrame();
+        s.idle(100);
+        s.overlay().showText(90).text("Keep the matching modules in the nine controller inputs before Build.").pointAt(gantry).attachKeyFrame();
+        s.idle(95);s.markAsFinished();
+    }
+    static void docking(SceneBuilder s,SceneBuildingUtil u){
+        s.title("lesson_docking","Docking a worn frame");
+        s.configureBasePlate(0,0,5);s.showBasePlate();s.idle(8);
+        s.world().showSection(u.select().layersFrom(1),Direction.DOWN);s.idle(12);
+        var stand=s.world().createEntity(level->{
+            var a=new ArmorStand(level,2.5,1,3.5);
+            a.setInvisible(true);a.setNoGravity(true);a.setNoBasePlate(true);
+            var stack=new ItemStack(Foundry.item("manta"));var n=Suit.read(stack);n.putBoolean("on",false);Suit.save(stack,n);
+            a.setItemSlot(EquipmentSlot.CHEST,stack);return a;
+        });
+        s.overlay().showText(90).text("Wear the frame and open the gantry with an empty output and no active job.").pointAt(new Vec3(2.5,2,2.5));
+        s.idle(95);
+        s.world().modifyEntity(stand,entity->{if(entity instanceof ArmorStand a)a.setItemSlot(EquipmentSlot.CHEST,ItemStack.EMPTY);});
+        s.rotateCameraY(-25);
+        s.overlay().showText(95).text("Choose Dock. The worn suit moves into the controller output.").pointAt(new Vec3(2.5,2.2,2.5)).attachKeyFrame();
+        s.idle(100);
+        s.effects().indicateSuccess(u.grid().at(2,1,2));
+        s.overlay().showText(90).text("Rotation charges the docked frame and consumes spare plates for repairs.").pointAt(new Vec3(2.5,2,2.5)).attachKeyFrame();
+        s.idle(95);s.markAsFinished();
+    }
+    static void contraptions(SceneBuilder s,SceneBuildingUtil u){
+        s.title("lesson_contraptions","Docking on a moving hangar");
+        s.configureBasePlate(0,0,5);s.showBasePlate();s.idle(8);
+        var hangar=new net.minecraft.core.BlockPos(3,1,2);
+        s.world().setBlock(hangar,Foundry.block("hangar").defaultBlockState(),false);
+        s.world().showSection(u.select().position(hangar),Direction.DOWN);s.idle(12);
+        s.overlay().showText(90).text("Place a Create seat beside the hangar before assembling the contraption.").pointAt(hangar.getCenter());
+        s.idle(95);
+        var rider=s.world().createEntity(level->{
+            var a=new ArmorStand(level,3.5,1,2.5);
+            a.setInvisible(true);a.setNoGravity(true);a.setNoBasePlate(true);
+            var stack=new ItemStack(Foundry.item("falcon"));var n=Suit.read(stack);n.putBoolean("on",true);Suit.save(stack,n);
+            a.setItemSlot(EquipmentSlot.CHEST,stack);return a;
+        });
+        s.rotateCameraY(40);
+        s.overlay().showText(95).text("Wear a suit and use the moving hangar. An empty adjacent seat takes the pilot.").pointAt(hangar.above().getCenter()).attachKeyFrame();
+        s.idle(100);
+        s.world().modifyEntity(rider,entity->{if(entity instanceof ArmorStand a)a.setPos(3.5,1.4,2.5);});
+        s.effects().indicateSuccess(hangar);
+        s.overlay().showText(90).text("The hangar does not steer the vehicle. Keep a free seat and a loaded contraption.").pointAt(hangar.getCenter()).attachKeyFrame();
         s.idle(95);s.markAsFinished();
     }
 }

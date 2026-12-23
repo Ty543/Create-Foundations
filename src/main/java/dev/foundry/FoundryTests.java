@@ -306,6 +306,51 @@ public class FoundryTests {
             h.succeed();
         });
     }
+    @GameTest(template="bay") public static void maintenance(GameTestHelper h){
+        var p=pilot(h,"machinist");Works w=h.getBlockEntity(UNIT);w.claim(p);
+        var pos=UNIT.east();h.setBlock(pos,Foundry.block("maintenance"));Depot d=h.getBlockEntity(pos);d.owner=p.getUUID();
+        var frame=new ItemStack(Foundry.item("gecko"));Suit.fit(p,frame,0);
+        var n=Suit.read(frame);n.putInt("integrity",60);n.putInt("energy",40);n.putInt("heat",40);n.putInt("helmet",30);Suit.save(frame,n);
+        p.getInventory().add(new ItemStack(Foundry.item("plate"),2));
+        h.assertTrue(!d.action(pilot(h,"intruder"),0),"Other pilot used the bay");
+        h.assertTrue(!d.action(p,0),"Repair ran without rotation");
+        h.setBlock(1,2,2,AllBlocks.CREATIVE_MOTOR.getDefaultState().setValue(DirectionalBlock.FACING,Direction.EAST));
+        h.runAfterDelay(20,()->{
+            h.assertTrue(d.action(p,1)&&Suit.read(frame).getInt("energy")>40,"Charge failed");
+            h.assertTrue(d.action(p,2)&&Suit.read(frame).getInt("heat")<40,"Clean failed");
+            h.assertTrue(d.action(p,0)&&Suit.read(frame).getInt("integrity")==75,"Repair failed");
+            h.assertTrue(d.action(p,5)&&d.bayPart==1,"Section cycle");
+            h.assertTrue(d.action(p,3)&&Suit.read(frame).getInt("color1")==1,"Paint failed");
+            n.putInt("helmet",20);Suit.save(frame,n);d.bayPart=0;
+            h.assertTrue(d.action(p,6)&&Suit.read(frame).getInt("helmet")==0,"Refit failed");
+            h.succeed();
+        });
+    }
+    @GameTest(template="bay") public static void emergencyRecovery(GameTestHelper h){
+        var p=pilot(h,"castaway");var other=pilot(h,"visitor");
+        var first=new ItemStack(Foundry.item("falcon"));Suit.init(first,p);
+        var second=new ItemStack(Foundry.item("manta"));Suit.init(second,p);
+        var recovery=Recovery.get(p);
+        recovery.store(p,first);recovery.store(p,second);recovery.store(p,first.copy());
+        h.assertTrue(recovery.pending(p).size()==2,"Vault listing lost a serial or kept a duplicate");
+        var serial=Suit.read(first).getUUID("serial").toString();
+        h.assertTrue(recovery.retrieveSerial(other,serial)==false&&recovery.pending(p).size()==2,"Foreign recovery succeeded");
+        h.assertTrue(recovery.retrieveSerial(p,serial)&&FoundryApi.serial(p.getInventory().getItem(0)).equals(FoundryApi.serial(first)),"Selected recovery failed");
+        h.assertTrue(recovery.retrieve(p)==1&&recovery.pending(p).isEmpty(),"Remaining vault frame stuck");
+        var bench=UNIT.above(4);h.setBlock(bench,Foundry.block("workbench"));
+        p.moveTo(h.absolutePos(bench).above(),0,0);
+        var menu=new RecoveryMenu(1,p.getInventory(),h.absolutePos(bench));
+        h.assertTrue(menu.stillValid(p),"Recovery menu rejected the workbench");
+        p.moveTo(h.absolutePos(bench).offset(16,0,0),0,0);
+        h.assertTrue(!menu.stillValid(p),"Recovery menu ignored distance");
+        h.succeed();
+    }
+    @GameTest(template="bay") public static void lessonIndex(GameTestHelper h){
+        h.assertTrue(Foundry.block("maintenance")!=null&&Foundry.item("maintenance")!=Items.AIR,"Maintenance bay missing");
+        h.assertTrue(Foundry.RECOVERY_MENU.get()!=null,"Recovery menu missing");
+        for(var form:Catalog.FORMS)h.assertTrue(Foundry.item(form.module())!=Items.AIR,"Missing module "+form.module());
+        h.succeed();
+    }
     @GameTest(template="bay") public static void motionCues(GameTestHelper h){
         var idle=Motion.classify(sample(0,false,true,0,0,0,0,0,0,0,0,0,0,0,0,0,0));
         h.assertTrue(idle.active("idle")&&idle.pose().equals("idle"),"Idle cue");

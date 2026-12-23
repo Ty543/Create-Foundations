@@ -38,7 +38,7 @@ public final class Client {
     static final KeyMapping FLIGHT=key("flight",GLFW.GLFW_KEY_UNKNOWN),ROLL=key("roll",GLFW.GLFW_KEY_UNKNOWN);
     static final KeyMapping WHEEL=key("wheel",GLFW.GLFW_KEY_G),DRIVE=key("power",GLFW.GLFW_KEY_SEMICOLON),EDITOR=key("editor",GLFW.GLFW_KEY_J);
     @SubscribeEvent public static void keys(RegisterKeyMappingsEvent e){e.register(OPTICS);e.register(FLIGHT);e.register(ROLL);e.register(WHEEL);e.register(DRIVE);e.register(EDITOR);}
-    @SubscribeEvent public static void menus(RegisterMenuScreensEvent e){e.register(Foundry.CONSOLE.get(),Workshop::new);e.register(Foundry.DEPOT_MENU.get(),DepotScreen::new);}
+    @SubscribeEvent public static void menus(RegisterMenuScreensEvent e){e.register(Foundry.CONSOLE.get(),Workshop::new);e.register(Foundry.DEPOT_MENU.get(),DepotScreen::new);e.register(Foundry.RECOVERY_MENU.get(),RecoveryScreen::new);}
     @SubscribeEvent public static void add(EntityRenderersEvent.AddLayers e){
         Rig.parts.clear();
         for(var skin:e.getSkins()){
