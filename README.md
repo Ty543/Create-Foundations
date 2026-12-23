@@ -184,3 +184,5 @@ Enable Inspection to withhold automated exports until the item has a valid seria
 These targets place the built JAR in a dedicated test mods folder under build/installed-base or build/installed-addons. The launcher uses the NeoForge development runtime and explicitly excludes the Foundry class and resource directories. Check the mod list and the test count in the log. Running these in new project copies prevents unrelated world or mod changes from affecting the test. The source archive includes the existing generated assets. To build a new local development distribution from a clean Git checkout, run the build and tests, then `python3 tools/distribute.py ../distribution`. The packaging tool requires Git history and packages the evidence already committed to that revision. It does not generate new evidence.
 
 See [contributing](CONTRIBUTING.md) for parallel development and review. The [assembly recording](evidence/strider-assembly.mp4) and [orders screen](evidence/orders.png) show the development build in Minecraft.
+
+Hosted in [Create-Foundations](https://github.com/Ty543/Create-Foundations).
