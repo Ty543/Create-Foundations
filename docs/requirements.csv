@@ -480,3 +480,4 @@ recipe-transmitter,Produce transmitter without prototype access,Partial,data/cre
 recipe-trial_gate,Produce trial_gate without prototype access,Partial,data/create_foundry/recipe/trial_gate.json,tools/audit.py,In-game survival run pending
 recipe-flux_core,Produce flux_core without prototype access,Partial,data/create_foundry/recipe/flux_core.json,tools/audit.py,In-game survival run pending
 recipe-cycle_core,Produce cycle_core without prototype access,Partial,data/create_foundry/recipe/cycle_core.json,tools/audit.py,In-game survival run pending
+recipe-maintenance,Produce maintenance without prototype access,Partial,data/create_foundry/recipe/maintenance.json,tools/audit.py,In-game survival run pending

@@ -164,6 +164,7 @@ All of these are shaped grid recipes. Spaces represent empty cells. Read each pa
 | Locker | ABA/CDC/ABA | Plate | Joint | Brass sheet | Chest |
 | Trial gate | ABA/CDC/ABA | Plate | Electron tube | Circuit | Target |
 | Transmitter | ` A /BCB/DDD` | Lightning rod | Electron tube | Core | Brass sheet |
+| Maintenance bay | ABA/CDC/ABA | Plate | Circuit | Brass sheet | Anvil |
 
 For chassis-specific operation and limitations, see the [field guide](docs/FIELD-GUIDE.md).
 

@@ -7,6 +7,13 @@ base=Path('src/main/resources/data/create_foundry/recipe')
 docs=Path('docs')
 recipes={}
 rows=[]
+def ident(ingredient):
+    if 'item' in ingredient:return ingredient['item']
+    if 'tag' in ingredient:return '#'+ingredient['tag']
+    raise KeyError(ingredient)
+def label(value):
+    if value.startswith('#'):return value[1:]
+    return value.split(':')[1].replace('_',' ')
 for path in sorted(base.glob('*.json')):
     src=json.loads(path.read_text())
     method=src['type'].split(':')[1].replace('_',' ')
@@ -15,24 +22,24 @@ for path in sorted(base.glob('*.json')):
         pattern='/'.join(src['pattern']).replace(' ','·')
         mapping=src['key']
         for letter,ingredient in mapping.items():
-            inputs[ingredient['item']]+=pattern.count(letter)
-        detail='\u0060'+pattern+'\u0060 '+', '.join(k+' = '+x['item'].split(':')[1].replace('_',' ') for k,x in mapping.items())
+            inputs[ident(ingredient)]+=pattern.count(letter)
+        detail='\u0060'+pattern+'\u0060 '+', '.join(k+' = '+label(ident(x)) for k,x in mapping.items())
         result=src['result']
     elif 'sequence' in src:
         result=src['results'][0]
-        inputs[src['ingredient']['item']]+=1
+        inputs[ident(src['ingredient'])]+=1
         sequence=[]
         for op in src['sequence']:
             if op['type']=='create:pressing':sequence.append('press')
             else:
-                item=op['ingredients'][1]['item']
-                sequence.append('deploy '+item.split(':')[1].replace('_',' '))
+                item=ident(op['ingredients'][1])
+                sequence.append('deploy '+label(item))
                 inputs[item]+=src['loops']
         detail='Start with one joint. Repeat '+str(src['loops'])+' times in this order. '+' → '.join(sequence)
     else:
         result=src['results'][0]
-        inputs.update(ingredient['item'] for ingredient in src['ingredients'])
-        detail=' + '.join(i.split(':')[1].replace('_',' ') for i in inputs.elements())
+        inputs.update(ident(ingredient) for ingredient in src['ingredients'])
+        detail=' + '.join(label(i) for i in inputs.elements())
         if 'heat_requirement' in src:method+=' ('+src['heat_requirement']+')'
     assert result['id']=='create_foundry:'+path.stem
     recipes[result['id']]=(result['count'],inputs)

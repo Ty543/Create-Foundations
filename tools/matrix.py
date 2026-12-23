@@ -128,7 +128,7 @@ for line in Path('design/lessons.tsv').read_text().splitlines():
     code,title,station,part,form,*steps=line.split('\t')
     row('SERVICE-'+code,title+' — '+ ' '.join(steps),'Tutorial, design/lessons.tsv, '+station+', '+part,'storage_lesson3.png' if code=='storage' else '','Verify in-game playback and pointing for each step')
 row('ASSET-drone-geometry','Render 3D uplink as a controllable drone','models/item/uplink.json, tools/assets.py','project.png placed.png','Review first-person occlusion, interpolation and orientation')
-for key in ['locker','transmitter','trial_gate','flux_core','cycle_core']:
+for key in ['locker','transmitter','trial_gate','flux_core','cycle_core','maintenance']:
     row('recipe-'+key,'Produce '+key+' without prototype access','data/create_foundry/recipe/'+key+'.json','tools/audit.py','In-game survival run pending')
 with open('docs/requirements.csv','w',newline='') as f:
     out=csv.writer(f);out.writerow(['ID','Acceptance target','Status','Relevant source or assets','Evidence (relative to evidence/ unless noted)','Limitations']);out.writerows(rows)

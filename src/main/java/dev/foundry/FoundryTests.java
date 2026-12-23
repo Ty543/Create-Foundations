@@ -349,6 +349,11 @@ public class FoundryTests {
         h.assertTrue(Foundry.block("maintenance")!=null&&Foundry.item("maintenance")!=Items.AIR,"Maintenance bay missing");
         h.assertTrue(Foundry.RECOVERY_MENU.get()!=null,"Recovery menu missing");
         for(var form:Catalog.FORMS)h.assertTrue(Foundry.item(form.module())!=Items.AIR,"Missing module "+form.module());
+        try(var in=Tutorial.class.getResourceAsStream("/assets/create_foundry/lang/en_us.json")){
+            var lang=new String(in.readAllBytes(),java.nio.charset.StandardCharsets.UTF_8);
+            for(String key:new String[]{"lesson_gantry_equip","lesson_modules_falcon","lesson_docking","lesson_contraptions","lesson_maintenance"})
+                h.assertTrue(lang.contains("create_foundry.ponder."+key+".header"),"Missing Ponder lesson "+key);
+        }catch(java.io.IOException e){throw new RuntimeException(e);}
         h.succeed();
     }
     @GameTest(template="bay") public static void motionCues(GameTestHelper h){
