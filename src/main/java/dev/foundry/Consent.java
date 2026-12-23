@@ -10,12 +10,20 @@ import java.util.UUID;
 /** Server-authoritative rescue and suit-relocation consent. */
 final class Consent {
     static final int WINDOW=300;
+    static final String PENDING_KIND="foundry_pending_kind";
+    static final String PENDING_ACTOR="foundry_pending_actor";
+    static final String PENDING_SUIT="foundry_pending_suit";
+    static final String PENDING_UNTIL="foundry_pending_until";
+    static final String APPROVED_RELOCATOR="foundry_approved_relocator";
+    static final String APPROVED_SUIT="foundry_approved_suit";
+    static final String APPROVED_UNTIL="foundry_approved_until";
+    static final String APPROVED_RESCUER="foundry_approved_rescuer";
+    static final String APPROVED_RESCUE_UNTIL="foundry_approved_rescue_until";
+    /** Legacy aliases retained so in-flight worlds and existing tests keep working. */
     static final String RESCUER="foundry_rescuer";
-    static final String UNTIL="foundry_until";
+    static final String UNTIL=PENDING_UNTIL;
     static final String KIND="foundry_consent";
     static final String SUIT="foundry_suit_serial";
-    static final String APPROVED_RELOCATOR="foundry_approved_relocator";
-    static final String APPROVED_RESCUER="foundry_approved_rescuer";
     static void offerRescue(ServerPlayer rescuer){
         var world=rescuer.serverLevel();
         if(rescuer.isPassenger()){rescuer.stopRiding();Suit.message(rescuer,"Dismounted");return;}
@@ -23,7 +31,15 @@ final class Consent {
             .stream().min(Comparator.comparingDouble(q->q.distanceToSqr(rescuer))).orElse(null);
         if(target==null){Suit.message(rescuer,"No nearby pilot");return;}
         if(target.isPassenger()||rescuer.isVehicle()){Suit.message(rescuer,"Finish the current ride first");return;}
-        write(target,rescuer.getUUID(),"rescue",null,world.getGameTime()+WINDOW);
+        expire(target);
+        if(pending(target)){
+            UUID current=pendingActor(target.getPersistentData());
+            if(current!=null&&!current.equals(rescuer.getUUID())){
+                Suit.message(rescuer,"That pilot already has a pending request");
+                return;
+            }
+        }
+        writePending(target,rescuer.getUUID(),"rescue",null,world.getGameTime()+WINDOW);
         target.sendSystemMessage(Component.literal(rescuer.getScoreboardName()+" offers transport. Accept within 15 seconds, or deny."));
         Suit.message(target,"Rescue offer from "+rescuer.getScoreboardName()+" — Accept or Deny");
         Suit.message(rescuer,"Transport offered to "+target.getScoreboardName());
@@ -38,7 +54,7 @@ final class Consent {
             Suit.message(actor,"Suit owner must consent while online");
             return false;
         }
-        write(target,actor.getUUID(),kind,n.hasUUID("serial")?n.getUUID("serial"):null,actor.serverLevel().getGameTime()+WINDOW);
+        writePending(target,actor.getUUID(),kind,n.hasUUID("serial")?n.getUUID("serial"):null,actor.serverLevel().getGameTime()+WINDOW);
         target.sendSystemMessage(Component.literal(actor.getScoreboardName()+" asks to relocate your frame. Accept within 15 seconds, or deny."));
         Suit.message(target,"Relocation request from "+actor.getScoreboardName()+" — Accept or Deny");
         Suit.message(actor,"Waiting for "+target.getScoreboardName()+" to consent");
@@ -53,17 +69,22 @@ final class Consent {
         expire(target);
         var data=target.getPersistentData();
         UUID approved=approvedRelocator(data);
+        UUID suit=approvedSuit(data);
         return approved!=null&&approved.equals(actor.getUUID())
-            &&data.hasUUID(SUIT)&&data.getUUID(SUIT).equals(n.getUUID("serial"))
-            &&actor.serverLevel().getGameTime()<=data.getLong("foundry_relocate_until");
+            &&suit!=null&&suit.equals(n.getUUID("serial"))
+            &&actor.serverLevel().getGameTime()<=approvedUntil(data);
     }
     static boolean acceptedRescue(ServerPlayer rider,ServerPlayer rescuer){
         if(rider==null||rescuer==null)return false;
         expire(rider);
         var data=rider.getPersistentData();
-        if(!"rescue".equals(data.getString(KIND))||rider.serverLevel().getGameTime()>data.getLong(UNTIL))return false;
-        UUID pending=data.hasUUID(RESCUER)?data.getUUID(RESCUER):null;
-        return pending!=null&&pending.equals(rescuer.getUUID());
+        if(pending(rider)&&"rescue".equals(pendingKind(data))){
+            UUID pending=pendingActor(data);
+            return pending!=null&&pending.equals(rescuer.getUUID());
+        }
+        UUID approved=approvedRescuer(data);
+        return approved!=null&&approved.equals(rescuer.getUUID())
+            &&rider.serverLevel().getGameTime()<=approvedRescueUntil(data);
     }
     static void respond(ServerPlayer player,int action){
         expire(player);
@@ -72,7 +93,7 @@ final class Consent {
         if(!pending(player)){Suit.message(player,"No pending consent request");return;}
         UUID from=pendingActor(data);
         var other=lookup(player,from);
-        String kind=data.getString(KIND);
+        String kind=pendingKind(data);
         if(action==192){
             clearPending(player);
             Suit.message(player,"Request denied");
@@ -87,6 +108,7 @@ final class Consent {
                 clearPending(player);Suit.message(player,"Rescue offer expired or blocked");return;
             }
             data.putUUID(APPROVED_RESCUER,from);
+            data.putLong(APPROVED_RESCUE_UNTIL,player.serverLevel().getGameTime()+WINDOW);
             clearPending(player);
             if(!player.startRiding(rescuer,true)||player.getVehicle()!=rescuer){
                 player.moveTo(rescuer.getX(),rescuer.getY(),rescuer.getZ(),player.getYRot(),player.getXRot());
@@ -99,7 +121,11 @@ final class Consent {
             if(from==null){clearPending(player);Suit.message(player,"Relocation request expired or blocked");return;}
             data.putUUID(APPROVED_RELOCATOR,from);
             data.putUUID("foundry_relocator",from);
-            data.putLong("foundry_relocate_until",player.serverLevel().getGameTime()+WINDOW);
+            if(data.hasUUID(PENDING_SUIT))data.putUUID(APPROVED_SUIT,data.getUUID(PENDING_SUIT));
+            else data.remove(APPROVED_SUIT);
+            long until=player.serverLevel().getGameTime()+WINDOW;
+            data.putLong(APPROVED_UNTIL,until);
+            data.putLong("foundry_relocate_until",until);
             Suit.message(player,"Relocation approved for 15 seconds");
             if(other!=null)Suit.message(other,player.getScoreboardName()+" approved frame relocation");
             clearPending(player);
@@ -108,7 +134,7 @@ final class Consent {
     static void acceptRide(ServerPlayer player){
         expire(player);
         var data=player.getPersistentData();
-        if(!pending(player)||!"rescue".equals(data.getString(KIND)))return;
+        if(!pending(player)||!"rescue".equals(pendingKind(data)))return;
         UUID from=pendingActor(data);
         var other=lookup(player,from);
         if(other instanceof ServerPlayer rescuer&&acceptedRescue(player,rescuer))respond(player,191);
@@ -125,7 +151,8 @@ final class Consent {
             Suit.message(owner,"Passenger released");
             return;
         }
-        if(pending(owner)||approvedRelocator(owner.getPersistentData())!=null||owner.getPersistentData().hasUUID(APPROVED_RESCUER)){
+        var data=owner.getPersistentData();
+        if(pending(owner)||approvedRelocator(data)!=null||approvedRescuer(data)!=null){
             clear(owner);
             Suit.message(owner,"Consent override cleared");
             return;
@@ -135,33 +162,39 @@ final class Consent {
     static void expire(ServerPlayer player){
         var data=player.getPersistentData();
         long now=player.serverLevel().getGameTime();
-        if(data.contains(UNTIL)&&now>data.getLong(UNTIL)){
+        if(pendingUntil(data)>0&&now>pendingUntil(data)){
             boolean had=pending(player);
             clearPending(player);
             if(had)Suit.message(player,"Consent request expired");
         }
-        if(data.contains("foundry_relocate_until")&&now>data.getLong("foundry_relocate_until")){
-            data.remove(APPROVED_RELOCATOR);data.remove("foundry_relocator");data.remove("foundry_relocate_until");
+        if(approvedUntil(data)>0&&now>approvedUntil(data)){
+            data.remove(APPROVED_RELOCATOR);data.remove(APPROVED_SUIT);data.remove(APPROVED_UNTIL);
+            data.remove("foundry_relocator");data.remove("foundry_relocate_until");
             if(!pending(player))data.remove(SUIT);
+        }
+        if(approvedRescueUntil(data)>0&&now>approvedRescueUntil(data)){
+            data.remove(APPROVED_RESCUER);data.remove(APPROVED_RESCUE_UNTIL);
         }
     }
     static boolean pending(ServerPlayer player){
         var data=player.getPersistentData();
-        return pendingActor(data)!=null&&player.serverLevel().getGameTime()<=data.getLong(UNTIL);
+        return pendingActor(data)!=null&&player.serverLevel().getGameTime()<=pendingUntil(data);
     }
     static boolean tryStand(ServerPlayer actor,ArmorStand stand,ItemStack stack){
         if(Suit.allowed(stack,actor)||acceptedSuit(actor,stack))return true;
         requestSuit(actor,stack,"suit");
         return false;
     }
-    static void write(ServerPlayer target,UUID from,String kind,UUID serial,long until){
+    static void writePending(ServerPlayer target,UUID from,String kind,UUID serial,long until){
         var data=target.getPersistentData();
+        data.putUUID(PENDING_ACTOR,from);
+        data.putLong(PENDING_UNTIL,until);
+        data.putString(PENDING_KIND,kind);
+        if(serial!=null)data.putUUID(PENDING_SUIT,serial);else data.remove(PENDING_SUIT);
         if("rescue".equals(kind))data.putUUID(RESCUER,from);
         else data.putUUID("foundry_relocator",from);
-        data.putLong(UNTIL,until);
+        data.putLong("foundry_until",until);
         data.putString(KIND,kind);
-        if(serial!=null)data.putUUID(SUIT,serial);
-        else if(!data.contains("foundry_relocate_until"))data.remove(SUIT);
     }
     static ServerPlayer lookup(ServerPlayer player,java.util.UUID id){
         if(id==null)return null;
@@ -176,26 +209,54 @@ final class Consent {
         clearPending(player);
         var data=player.getPersistentData();
         data.remove(SUIT);
-        data.remove(APPROVED_RELOCATOR);data.remove(APPROVED_RESCUER);
+        data.remove(APPROVED_RELOCATOR);data.remove(APPROVED_SUIT);data.remove(APPROVED_UNTIL);
+        data.remove(APPROVED_RESCUER);data.remove(APPROVED_RESCUE_UNTIL);
         data.remove("foundry_relocator");data.remove("foundry_relocate_until");
     }
     static void clearPending(ServerPlayer player){
         var data=player.getPersistentData();
-        data.remove(RESCUER);data.remove(UNTIL);data.remove(KIND);
-        if(!data.contains("foundry_relocate_until")){
-            data.remove("foundry_relocator");
-            if(!data.hasUUID(APPROVED_RELOCATOR))data.remove(SUIT);
-        }
+        data.remove(PENDING_KIND);data.remove(PENDING_ACTOR);data.remove(PENDING_SUIT);data.remove(PENDING_UNTIL);
+        data.remove(RESCUER);data.remove("foundry_until");data.remove(KIND);
+        if(approvedRelocator(data)==null)data.remove("foundry_relocator");
+    }
+    static String pendingKind(CompoundTag data){
+        if(data.contains(PENDING_KIND))return data.getString(PENDING_KIND);
+        return data.getString(KIND);
     }
     static UUID pendingActor(CompoundTag data){
+        if(data.hasUUID(PENDING_ACTOR))return data.getUUID(PENDING_ACTOR);
         if("rescue".equals(data.getString(KIND))&&data.hasUUID(RESCUER))return data.getUUID(RESCUER);
-        if(data.getString(KIND).startsWith("suit")&&data.hasUUID("foundry_relocator"))return data.getUUID("foundry_relocator");
+        if(data.getString(KIND).startsWith("suit")&&data.hasUUID("foundry_relocator")&&!data.contains(APPROVED_UNTIL)&&!data.contains("foundry_relocate_until"))
+            return data.getUUID("foundry_relocator");
         return null;
+    }
+    static long pendingUntil(CompoundTag data){
+        if(data.contains(PENDING_UNTIL))return data.getLong(PENDING_UNTIL);
+        if(data.contains("foundry_until"))return data.getLong("foundry_until");
+        return 0;
     }
     static UUID approvedRelocator(CompoundTag data){
         if(data.hasUUID(APPROVED_RELOCATOR))return data.getUUID(APPROVED_RELOCATOR);
-        if(data.hasUUID("foundry_relocator")&&data.contains("foundry_relocate_until")&&!data.contains(KIND))
+        if(data.hasUUID("foundry_relocator")&&data.contains("foundry_relocate_until")&&!data.contains(KIND)&&!data.contains(PENDING_KIND))
             return data.getUUID("foundry_relocator");
         return null;
+    }
+    static UUID approvedSuit(CompoundTag data){
+        if(data.hasUUID(APPROVED_SUIT))return data.getUUID(APPROVED_SUIT);
+        if(data.hasUUID(SUIT)&&approvedRelocator(data)!=null)return data.getUUID(SUIT);
+        return null;
+    }
+    static long approvedUntil(CompoundTag data){
+        if(data.contains(APPROVED_UNTIL))return data.getLong(APPROVED_UNTIL);
+        if(data.contains("foundry_relocate_until"))return data.getLong("foundry_relocate_until");
+        return 0;
+    }
+    static UUID approvedRescuer(CompoundTag data){
+        if(data.hasUUID(APPROVED_RESCUER))return data.getUUID(APPROVED_RESCUER);
+        return null;
+    }
+    static long approvedRescueUntil(CompoundTag data){
+        if(data.contains(APPROVED_RESCUE_UNTIL))return data.getLong(APPROVED_RESCUE_UNTIL);
+        return data.hasUUID(APPROVED_RESCUER)?Long.MAX_VALUE:0;
     }
 }

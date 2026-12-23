@@ -22,8 +22,9 @@ final class Dispatch {
             Suit.message(p,"Linked gantry must be assembled, loaded, powered and idle");return;
         }
         var dock=w.inventory.getStackInSlot(9);var worn=Suit.worn(p);
-        if(worn.isEmpty()&&dock.getItem() instanceof Suit a&&!a.form.shell()&&Suit.allowed(dock,p)&&Suit.fit(p,dock.copy(),45)){
+        if(worn.isEmpty()&&dock.getItem() instanceof Suit a&&!a.form.shell()&&Suit.allowed(dock,p)){
             String tx=Ledger.get(p).begin(p,"suit_transfer",Ledger.suitPayload(p,dock));
+            if(!Suit.fit(p,dock.copy(),45)){Ledger.get(p).rollback(tx);Suit.message(p,"One endpoint must be empty. Return outer shells first.");return;}
             w.inventory.setStackInSlot(9,ItemStack.EMPTY);Ledger.get(p).commit(tx);
             Ledger.get(p).flush(p.getServer());
         }else if(dock.isEmpty()&&worn.getItem() instanceof Suit&&Suit.allowed(worn,p)&&!Suit.read(worn).contains("shell")&&p.containerMenu==p.inventoryMenu){

@@ -44,7 +44,7 @@ final class Motion {
             case "nano-retract"->retract>0;case "reform"->reform>0;case "ejection"->eject>0;
             case "cloak"->cloak>0;case "heat"->heat>0;default->false;};}
     }
-    private static final Map<UUID,Memory> MEMORIES=new HashMap<>();
+    private static final Map<UUID,Memory> MEMORIES=new java.util.concurrent.ConcurrentHashMap<>();
     static Memory memory(LivingEntity pilot){return MEMORIES.computeIfAbsent(pilot.getUUID(),id->new Memory());}
     static void forget(UUID id){if(id!=null)MEMORIES.remove(id);}
     static void clear(){MEMORIES.clear();}

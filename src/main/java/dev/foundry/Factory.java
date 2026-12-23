@@ -51,7 +51,14 @@ final class Factory {
             Suit.message(p,"Factory could not reserve inputs");
             return false;
         }
-        if(!consume(p,match.taken)){Suit.message(p,"Inputs changed");return false;}
+        var payload=new CompoundTag();payload.put("fabHold",hold);payload.put("fabOut",out);
+        if(!remain.isEmpty())payload.put("fabRemain",remain);
+        String tx=Ledger.get(p).begin(p,"factory_reserve",payload);
+        if(!consume(p,match.taken)){
+            Ledger.get(p).rollback(tx);
+            Suit.message(p,"Inputs changed");
+            return false;
+        }
         n.put("fabOut",out);
         n.put("fabHold",hold);
         if(!remain.isEmpty())n.put("fabRemain",remain);else n.remove("fabRemain");
@@ -59,9 +66,7 @@ final class Factory {
         n.putInt(key,n.getInt(key)-COST);
         n.putInt("heat",Math.min(100,n.getInt("heat")+HEAT));
         n.putLong("fabReady",now+TIME+10);
-        var payload=new CompoundTag();payload.put("fabHold",n.get("fabHold"));payload.put("fabOut",n.get("fabOut"));
-        if(n.contains("fabRemain"))payload.put("fabRemain",n.get("fabRemain"));
-        n.putString("fabTx",Ledger.get(p).begin(p,"factory_reserve",payload));
+        n.putString("fabTx",tx);
         Suit.save(Suit.worn(p),n);
         Suit.message(p,"Fabricating "+match.result.getHoverName().getString());
         return true;
@@ -117,13 +122,17 @@ final class Factory {
     }
     static void persist(ServerPlayer p,CompoundTag n){
         java.util.UUID serial=n.hasUUID("serial")?n.getUUID("serial"):null;
-        var worn=Suit.worn(p);
-        if(worn.getItem() instanceof Suit&&(serial==null||serial.equals(Suit.read(worn).getUUID("serial"))))Suit.save(worn,n);
+        persistSlot(Suit.worn(p),n,serial,true);
         if(serial==null)return;
-        for(var stack:p.getInventory().items)
-            if(stack.getItem() instanceof Suit&&serial.equals(Suit.read(stack).getUUID("serial")))Suit.save(stack,n);
-        for(var stack:p.getInventory().offhand)
-            if(stack.getItem() instanceof Suit&&serial.equals(Suit.read(stack).getUUID("serial")))Suit.save(stack,n);
+        for(var stack:p.getInventory().armor)persistSlot(stack,n,serial,false);
+        for(var stack:p.getInventory().items)persistSlot(stack,n,serial,false);
+        for(var stack:p.getInventory().offhand)persistSlot(stack,n,serial,false);
+    }
+    static void persistSlot(ItemStack stack,CompoundTag n,java.util.UUID serial,boolean wornFallback){
+        if(!(stack.getItem() instanceof Suit))return;
+        var current=Suit.read(stack);
+        if(serial==null){if(wornFallback)Suit.save(stack,n);return;}
+        if(current.hasUUID("serial")&&serial.equals(current.getUUID("serial")))Suit.save(stack,n);
     }
     static void giveRemain(ServerPlayer p,CompoundTag n){
         if(!n.contains("fabRemain"))return;

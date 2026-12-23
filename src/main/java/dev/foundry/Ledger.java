@@ -79,6 +79,7 @@ public final class Ledger extends SavedData {
         for(String id:List.copyOf(journal.getAllKeys())){
             var tx=journal.getCompound(id);
             if(!"pending".equals(tx.getString("state"))){journal.remove(id);continue;}
+            if(!tx.hasUUID("player"))continue;
             var player=server.getPlayerList().getPlayer(tx.getUUID("player"));
             if(player instanceof ServerPlayer sp)apply(sp,tx);
         }
@@ -89,7 +90,7 @@ public final class Ledger extends SavedData {
         var payload=tx.getCompound("payload");
         switch(kind){
             case "recovery_claim" -> restoreRecovery(player,payload);
-            case "factory_reserve" -> restoreFactory(player,payload);
+            case "factory_reserve" -> restoreFactory(player,payload,tx.getString("id"));
             case "piece_detach" -> Pieces.recover(player);
             case "hangar_transfer","locker_swap","suit_transfer","maintenance_swap" -> restoreSuit(player,payload);
             default -> {}
@@ -104,26 +105,22 @@ public final class Ledger extends SavedData {
         if(holds(player,serial))return;
         Recovery.get(player).store(player,stack);
     }
-    void restoreFactory(ServerPlayer player,CompoundTag payload){
-        var worn=Suit.worn(player);
-        if(worn.getItem() instanceof Suit){
-            var n=Suit.read(worn);
-            if(n.contains("fabHold")||dev.foundry.Factory.busy(n)){
-                if(!n.contains("fabHold")&&payload.contains("fabHold"))n.put("fabHold",payload.get("fabHold"));
-                dev.foundry.Factory.restore(player,n);dev.foundry.Factory.clear(n);Suit.save(worn,n);
-                return;
-            }
-            return;
-        }
-        for(var stack:player.getInventory().items){
-            if(!(stack.getItem() instanceof Suit))continue;
-            var n=Suit.read(stack);
-            if(!n.contains("fabHold")&&!dev.foundry.Factory.busy(n))continue;
-            if(!n.contains("fabHold")&&payload.contains("fabHold"))n.put("fabHold",payload.get("fabHold"));
-            dev.foundry.Factory.restore(player,n);dev.foundry.Factory.clear(n);Suit.save(stack,n);
-            return;
-        }
+    void restoreFactory(ServerPlayer player,CompoundTag payload,String txId){
+        if(restoreFactorySlot(player,Suit.worn(player),payload,txId))return;
+        for(var stack:player.getInventory().armor)if(restoreFactorySlot(player,stack,payload,txId))return;
+        for(var stack:player.getInventory().items)if(restoreFactorySlot(player,stack,payload,txId))return;
+        for(var stack:player.getInventory().offhand)if(restoreFactorySlot(player,stack,payload,txId))return;
         // Suit NBT was already cleared after a prior refund. Do not replay the payload.
+    }
+    boolean restoreFactorySlot(ServerPlayer player,ItemStack stack,CompoundTag payload,String txId){
+        if(stack==null||!(stack.getItem() instanceof Suit))return false;
+        var n=Suit.read(stack);
+        boolean matched=txId!=null&&!txId.isEmpty()&&txId.equals(n.getString("fabTx"));
+        boolean legacy=!n.contains("fabTx")&&(n.contains("fabHold")||dev.foundry.Factory.busy(n));
+        if(!matched&&!legacy)return false;
+        if(!n.contains("fabHold")&&payload.contains("fabHold"))n.put("fabHold",payload.get("fabHold"));
+        dev.foundry.Factory.restore(player,n);dev.foundry.Factory.clear(n);Suit.save(stack,n);
+        return true;
     }
     void restoreSuit(ServerPlayer player,CompoundTag payload){
         var stack=ItemStack.parseOptional(player.registryAccess(),payload.getCompound("stack"));
@@ -135,6 +132,7 @@ public final class Ledger extends SavedData {
     }
     static boolean holds(ServerPlayer player,UUID serial){
         if(serial.equals(FoundryApi.serial(Suit.worn(player)).orElse(null)))return true;
+        for(var stack:player.getInventory().armor)if(serial.equals(FoundryApi.serial(stack).orElse(null)))return true;
         for(var stack:player.getInventory().items)if(serial.equals(FoundryApi.serial(stack).orElse(null)))return true;
         for(var stack:player.getInventory().offhand)if(serial.equals(FoundryApi.serial(stack).orElse(null)))return true;
         return false;
@@ -147,12 +145,12 @@ public final class Ledger extends SavedData {
     }
     @SubscribeEvent public static void started(ServerStartedEvent e){get(e.getServer()).reconcileAll(e.getServer());}
     @SubscribeEvent public static void login(PlayerEvent.PlayerLoggedInEvent e){
-        if(e.getEntity() instanceof ServerPlayer p)get(p).reconcile(p);
+        if(e.getEntity() instanceof ServerPlayer p){Recovery.get(p).retrieve(p);get(p).reconcile(p);}
     }
     @SubscribeEvent public static void respawn(PlayerEvent.PlayerRespawnEvent e){
-        if(e.getEntity() instanceof ServerPlayer p)get(p).reconcile(p);
+        if(e.getEntity() instanceof ServerPlayer p){Recovery.get(p).retrieve(p);get(p).reconcile(p);}
     }
     @SubscribeEvent public static void clone(PlayerEvent.Clone e){
-        if(e.getEntity() instanceof ServerPlayer p)get(p).reconcile(p);
+        if(e.getEntity() instanceof ServerPlayer p){Recovery.get(p).retrieve(p);get(p).reconcile(p);}
     }
 }

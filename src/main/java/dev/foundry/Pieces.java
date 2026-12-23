@@ -147,7 +147,7 @@ final class Pieces {
     static void tick(Display.ItemDisplay unit,ServerLevel level){
         var tag=unit.getPersistentData();
         if(!tag.hasUUID("pilot")){unit.discard();return;}
-        var player=level.getPlayerByUUID(tag.getUUID("pilot"));
+        var player=tag.hasUUID("pilot")?level.getPlayerByUUID(tag.getUUID("pilot")):null;
         if(!(player instanceof ServerPlayer p)||!p.isAlive()){unit.discard();return;}
         var stack=Suit.worn(p);
         if(!omniReady(stack)||!Suit.allowed(stack,p)){unit.discard();return;}
@@ -176,19 +176,25 @@ final class Pieces {
         return p.position().add(Math.cos(angle)*radius,.35+(part%3)*.25,Math.sin(angle)*radius);
     }
     static void recover(ServerPlayer p){
-        var stack=Suit.worn(p);
-        if(stack.getItem() instanceof Suit){
-            var n=Suit.read(stack);
-            if(deployed(n)>0){recallAll(p,n);Suit.save(stack,n);}
-            if(Factory.busy(n)||n.contains("fabHold")||n.contains("fabTx")){Factory.restore(p,n);Factory.clear(n);Suit.save(stack,n);}
-        }else purge(p);
-        for(var inv:p.getInventory().items){
-            if(!(inv.getItem() instanceof Suit))continue;
-            var n=Suit.read(inv);
-            boolean changed=false;
-            for(int i=0;i<8;i++)if(detached(n,i)){restore(n,i,n.getCompound("piece"+i));clear(n,i);changed=true;}
-            if(Factory.busy(n)||n.contains("fabHold")||n.contains("fabTx")){Factory.restore(p,n);Factory.clear(n);changed=true;}
-            if(changed)Suit.save(inv,n);
-        }
+        var worn=Suit.worn(p);
+        if(worn.getItem() instanceof Suit)recoverWorn(p,worn);
+        else purge(p);
+        for(var stack:p.getInventory().armor)if(stack!=worn)recoverStack(p,stack);
+        for(var stack:p.getInventory().items)recoverStack(p,stack);
+        for(var stack:p.getInventory().offhand)recoverStack(p,stack);
+    }
+    static void recoverWorn(ServerPlayer p,ItemStack stack){
+        if(!(stack.getItem() instanceof Suit))return;
+        var n=Suit.read(stack);
+        if(deployed(n)>0){recallAll(p,n);Suit.save(stack,n);}
+        if(Factory.busy(n)||n.contains("fabHold")||n.contains("fabTx")){Factory.restore(p,n);Factory.clear(n);Suit.save(stack,n);}
+    }
+    static void recoverStack(ServerPlayer p,ItemStack stack){
+        if(stack==null||!(stack.getItem() instanceof Suit))return;
+        var n=Suit.read(stack);
+        boolean changed=false;
+        for(int i=0;i<8;i++)if(detached(n,i)){restore(n,i,n.getCompound("piece"+i));clear(n,i);changed=true;}
+        if(Factory.busy(n)||n.contains("fabHold")||n.contains("fabTx")){Factory.restore(p,n);Factory.clear(n);changed=true;}
+        if(changed)Suit.save(stack,n);
     }
 }
