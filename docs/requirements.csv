@@ -146,14 +146,14 @@ rig-salvager,Inspect original rig at full detail and distance,Partial,rigs/salva
 icon-salvager,Inspect original icon at full detail and distance,Partial,textures/item/salvager.png,tools/audit.py; evidence/forms/20.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
 recipe-salvager,Survival production with retriever,Partial,recipe/retriever.json; Works,evidence/gametest-addons.log,Catalog loading and references tested. Full survival playthrough pending
 ponder-salvager,Demonstrate salvager abilities with correct timing and callouts,Unverified,Tutorial; ponder/bay.nbt,No runtime evidence,Shared assembly lesson. Unique ability demonstrations pending
-FORM-titan,Pilot a reinforced walking frame.,Partial,"Catalog, Operations, Control, Field",evidence/forms/21.png (selection or dispatch only),Scaled armor and combat buffs. Vehicle physics pending
+FORM-titan,Pilot a reinforced walking frame.,Partial,"Catalog, Operations, Control, Field, Vehicles",gametest-base.log titanWalk movingDock,"Walker step-up, stance stability, energy/heat and contraption dismount. Live vehicle capture pending"
 model-titan,Inspect original model at full detail and distance,Partial,design/models/titan.geo.json,tools/audit.py; evidence/forms/21.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
 texture-titan,Inspect original texture at full detail and distance,Partial,textures/suit/titan.png,tools/audit.py; evidence/forms/21.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
 rig-titan,Inspect original rig at full detail and distance,Partial,rigs/titan.json,tools/audit.py; evidence/forms/21.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
 icon-titan,Inspect original icon at full detail and distance,Partial,textures/item/titan.png,tools/audit.py; evidence/forms/21.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
 recipe-titan,Survival production with walker_drive,Partial,recipe/walker_drive.json; Works,evidence/gametest-addons.log,Catalog loading and references tested. Full survival playthrough pending
 ponder-titan,Demonstrate titan abilities with correct timing and callouts,Unverified,Tutorial; ponder/bay.nbt,No runtime evidence,Shared assembly lesson. Unique ability demonstrations pending
-FORM-omni,Reconfigure a single core into researched frames.,Partial,"Catalog, Operations, Control, Field",evidence/gametest-addons.log (selection or dispatch only),"Direct forms, preset subset and adaptation. No detachable pieces"
+FORM-omni,Reconfigure a single core into researched frames.,Partial,"Catalog, Operations, Control, Field, Pieces",gametest-base.log omniPieces,"Detachable pieces, station/collect, recall preserves serial, finish and owner. Live deploy capture pending"
 model-omni,Inspect original model at full detail and distance,Partial,design/models/omni.geo.json,tools/audit.py; evidence/gametest-addons.log,"Shared procedural art. Coverage, independent visual identity and clipping require review"
 texture-omni,Inspect original texture at full detail and distance,Partial,textures/suit/omni.png,tools/audit.py; evidence/gametest-addons.log,"Shared procedural art. Coverage, independent visual identity and clipping require review"
 rig-omni,Inspect original rig at full detail and distance,Partial,rigs/omni.json,tools/audit.py; evidence/gametest-addons.log,"Shared procedural art. Coverage, independent visual identity and clipping require review"
@@ -188,7 +188,7 @@ rig-voidwalker,Inspect original rig at full detail and distance,Partial,rigs/voi
 icon-voidwalker,Inspect original icon at full detail and distance,Partial,textures/item/voidwalker.png,tools/audit.py; evidence/gametest-addons.log,"Shared procedural art. Coverage, independent visual identity and clipping require review"
 recipe-voidwalker,Survival production with portal_drive,Partial,recipe/portal_drive.json; Works,evidence/gametest-addons.log,Catalog loading and references tested. Full survival playthrough pending
 ponder-voidwalker,Demonstrate voidwalker abilities with correct timing and callouts,Unverified,Tutorial; ponder/bay.nbt,No runtime evidence,Shared assembly lesson. Unique ability demonstrations pending
-FORM-fabricator,Operate a mobile fabrication bench.,Partial,"Catalog, Operations, Control, Field",evidence/gametest-addons.log (selection or dispatch only),Portable crafting. Field factory production pending
+FORM-fabricator,Operate a mobile fabrication bench.,Partial,"Catalog, Operations, Control, Field, Factory",gametest-base.log fabricatorMill,"Server factory recipe, inputs, capacity, energy, heat, cooldown. Live production capture pending"
 model-fabricator,Inspect original model at full detail and distance,Partial,design/models/fabricator.geo.json,tools/audit.py; evidence/gametest-addons.log,"Shared procedural art. Coverage, independent visual identity and clipping require review"
 texture-fabricator,Inspect original texture at full detail and distance,Partial,textures/suit/fabricator.png,tools/audit.py; evidence/gametest-addons.log,"Shared procedural art. Coverage, independent visual identity and clipping require review"
 rig-fabricator,Inspect original rig at full detail and distance,Partial,rigs/fabricator.json,tools/audit.py; evidence/gametest-addons.log,"Shared procedural art. Coverage, independent visual identity and clipping require review"
@@ -225,7 +225,7 @@ EXTRA-13,First-person visor and entry,Partial,Client,pilot.png,Edge overlay and 
 EXTRA-14,Research prerequisites for every tier,Partial,Works Control,gantry.png,Mask-based research. Advanced branching pending
 EXTRA-15,Paint finish and emissive controls,Unverified,Control Dashboard Rig,No runtime evidence,Per-part tint cycle
 EXTRA-16,Automatic charging and repair pads,Unverified,Works Operations Service,No runtime evidence,Kinetic charging and controller maintenance
-EXTRA-17,Dock on moving contraptions and airships,Unverified,MovingDock,No runtime evidence,Requires adjacent Create seat. Sable coordinate integration pending
+EXTRA-17,Dock on moving contraptions and airships,Partial,MovingDock Vehicles,gametest-base.log movingDock,Requires adjacent Create seat. Live Sable/contraption ride pending
 EXTRA-18,Swap modular backpacks,Unverified,Control Rig,No runtime evidence,Exchange geometry on donor suit
 EXTRA-19,Environmental modules for four hazards,Unverified,Operations,No runtime evidence,Form effects only
 EXTRA-20,Holographic structure map,Partial,Survey,map.png,Loaded terrain only. Structure detection pending

@@ -51,6 +51,10 @@ Run the commands in the README from the project root with a JDK 21. GameTest run
 | stealthSurvival | Check Wraith cloak/camo, break cooldown and Overseer survival drain plus repair materials |
 | architectVolume | Scan a 5×5×5 Architect volume and place a survival block from inventory |
 | arachnidFeet | Detect foot/wall contact and apply a server climb impulse that sneak releases |
+| titanWalk | Plant a Titan, step up one block, spend energy and heat, then damp an unstable airborne frame |
+| movingDock | Reject missing contraptions and unsuited pilots, keep owner lock, and probe optional Sable without requiring it |
+| fabricatorMill | Craft an iron block from reserved ingots, reject incomplete bills, low energy and cooldown, and restore inputs on cancel |
+| omniPieces | Detach and recall an Omni piece, preserve serial and finish, deny a foreign recall, and recover deployed pieces |
 
 The suite calls internal actions with fake players and clears cooldowns when testing a sequence. It does not simulate every input, a real player's travel, shell ability behavior, packet latency, or two networked clients. The machine reload test is an in-memory serialization round trip. The active-system smoke test does not validate each environmental effect. The resource audit checks JSON parsing, internal ingredient references and cycles, geometry counts and dimensions, names, file signatures and packaged bytes. It cannot establish survival balance, visual fit, audio quality or that every external ingredient is accessible.
 

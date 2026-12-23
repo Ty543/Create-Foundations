@@ -56,6 +56,7 @@ public final class Operations {
     }
     @SubscribeEvent public static void stand(EntityTickEvent.Post e){
         if(e.getEntity() instanceof Display.ItemDisplay d&&d.level() instanceof ServerLevel world&&d.getTags().contains("foundry_service")){Field.drone(d,world);return;}
+        if(e.getEntity() instanceof Display.ItemDisplay piece&&piece.level() instanceof ServerLevel world&&piece.getTags().contains("foundry_piece")){Pieces.tick(piece,world);return;}
         if(!(e.getEntity() instanceof ArmorStand a)||!(a.level() instanceof ServerLevel l)||!a.getTags().contains("foundry_stand"))return;
         var d=a.getPersistentData();if(!d.hasUUID("pilot"))return;
         var s=Suit.worn(a);var n=Suit.read(s);
@@ -87,6 +88,7 @@ public final class Operations {
     @SubscribeEvent public static void brace(net.neoforged.neoforge.event.entity.living.LivingKnockBackEvent e){
         var s=Suit.worn(e.getEntity());
         if(s.getItem() instanceof Suit&&Suit.read(s).getBoolean("on")&&Suit.active(s).index()==1)e.setStrength(e.getStrength()*.12f);
+        if(s.getItem() instanceof Suit&&Suit.read(s).getBoolean("on")&&Suit.active(s).index()==21)e.setStrength(e.getStrength()*.08f);
     }
     @SubscribeEvent public static void damage(LivingIncomingDamageEvent e){
         if(e.getEntity() instanceof ServerPlayer guarded){
@@ -129,7 +131,7 @@ public final class Operations {
                 n.putBoolean("on",false);n.putLong("ready",l.getGameTime()+15);
             }
         }
-        if(f==27)Service.craft(p);
+        if(f==27){if(p.isShiftKeyDown())Factory.start(p,n);else Service.craft(p);}
         if(f==28)Field.deploy(p);
         if(f==23||f==24||f==9)n.remove("origin");
         if(f==7||f==24&&!p.getOffhandItem().is(Foundry.item("blueprint")))Service.cargo(p,Suit.worn(p));
@@ -142,6 +144,8 @@ public final class Operations {
         var l=p.serverLevel();var n=Suit.read(s);
         long now=l.getGameTime();if(now<n.getLong("ready"))return;
         int f=Suit.active(s).index();
+        Pieces.tickOwner(p,n,now);
+        if(Factory.busy(n))Factory.tick(p,n,now);
         if(a.form.index()==22&&!n.contains("shell")){
             if(n.getBoolean("adapt")&&p.isInWater()&&f!=4){
                 n.putInt("dry",f);n.putInt("form",4);Control.transition(n,now,12);Suit.save(s,n);return;
@@ -204,7 +208,8 @@ public final class Operations {
                 boolean roof=!l.getBlockState(p.blockPosition().above(2)).isAir();
                 if(!slow&&(roof||p.horizontalCollision||!l.noCollision(p,p.getBoundingBox().inflate(.08,0,.08))))motion(p,new Vec3(v.x,roof?.06:.24,v.z));
             }
-            case 1,21 -> {if(pulse){effect(p,MobEffects.DAMAGE_RESISTANCE,f==21?2:1);effect(p,MobEffects.DAMAGE_BOOST,f==21?2:0);}}
+            case 1 -> {if(pulse){effect(p,MobEffects.DAMAGE_RESISTANCE,1);}}
+            case 21 -> Vehicles.tick(p,n,now);
             case 2 -> {if(pulse){effect(p,MobEffects.MOVEMENT_SPEED,3);effect(p,MobEffects.JUMP,3);}}
             case 3 -> {Forms.tickWraith(p,n,now);if(pulse&&!n.getBoolean("camo"))effect(p,MobEffects.INVISIBILITY,0);}
             case 4,24 -> {

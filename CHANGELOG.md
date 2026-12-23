@@ -17,3 +17,4 @@ This snapshot is incomplete. Review docs/requirements.csv and docs/TESTING.md be
 * Added eleven service storyboards and an automated bill-of-materials export. Extended the server suite to twenty-one tests.
 * Added a maintenance bay, a workbench recovery screen, and Ponder lessons for gantry equip, modules, docking and contraptions.
 * Added client motion cues for the remaining MOTION rows, then Sentinel/Aegis barriers, Wraith/Overseer stealth and survival, Architect 5×5×5 placement and Arachnid foot-contact climbing.
+* Added Titan walker physics and safer contraption docking, Fabricator mobile production, and Omni detachable piece dispatch with recall.

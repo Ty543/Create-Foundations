@@ -25,7 +25,7 @@ Start with README.md for the controller, research tree and recipe chart. Use the
 | Pathfinder | Pause over terrain with power on for a vertical cavity check. Use Map to record points of interest. No automatic structure discovery. |
 | Relay | Activate within six blocks of another equipped pilot to transfer spare charge. Check your own power and turn it off when finished. |
 | Salvager | Approach dropped items within twelve blocks and keep a clear line of sight. The drive draws them toward you. |
-| Titan | Use the enlarged wearable rig for resistance and strength. An independent walking vehicle and its physics are outstanding. |
+| Titan | Activate to walk the reinforced frame. The server plants four feet, steps up one block, spends energy and heat, and damps an unstable airborne chassis. Dock a moving hangar with an adjacent Create seat; sneak-use or Dismount to leave. Optional Sable transforms are used only when that mod is loaded. |
 
 ## Outer shells
 
@@ -37,8 +37,10 @@ First unlock the core through all 22 regular research entries. Research each out
 | Leviathan | Dive and collect submerged drops. Open the cargo grid by activating without a plan. Activate with a plan offhand for submerged construction where placement checks permit. |
 | Celestial | Use the aerial settings with higher cruise speed and lower continuous draw. |
 | Voidwalker | Select a loaded map point. Activate once. The drive checks clearance and power before attempting the jump. |
-| Fabricator | Activate for a portable crafting grid. Use a portable Foundry and plates for hull repair. The full mobile mechanical factory is outstanding. |
+| Fabricator | Activate for a portable crafting grid. Hold the desired result and sneak-activate, or use Produce, to run a server factory cycle. Inputs, capacity, 40 FE, heat and cooldown are checked before the result is delivered. Cancel returns reserved inputs. Use a portable Foundry and plates for hull repair. |
 | Overseer | Assign up to three utility units using Drones. Jobs spend reserve and heat. Repair consumes plates in survival. The drive grants resistance while live. |
 | Aegis | Deploy a larger barrier, grant resistance and share the shell reserve with nearby pilots. The field absorbs damage and projectiles until it expires. |
+
+The Omni-Suit can detach any of the eight sections. Detach spends 80 FE and deploys a stationed piece that keeps the core serial, owner, finish and wear. Arm pieces draw nearby drops toward the pilot. Recall reattaches the same piece. Death, logout and login recover deployed pieces onto the core so a serial is not duplicated or lost.
 
 These notes describe controls and intended effects in the current source. See TESTING.md for the smaller set of observed outcomes.

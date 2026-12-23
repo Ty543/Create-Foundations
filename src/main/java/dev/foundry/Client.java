@@ -216,6 +216,9 @@ public final class Client {
             g.drawString(mc.font,energy+" FE   "+n.getInt("heat")+" C",14,34,0xfff0f0ee);
             g.drawString(mc.font,"Hull "+n.getInt("integrity")+"%  "+p.getDirection().getName().toUpperCase(Locale.ROOT),14,46,0xffbdd1cf);
             if(n.getBoolean("barrier"))g.drawString(mc.font,"FIELD "+n.getInt("barrierHp")+"  "+n.getInt("barrierRadius")+"m",14,64,c);
+            if(f.index()==21)g.drawString(mc.font,"STANCE "+n.getInt("titanFeet")+(n.getBoolean("docked")?"  DOCK":""),14,64,c);
+            if(f.index()==27&&n.getInt("fabLeft")>0)g.drawString(mc.font,"MILL "+n.getInt("fabLeft"),14,64,c);
+            if(Pieces.deployed(n)>0)g.drawString(mc.font,"PIECES "+Pieces.deployed(n),14,64,c);
             if(f.index()==5||f.index()==17||f.index()==25)
                 g.drawString(mc.font,n.getBoolean("auto")?"GUIDANCE":new String[]{"CRUISE","HOVER","GLIDE"}[Math.clamp(n.getInt("flight"),0,2)],14,64,c);
             g.pose().popPose();
