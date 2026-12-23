@@ -414,5 +414,112 @@ public class FoundryTests {
     private static Motion.Sample airborne(int form,boolean on,int flight,float vy){
         return new Motion.Sample(form,on,false,false,false,false,flight,0,100,20,false,false,false,false,false,false,false,false,false,false,0,0,12,vy,0,0,0,0,0,0,0,0,0,0,0,false);
     }
+    @GameTest(template="bay") public static void barriers(GameTestHelper h){
+        var p=pilot(h,"sentinel");p.moveTo(h.absolutePos(UNIT.above(6)),0,0);h.getLevel().addFreshEntity(p);
+        var frame=new ItemStack(Foundry.item("sentinel"));h.assertTrue(Suit.fit(p,frame,0),"Sentinel fit");
+        var worn=Suit.worn(p);var n=Suit.read(worn);n.putBoolean("on",true);Suit.save(worn,n);
+        int energy=n.getInt("energy");
+        Operations.trigger(p,n,14);Suit.save(worn,n);
+        h.assertTrue(n.getBoolean("barrier")&&n.getInt("barrierHp")==Forms.barrierMaxHp(14)&&n.getInt("barrierRadius")==6,"Sentinel barrier missing");
+        h.assertTrue(n.getInt("energy")==energy-80,"Barrier deploy cost");
+        var ally=pilot(h,"ally");ally.moveTo(p.position().add(2,0,0),0,0);h.getLevel().addFreshEntity(ally);
+        float left=Forms.absorb(ally,12,ally.damageSources().generic());
+        h.assertTrue(left<12&&Suit.read(Suit.worn(p)).getInt("barrierHp")<Forms.barrierMaxHp(14),"Barrier absorb");
+        var shot=new net.minecraft.world.entity.projectile.Arrow(h.getLevel(),ally,new ItemStack(Items.ARROW),null);
+        shot.setPos(p.getX()+1.2,p.getY()+1,p.getZ());h.getLevel().addFreshEntity(shot);
+        var live=Suit.read(Suit.worn(p));int hp=live.getInt("barrierHp");
+        Forms.intercept(p,live);
+        h.assertTrue(!shot.isAlive()&&Suit.read(Suit.worn(p)).getInt("barrierHp")<hp,"Projectile crossed the barrier");
+        live=Suit.read(Suit.worn(p));live.putLong("barrierUntil",h.getLevel().getGameTime()-1);Suit.save(Suit.worn(p),live);
+        Forms.tickBarrier(p,live,14,h.getLevel().getGameTime());
+        Suit.save(Suit.worn(p),live);
+        h.assertTrue(!Suit.read(Suit.worn(p)).getBoolean("barrier"),"Expired barrier remained");
+        var core=new ItemStack(Foundry.item("omni"));p.setItemSlot(EquipmentSlot.CHEST,ItemStack.EMPTY);h.assertTrue(Suit.fit(p,core,0),"Aegis core");
+        var shell=Suit.read(core);shell.putInt("shell",29);shell.putInt("reserve",4000);shell.putBoolean("on",true);Suit.save(core,shell);
+        Operations.trigger(p,shell,29);Suit.save(core,shell);
+        h.assertTrue(shell.getBoolean("barrier")&&shell.getInt("barrierRadius")==8,"Aegis barrier");
+        Forms.clearBarrier(shell);Suit.save(core,shell);
+        h.assertTrue(!Suit.read(core).contains("barrierHp"),"Barrier cleanup");
+        p.setItemSlot(EquipmentSlot.CHEST,ItemStack.EMPTY);h.succeed();
+    }
+    @GameTest(template="bay") public static void stealthSurvival(GameTestHelper h){
+        var p=pilot(h,"wraith");p.moveTo(h.absolutePos(UNIT.above(6)),0,0);h.getLevel().addFreshEntity(p);
+        var frame=new ItemStack(Foundry.item("wraith"));h.assertTrue(Suit.fit(p,frame,0),"Wraith fit");
+        var n=Suit.read(Suit.worn(p));n.putBoolean("on",true);n.putBoolean("camo",false);Suit.save(Suit.worn(p),n);
+        h.assertTrue(Forms.cloaked(p)&&!Forms.camouflaged(p),"Full cloak state");
+        int energy=n.getInt("energy");
+        Forms.tickWraith(p,n,8);Suit.save(Suit.worn(p),n);
+        h.assertTrue(n.getInt("energy")<energy&&n.getInt("heat")>=0,"Cloak drain");
+        n.putBoolean("camo",true);Suit.save(Suit.worn(p),n);
+        h.assertTrue(Forms.camouflaged(p)&&!Forms.cloaked(p),"Camo state");
+        n.putBoolean("camo",false);n.putBoolean("on",true);Suit.save(Suit.worn(p),n);
+        Forms.breakCloak(p,"test");
+        h.assertTrue(!Suit.read(Suit.worn(p)).getBoolean("on")&&!Forms.cloakReady(Suit.read(Suit.worn(p)),h.getLevel().getGameTime()),"Cloak break cooldown");
+        ready(Suit.worn(p));Control.apply(p,0);
+        h.assertTrue(!Suit.read(Suit.worn(p)).getBoolean("on"),"Cloak restarted during cooldown");
+        var core=new ItemStack(Foundry.item("omni"));p.setItemSlot(EquipmentSlot.CHEST,ItemStack.EMPTY);h.assertTrue(Suit.fit(p,core,0),"Overseer core");
+        var shell=Suit.read(core);shell.putInt("shell",28);shell.putInt("reserve",2000);shell.putBoolean("on",true);shell.putInt("drone0",1);Suit.save(core,shell);
+        int reserve=shell.getInt("reserve");
+        Forms.tickOverseer(p,shell,20);Suit.save(core,shell);
+        h.assertTrue(shell.getInt("reserve")<reserve&&shell.getInt("heat")>0,"Overseer survival drain");
+        p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+        p.getInventory().add(new ItemStack(Foundry.item("plate")));
+        shell.putInt("integrity",70);Suit.save(core,shell);
+        var drone=new net.minecraft.world.entity.Display.ItemDisplay(net.minecraft.world.entity.EntityType.ITEM_DISPLAY,h.getLevel());
+        drone.setPos(p.getEyePosition());drone.addTag("foundry_service");
+        var tag=drone.getPersistentData();tag.putUUID("pilot",p.getUUID());tag.putInt("wing",0);
+        h.getLevel().addFreshEntity(drone);drone.tickCount=20;
+        Field.drone(drone,h.getLevel());
+        h.assertTrue(Suit.read(core).getInt("integrity")>70||p.getInventory().countItem(Foundry.item("plate"))==0,"Overseer survival repair");
+        p.setItemSlot(EquipmentSlot.CHEST,ItemStack.EMPTY);h.succeed();
+    }
+    @GameTest(template="bay") public static void architectVolume(GameTestHelper h){
+        var origin=UNIT.above(4);
+        for(int y=0;y<5;y++)for(int x=-2;x<=2;x++)for(int z=-2;z<=2;z++)h.setBlock(origin.offset(x,y,z),Blocks.STONE);
+        var p=pilot(h,"builder");p.moveTo(h.absolutePos(origin.offset(0,0,4)),0,0);h.getLevel().addFreshEntity(p);
+        var core=new ItemStack(Foundry.item("omni"));h.assertTrue(Suit.fit(p,core,0),"Architect core");
+        var n=Suit.read(core);n.putInt("shell",23);n.putInt("reserve",8000);n.putBoolean("on",true);Suit.save(core,n);
+        var plan=new ItemStack(Foundry.item("blueprint"));
+        Field.scan(p,plan,h.absolutePos(origin));
+        var saved=Suit.read(plan);
+        h.assertTrue(saved.getInt("scanR")==2&&saved.getInt("scanH")==5,"Architect scan bounds");
+        h.assertTrue(saved.getList("pattern",10).size()>27,"Architect volume stayed 3x3x3");
+        var dest=origin.offset(6,0,0);
+        for(int y=0;y<5;y++)for(int x=-2;x<=2;x++)for(int z=-2;z<=2;z++)h.setBlock(dest.offset(x,y,z),Blocks.AIR);
+        p.moveTo(h.absolutePos(dest).offset(0,0,2),0,0);
+        n=Suit.read(core);n.putLong("origin",h.absolutePos(dest).asLong());Suit.save(core,n);
+        p.setItemSlot(EquipmentSlot.OFFHAND,plan);
+        p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+        p.getInventory().add(new ItemStack(Items.STONE,8));
+        p.setShiftKeyDown(true);
+        int stones=p.getInventory().countItem(Items.STONE);
+        var build=Suit.read(core);Field.construct(p,build,40);Suit.save(core,build);
+        boolean placed=false;
+        for(int y=0;y<5&&!placed;y++)for(int x=-2;x<=2&&!placed;x++)for(int z=-2;z<=2;z++)
+            if(h.getBlockState(dest.offset(x,y,z)).is(Blocks.STONE))placed=true;
+        h.assertTrue(placed,"Architect placement failed");
+        h.assertTrue(p.getInventory().countItem(Items.STONE)<stones,"Architect skipped survival materials");
+        h.assertTrue(Suit.read(core).getInt("reserve")<=8000-30,"Architect energy");
+        p.setItemSlot(EquipmentSlot.CHEST,ItemStack.EMPTY);h.succeed();
+    }
+    @GameTest(template="bay") public static void arachnidFeet(GameTestHelper h){
+        var stand=UNIT.above(5);
+        h.setBlock(stand.north(),Blocks.STONE);h.setBlock(stand.north().above(),Blocks.STONE);
+        h.setBlock(stand.below(),Blocks.STONE);
+        var p=pilot(h,"climber");
+        var pos=h.absolutePos(stand);
+        p.moveTo(pos.getX()+.5,pos.getY(),pos.getZ()+.5,180,0);h.getLevel().addFreshEntity(p);
+        var frame=new ItemStack(Foundry.item("arachnid"));h.assertTrue(Suit.fit(p,frame,0),"Arachnid fit");
+        h.assertTrue(Forms.footContacts(p)>=2,"Foot contact missed the wall or floor");
+        h.assertTrue(Forms.wallNormal(p).lengthSqr()>0,"Wall normal missing");
+        var n=Suit.read(Suit.worn(p));n.putBoolean("on",true);Suit.save(Suit.worn(p),n);
+        p.setOnGround(false);
+        Forms.traverse(p,n,false);
+        h.assertTrue(p.getDeltaMovement().y>0,"Climb impulse missing");
+        double up=p.getDeltaMovement().y;
+        Forms.traverse(p,n,true);
+        h.assertTrue(p.getDeltaMovement().y==up,"Sneak did not release climb");
+        p.setItemSlot(EquipmentSlot.CHEST,ItemStack.EMPTY);h.succeed();
+    }
     private static void ready(ItemStack s){var n=Suit.read(s);n.remove("ready");n.remove("next");Suit.save(s,n);}
 }

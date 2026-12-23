@@ -46,6 +46,11 @@ Run the commands in the README from the project root with a JDK 21. GameTest run
 | maintenance | Deny a foreign pilot, require rotation, then charge, clean, repair, paint and refit a worn Gecko at the maintenance bay |
 | emergencyRecovery | List vault frames, reject another pilot, recover one serial, recover the rest and enforce workbench distance |
 | lessonIndex | Confirm the maintenance bay, recovery menu and every specialty module resolve |
+| motionCues | Classify the 21 M1B motion cues, reduced-motion damping and a live Falcon observe path |
+| barriers | Deploy Sentinel and Aegis barriers, absorb damage, intercept a projectile, expire and clean up |
+| stealthSurvival | Check Wraith cloak/camo, break cooldown and Overseer survival drain plus repair materials |
+| architectVolume | Scan a 5×5×5 Architect volume and place a survival block from inventory |
+| arachnidFeet | Detect foot/wall contact and apply a server climb impulse that sneak releases |
 
 The suite calls internal actions with fake players and clears cooldowns when testing a sequence. It does not simulate every input, a real player's travel, shell ability behavior, packet latency, or two networked clients. The machine reload test is an in-memory serialization round trip. The active-system smoke test does not validate each environmental effect. The resource audit checks JSON parsing, internal ingredient references and cycles, geometry counts and dimensions, names, file signatures and packaged bytes. It cannot establish survival balance, visual fit, audio quality or that every external ingredient is accessible.
 

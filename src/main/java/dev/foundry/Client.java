@@ -102,9 +102,10 @@ public final class Client {
                 var origin=net.minecraft.core.BlockPos.of(data.getLong("origin"));
                 var blocks=Suit.read(plan).getList("pattern",10);
                 var held=net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(player.getMainHandItem().getItem()).toString();
-                for(int i=0;i<Math.min(27,blocks.size());i++){
+                int preview=Math.min(125,blocks.size());
+                for(int i=0;i<preview;i++){
                     var part=blocks.getCompound(i);var pos=origin.offset(net.minecraft.core.BlockPos.of(part.getLong("offset")));
-                    if(pos.distSqr(player.blockPosition())>100||!player.level().hasChunkAt(pos)||!player.level().isEmptyBlock(pos))continue;
+                    if(pos.distSqr(player.blockPosition())>196||!player.level().hasChunkAt(pos)||!player.level().isEmptyBlock(pos))continue;
                     boolean ready=part.getString("item").equals(held);
                     net.minecraft.client.renderer.LevelRenderer.renderLineBox(matrices,buffer,new net.minecraft.world.phys.AABB(pos).deflate(.015),ready?.22f:1,ready?1:.62f,ready?.94f:.28f,.74f);
                 }
@@ -120,11 +121,28 @@ public final class Client {
             }
             if(barrier){
                 var base=player.position();
+                float radius=data.contains("barrierRadius")?data.getInt("barrierRadius"):(f==29?8:6);
+                int hp=data.contains("barrierHp")?data.getInt("barrierHp"):1;
+                int alpha=data.getBoolean("barrier")?Math.min(220,80+hp*2):90;
+                int cr=f==29?120:81,cg=f==29?170:199,cb=255;
                 for(int i=0;i<32;i++){
                     double a=i*Math.PI/16,b=(i+1)*Math.PI/16;
                     for(double angle:new double[]{a,b}){
-                        buffer.addVertex(matrices.last(),(float)(base.x+6*Math.cos(angle)),(float)base.y+.14f,(float)(base.z+6*Math.sin(angle)))
-                            .setColor(81,199,255,180).setNormal(matrices.last(),(float)-Math.sin(a),0,(float)Math.cos(a));
+                        buffer.addVertex(matrices.last(),(float)(base.x+radius*Math.cos(angle)),(float)base.y+.14f,(float)(base.z+radius*Math.sin(angle)))
+                            .setColor(cr,cg,cb,alpha).setNormal(matrices.last(),(float)-Math.sin(a),0,(float)Math.cos(a));
+                    }
+                }
+                if(data.getBoolean("barrier")){
+                    for(int m=0;m<8;m++){
+                        double yaw=m*Math.PI/4;
+                        float x=(float)Math.cos(yaw),z=(float)Math.sin(yaw);
+                        for(int s=0;s<8;s++){
+                            double t0=s*Math.PI/16,t1=(s+1)*Math.PI/16;
+                            buffer.addVertex(matrices.last(),(float)(base.x+radius*Math.cos(t0)*x),(float)(base.y+radius*Math.sin(t0)),(float)(base.z+radius*Math.cos(t0)*z))
+                                .setColor(cr,cg,cb,alpha).setNormal(matrices.last(),x,0,z);
+                            buffer.addVertex(matrices.last(),(float)(base.x+radius*Math.cos(t1)*x),(float)(base.y+radius*Math.sin(t1)),(float)(base.z+radius*Math.cos(t1)*z))
+                                .setColor(cr,cg,cb,alpha).setNormal(matrices.last(),x,0,z);
+                        }
                     }
                 }
             }
@@ -197,6 +215,7 @@ public final class Client {
             g.fill(14,27,126,30,0xff48535c);g.fill(14,27,14+112*energy/cap,30,c);
             g.drawString(mc.font,energy+" FE   "+n.getInt("heat")+" C",14,34,0xfff0f0ee);
             g.drawString(mc.font,"Hull "+n.getInt("integrity")+"%  "+p.getDirection().getName().toUpperCase(Locale.ROOT),14,46,0xffbdd1cf);
+            if(n.getBoolean("barrier"))g.drawString(mc.font,"FIELD "+n.getInt("barrierHp")+"  "+n.getInt("barrierRadius")+"m",14,64,c);
             if(f.index()==5||f.index()==17||f.index()==25)
                 g.drawString(mc.font,n.getBoolean("auto")?"GUIDANCE":new String[]{"CRUISE","HOVER","GLIDE"}[Math.clamp(n.getInt("flight"),0,2)],14,64,c);
             g.pose().popPose();

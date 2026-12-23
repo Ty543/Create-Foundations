@@ -4,10 +4,10 @@ Start with README.md for the controller, research tree and recipe chart. Use the
 
 | Chassis | Operating instructions and limits |
 |---|---|
-| Arachnid | Activate to spring forward. Press against a wall to climb. Sneak releases the grip. The four articulated outriggers are visual. Feet do not solve for terrain. |
+| Arachnid | Activate to spring forward. Two or more feet or a nearby wall start a climb. Sneak releases the grip. Movement is clamped on the server. |
 | Colossus | Activate to resist incoming damage and reduce knockback. Section condition reduces the contribution of that plate. |
 | Strider | Aim before activation to leap. Run and jump with the drive on for the speed and jump effects. |
-| Wraith | Switch Camo off for full cloak and on for a tinted frame. Activate Drive. The server can disable cloaking or exempt it from drain. The visibility filter needs testing against other clients and render mods. |
+| Wraith | Switch Camo off for full cloak and on for a tinted frame. Activate Drive. Full cloak drops mob targets; camo shortens detection. Attacking or taking a hit drops the cloak and starts a cooldown. Cloak costs extra energy and heat. |
 | Manta | Submerge and aim along the desired course. Sneak to stop propulsion. Water breathing and conduit effects help navigation. |
 | Falcon | Use Flight in the editor to choose cruise, hover or glide. Choose an unblocked waypoint before enabling guidance. |
 | Mole | Face a soft stone wall with a suitable pick. The drive tries to cut at foot and head height and checks a bounded area for ore. Sneak to pause breaking. Respect server rules and turn off automated mining on protected maps. |
@@ -18,7 +18,7 @@ Start with README.md for the controller, research tree and recipe chart. Use the
 | Glacier | Move across ice with the drive running. Active boots accelerate and clear freezing. |
 | Tether | Aim at a solid block within 32 blocks and activate. Movement pulls toward the anchor. The line releases at close range, excessive distance or a missing block. |
 | Railrunner | Run along rails, dirt paths or stone bricks for the powered speed effect. |
-| Sentinel | Maintain the drive near teammates to grant resistance. The field boundary is visual. It cannot block a projectile directly. |
+| Sentinel | Activate to deploy a barrier. Allies inside gain resistance. The field absorbs damage and incoming projectiles until energy, durability or time runs out. |
 | Harvester | Carry seed items and approach mature vanilla crops on the same level. Harvesting requires replacement seed and permission to break the crop. |
 | Specter | Aim at a surface within 14 blocks and activate. The drive checks the nearby landing space. A successful shift spends 100 FE. |
 | Nimbus | Pitch upward to climb in cruise mode. Sneak to descend. The separate flight modes are also available. |
@@ -33,12 +33,12 @@ First unlock the core through all 22 regular research entries. Research each out
 
 | Shell | Available actions |
 |---|---|
-| Architect | Scan a 3 × 3 × 3 region of solid blocks with a blueprint. Activate at a target with the plan offhand. Aim within reach and supply the matching block in the main hand. Crouch to place. |
+| Architect | Scan a 5 × 5 × 5 region of solid blocks with a blueprint. Activate at a target with the plan offhand. Matching blocks may come from inventory. Crouch to place within the scanned bounds. |
 | Leviathan | Dive and collect submerged drops. Open the cargo grid by activating without a plan. Activate with a plan offhand for submerged construction where placement checks permit. |
 | Celestial | Use the aerial settings with higher cruise speed and lower continuous draw. |
 | Voidwalker | Select a loaded map point. Activate once. The drive checks clearance and power before attempting the jump. |
 | Fabricator | Activate for a portable crafting grid. Use a portable Foundry and plates for hull repair. The full mobile mechanical factory is outstanding. |
-| Overseer | Assign up to three utility units using Drones. See README.md for individual jobs and supply requirements. |
-| Aegis | Provide resistance and share the shell reserve with nearby pilots. The protective effect and a rendered field are separate from physical collision. |
+| Overseer | Assign up to three utility units using Drones. Jobs spend reserve and heat. Repair consumes plates in survival. The drive grants resistance while live. |
+| Aegis | Deploy a larger barrier, grant resistance and share the shell reserve with nearby pilots. The field absorbs damage and projectiles until it expires. |
 
 These notes describe controls and intended effects in the current source. See TESTING.md for the smaller set of observed outcomes.

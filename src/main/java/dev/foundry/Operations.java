@@ -89,9 +89,15 @@ public final class Operations {
         if(s.getItem() instanceof Suit&&Suit.read(s).getBoolean("on")&&Suit.active(s).index()==1)e.setStrength(e.getStrength()*.12f);
     }
     @SubscribeEvent public static void damage(LivingIncomingDamageEvent e){
+        if(e.getEntity() instanceof ServerPlayer guarded){
+            float left=Forms.absorb(guarded,e.getAmount(),e.getSource());
+            if(left<=0){e.setAmount(0);e.setCanceled(true);return;}
+            if(left<e.getAmount())e.setAmount(left);
+        }
         if(!(e.getEntity() instanceof ServerPlayer p)||!(Suit.worn(p).getItem() instanceof Suit)||e.getSource().is(DamageTypeTags.BYPASSES_ARMOR))return;
         var stack=Suit.worn(p);var n=Suit.read(stack);
         if(n.getInt("integrity")<=0||p.level().getGameTime()<n.getLong("ready")||!Suit.allowed(stack,p))return;
+        if(Forms.cloaked(p))Forms.breakCloak(p,"hit");
         var f=Suit.active(stack);int i=p.getRandom().nextInt(8);String part=Catalog.PARTS.get(i);
         var armor=part(n,f,i);
         float reduction=Math.min(.8f,armor.armor()*.04f)*(1-n.getInt(part)/100f);
@@ -110,6 +116,7 @@ public final class Operations {
         if((n.getInt(n.contains("shell")?"reserve":"energy")<100&&!(f==3&&Foundry.FREE_CLOAK.get()))||n.getInt("heat")>=95){n.putBoolean("on",false);return;}
         var l=p.serverLevel();var look=p.getLookAngle();
         if(f==0||f==2)motion(p,look.scale(.85).add(0,1,0));
+        if(Forms.barrierForm(f))Forms.deployBarrier(p,n,f,l.getGameTime());
         if(f==12||f==16){
             var hit=p.pick(f==12?32:14,0,false);
             if(hit.getType()==HitResult.Type.MISS){n.putBoolean("on",false);return;}
@@ -163,6 +170,7 @@ public final class Operations {
             n.putBoolean("on",false);
             if(p.getDeltaMovement().y<-.4)effect(p,MobEffects.SLOW_FALLING,0);
         }
+        if(!n.getBoolean("on")&&n.getBoolean("barrier"))Forms.clearBarrier(n);
         if(n.getBoolean("on")){
             int mass=0;
             for(int i=0;i<8;i++)mass+=part(n,Catalog.get(f),i).mass();
@@ -180,21 +188,25 @@ public final class Operations {
             n.putInt(key,energy);
             operate(p,n,f,now);
             FoundryApi.run(a,p,now);
+            heat=Math.max(heat,n.getInt("heat"));
+            energy=n.getInt(key);
         }
         n.putInt("heat",heat);
+        n.putInt(key,energy);
         if(!n.equals(Suit.read(s)))Suit.save(s,n);
     }
     static void operate(ServerPlayer p,CompoundTag n,int f,long now){
         var l=p.serverLevel();var v=p.getDeltaMovement();var look=p.getLookAngle();boolean slow=p.isShiftKeyDown();
         boolean pulse=now%10==0;
         switch(f){
-            case 0,8 -> {
-                boolean roof=f==8&&!l.getBlockState(p.blockPosition().above(2)).isAir();
+            case 0 -> Forms.traverse(p,n,slow);
+            case 8 -> {
+                boolean roof=!l.getBlockState(p.blockPosition().above(2)).isAir();
                 if(!slow&&(roof||p.horizontalCollision||!l.noCollision(p,p.getBoundingBox().inflate(.08,0,.08))))motion(p,new Vec3(v.x,roof?.06:.24,v.z));
             }
             case 1,21 -> {if(pulse){effect(p,MobEffects.DAMAGE_RESISTANCE,f==21?2:1);effect(p,MobEffects.DAMAGE_BOOST,f==21?2:0);}}
             case 2 -> {if(pulse){effect(p,MobEffects.MOVEMENT_SPEED,3);effect(p,MobEffects.JUMP,3);}}
-            case 3 -> {if(pulse&&!n.getBoolean("camo"))effect(p,MobEffects.INVISIBILITY,0);}
+            case 3 -> {Forms.tickWraith(p,n,now);if(pulse&&!n.getBoolean("camo"))effect(p,MobEffects.INVISIBILITY,0);}
             case 4,24 -> {
                 if(pulse){effect(p,MobEffects.WATER_BREATHING,0);effect(p,MobEffects.CONDUIT_POWER,0);}
                 if(p.isInWater()&&!slow)motion(p,look.scale(f==4?.6:.4));
@@ -243,7 +255,9 @@ public final class Operations {
                 else motion(p,v.scale(.94).add(d.normalize().scale(.21)));
             }
             case 13 -> {var road=l.getBlockState(p.blockPosition().below());if(pulse&&(l.getBlockState(p.blockPosition()).is(BlockTags.RAILS)||road.is(Blocks.DIRT_PATH)||road.is(Blocks.STONE_BRICKS)))effect(p,MobEffects.MOVEMENT_SPEED,5);}
-            case 14,19,29 -> {if(pulse)for(var q:l.getEntitiesOfClass(ServerPlayer.class,p.getBoundingBox().inflate(6))){
+            case 14,19,29 -> {
+                if(Forms.barrierForm(f))Forms.tickBarrier(p,n,f,now);
+                if(pulse)for(var q:l.getEntitiesOfClass(ServerPlayer.class,p.getBoundingBox().inflate(Forms.barrierForm(f)?Forms.barrierRadius(f):6))){
                 if(f!=19)effect(q,MobEffects.DAMAGE_RESISTANCE,f==29?2:1);
                 if(q!=p&&f!=14&&Suit.worn(q).getItem() instanceof Suit a){
                     var t=Suit.read(Suit.worn(q));String k=f==29?"reserve":"energy";
@@ -269,7 +283,8 @@ public final class Operations {
                 Suit.message(p,depth>0?"Void detected "+depth+" m below":"Solid ground to 32 m");
             }}
             case 20 -> {if(pulse)collect(p,12);}
-            case 23 -> {if(now%5==0)Field.construct(p,n,now);}
+            case 23 -> {if(now%4==0)Field.construct(p,n,now);}
+            case 28 -> Forms.tickOverseer(p,n,now);
             case 26 -> {
                 n.putBoolean("on",false);
                 var target=net.minecraft.resources.ResourceLocation.tryParse(n.getString("dimension"));
