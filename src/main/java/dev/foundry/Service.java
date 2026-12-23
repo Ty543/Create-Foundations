@@ -120,7 +120,7 @@ final class Service extends Item {
                         else Suit.message(p,"Wear a navigation helmet");
                     }
                     case "charging_pad" -> Control.apply(sp,57);
-                    case "workbench" -> {Recovery.get(sp).retrieve(sp);craft(p);}
+                    case "workbench" -> p.openMenu(new SimpleMenuProvider((i,inv,user)->new RecoveryMenu(i,inv,pos),Component.literal("Recovery")),pos);
 
                 }
             }

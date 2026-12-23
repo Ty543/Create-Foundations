@@ -54,7 +54,7 @@ Redstone and CC peripherals|Works Peripheral||Startup tested. Lua and signal tes
 Milestone advancements|tools/assets.py|addons-client.log|Acquisition triggers only
 Helmet optics, zoom and block data|Operations Jade Client|jade.png|Night vision and machine overlays. Optical zoom unverified
 Nano recovery with visible reforming|Operations Rig||Gradual repair and damage coloring
-Maintenance, cleaning, repaint, refit|Works Dashboard||No cleaning bay
+Maintenance, cleaning, repaint, refit|Works Dashboard Depot|FoundryTests.maintenance|Maintenance bay services a worn frame beside a powered gantry
 Heat and cooling cycle|Operations Works||Cooling item used for manufacture
 Exchange power cells|Control Dashboard||
 Prevent unauthorized use|Works Suit Dispatch|gametest-addons.log|Owner check tested with two fake players
@@ -91,7 +91,7 @@ Power station and cell controller|Depot DepotScreen Dashboard|transmitter.png
 Research tree|Workshop Works|research.png gametest-addons.log
 Recipe and component manufacture|Journal|jei.png
 Portable foundry|Service|
-Maintenance bay||
+Maintenance bay|Depot DepotMenu DepotScreen|FoundryTests.maintenance
 Paint shop|Dashboard|finish.png
 Advanced assembly|Workshop|
 Storage transfers|Service|
@@ -102,7 +102,7 @@ Diagnostics|Dashboard|forms/2.png
 Holographic map|Survey|map.png
 Beacon and waypoint manager|Service Dashboard Survey|map.png
 Flight and autopilot|Dashboard|
-Emergency recovery||
+Emergency recovery|Recovery RecoveryMenu RecoveryScreen Service|FoundryTests.emergencyRecovery
 Drone control|Fleet Control Field|fleet_done.png
 Suit case|Service|
 Locker|Depot DepotMenu DepotScreen|locker.png
@@ -120,7 +120,7 @@ for i,label in enumerate('idle walk run jump fall landing crouch swim hover flig
     src='Rig, Client' if label in 'walk run crouch swim roll grapple assembly handoff rear-entry sealing dispatch legs wings drill arms nano-deploy transformation camouflage paint visor'.split() else ''
     row('MOTION-'+label,'Verify '+label+' motion in first and third person',src,'dispatch.png' if label=='dispatch' else '','Review keyframes, timing and clipping. Some movement inherits player animation')
 for i,label in enumerate('assembly automation routing manufacture rear-entry gantry-equip wheel paint modules charging damage maintenance docking contraptions blueprints firmware transformations legendary-manufacture summoning'.split()):
-    row('LESSON-'+label,'Demonstrate '+label+' via Ponder','Tutorial' if label in 'assembly automation routing manufacture rear-entry wheel paint charging damage maintenance blueprints firmware transformations legendary-manufacture summoning'.split() else '','ponder.png' if label=='summoning' else '')
+    row('LESSON-'+label,'Demonstrate '+label+' via Ponder','Tutorial' if label in 'assembly automation routing manufacture rear-entry gantry-equip wheel paint modules charging damage maintenance docking contraptions blueprints firmware transformations legendary-manufacture summoning'.split() else '','ponder.png' if label=='summoning' else '')
 for line in Path('design/lessons.tsv').read_text().splitlines():
     code,title,station,part,form,*steps=line.split('\t')
     row('SERVICE-'+code,title+' — '+ ' '.join(steps),'Tutorial, design/lessons.tsv, '+station+', '+part,'storage_lesson3.png' if code=='storage' else '','Verify in-game playback and pointing for each step')

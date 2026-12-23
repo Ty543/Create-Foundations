@@ -16,10 +16,10 @@ import net.neoforged.neoforge.items.ItemStackHandler;
 import java.util.*;
 
 final class Depot extends BlockEntity {
-    static final List<String> TYPES=List.of("locker","transmitter","trial_gate","hangar");
+    static final List<String> TYPES=List.of("locker","transmitter","trial_gate","hangar","maintenance");
     final int kind;
     UUID owner;
-    int range=6,course,spacing=4,stages=5,output,rpm;
+    int range=6,course,spacing=4,stages=5,output,rpm,bayPart;
     boolean enabled,shared;
     final ItemStackHandler rack=new ItemStackHandler(4){
         public boolean isItemValid(int i,ItemStack stack){
@@ -36,6 +36,7 @@ final class Depot extends BlockEntity {
         if(owner!=null)t.putUUID("owner",owner);
         t.put("rack",rack.serializeNBT(r));t.putBoolean("enabled",enabled);t.putBoolean("shared",shared);
         t.putInt("range",range);t.putInt("course",course);t.putInt("spacing",spacing);t.putInt("stages",stages);
+        t.putInt("bayPart",bayPart);
     }
     @Override protected void loadAdditional(CompoundTag t,HolderLookup.Provider r){
         super.loadAdditional(t,r);
@@ -44,6 +45,7 @@ final class Depot extends BlockEntity {
         enabled=t.getBoolean("enabled");shared=t.getBoolean("shared");
         range=Math.clamp(t.getInt("range"),2,12);course=Math.clamp(t.getInt("course"),0,3);
         spacing=Math.clamp(t.getInt("spacing"),2,6);stages=Math.clamp(t.getInt("stages"),2,10);
+        bayPart=Math.clamp(t.getInt("bayPart"),0,7);
     }
     net.minecraft.world.entity.decoration.ArmorStand display(){
         if(kind!=3||level==null)return null;
@@ -51,8 +53,49 @@ final class Depot extends BlockEntity {
             a->a.isAlive()&&a.getTags().contains("foundry_stand")&&Suit.worn(a).getItem() instanceof Suit);
         return targets.isEmpty()?null:targets.getFirst();
     }
+    Works adjacentPower(){
+        if(owner==null||level==null)return null;
+        for(var face:Direction.Plane.HORIZONTAL){
+            var link=worldPosition.relative(face);
+            if(!level.hasChunkAt(link)||!(level.getBlockEntity(link) instanceof Works w)||!owner.equals(w.owner)||w.getSpeed()==0)continue;
+            return w;
+        }
+        return null;
+    }
+    boolean serviceWorn(ServerPlayer p,boolean repair,boolean charge,boolean cool){
+        var worn=Suit.worn(p);
+        if(!(worn.getItem() instanceof Suit suit)||!Suit.allowed(worn,p))return false;
+        var n=Suit.read(worn);boolean changed=false;
+        var w=adjacentPower();
+        rpm=w==null?0:Math.abs((int)w.getSpeed());
+        if(charge&&w!=null){
+            int cap=Power.capacity(suit.form,n);
+            output=Math.min(cap-n.getInt("energy"),Power.recharge(n,rpm*10));
+            if(output>0){n.putInt("energy",n.getInt("energy")+output);changed=true;}
+        }
+        if(cool&&n.getInt("heat")>0){n.putInt("heat",Math.max(0,n.getInt("heat")-Foundry.COOL.get()*4));changed=true;}
+        if(repair&&w!=null&&(n.getInt("integrity")<100||Catalog.PARTS.stream().anyMatch(part->n.getInt(part)>0))){
+            int slot=p.getInventory().findSlotMatchingItem(new ItemStack(Foundry.item("plate")));
+            boolean paid=slot>=0;
+            if(paid)p.getInventory().removeItem(slot,1);
+            else paid=w.spend(Map.of("plate",1),false);
+            if(paid){
+                n.putInt("integrity",Math.min(100,n.getInt("integrity")+15));
+                for(String part:Catalog.PARTS)n.putInt(part,Math.max(0,n.getInt(part)-15));
+                w.sendData();changed=true;
+            }
+        }
+        if(changed)Suit.save(worn,n);
+        return changed;
+    }
     void maintain(){
         if(owner==null||level==null||level.getGameTime()%20!=0)return;
+        if(kind==4){
+            rpm=output=0;
+            var w=adjacentPower();
+            if(w!=null)rpm=Math.abs((int)w.getSpeed());
+            return;
+        }
         var a=display();rpm=output=0;
         if(a==null)return;
         var s=Suit.worn(a);var n=Suit.read(s);
@@ -157,6 +200,29 @@ final class Depot extends BlockEntity {
                 case 3 -> shared=!shared;
                 default -> {return false;}
             }
+        }else if(kind==4){
+            var worn=Suit.worn(p);
+            if(!(worn.getItem() instanceof Suit)||!Suit.allowed(worn,p)){Suit.message(p,"Wear your own frame at the maintenance bay");return false;}
+            switch(key){
+                case 0 -> {if(!serviceWorn(p,true,false,false)){Suit.message(p,"Need a damaged frame, a plate and adjacent rotation");return false;}}
+                case 1 -> {if(!serviceWorn(p,false,true,false)){Suit.message(p,"Need charge capacity and a powered adjacent gantry");return false;}}
+                case 2 -> {if(!serviceWorn(p,false,false,true)){Suit.message(p,"Frame is already cool");return false;}}
+                case 3 -> {
+                    var n=Suit.read(worn);String color="color"+bayPart;
+                    n.putInt(color,(n.getInt(color)+1)%23);Suit.save(worn,n);
+                }
+                case 4 -> bayPart=Math.floorMod(bayPart-1,8);
+                case 5 -> bayPart=Math.floorMod(bayPart+1,8);
+                case 6 -> {
+                    var n=Suit.read(worn);
+                    if(n.getBoolean("on")||n.contains("shell")){Suit.message(p,"Power down and release the shell first");return false;}
+                    int slot=p.getInventory().findSlotMatchingItem(new ItemStack(Foundry.item("plate")));
+                    if(slot<0){Suit.message(p,"Carry a plate to refit the selected section");return false;}
+                    p.getInventory().removeItem(slot,1);
+                    n.putInt(Catalog.PARTS.get(bayPart),0);Suit.save(worn,n);
+                }
+                default -> {return false;}
+            }
         }else if(kind==2){
             switch(key){
                 case 0 -> course=(course+1)%4;
@@ -177,7 +243,7 @@ final class Depot extends BlockEntity {
         public BlockEntity newBlockEntity(BlockPos pos,BlockState state){return new Depot(pos,state);}
         public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level,BlockState state,BlockEntityType<T> type){
             if(level.isClientSide)return null;
-            if(role.equals("hangar"))return (l,pos,s,b)->{if(b instanceof Depot d)d.maintain();};
+            if(role.equals("hangar")||role.equals("maintenance"))return (l,pos,s,b)->{if(b instanceof Depot d)d.maintain();};
             return role.equals("transmitter")?(l,pos,s,b)->{if(b instanceof Depot d)d.charge();}:null;
         }
         @Override protected InteractionResult useWithoutItem(BlockState s,Level level,BlockPos pos,Player p,BlockHitResult hit){

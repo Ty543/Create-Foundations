@@ -250,7 +250,7 @@ EXTRA-38,Redstone and CC peripherals,Unverified,Works Peripheral,No runtime evid
 EXTRA-39,Milestone advancements,Partial,tools/assets.py,addons-client.log,Acquisition triggers only
 EXTRA-40,"Helmet optics, zoom and block data",Partial,Operations Jade Client,jade.png,Night vision and machine overlays. Optical zoom unverified
 EXTRA-41,Nano recovery with visible reforming,Unverified,Operations Rig,No runtime evidence,Gradual repair and damage coloring
-EXTRA-42,"Maintenance, cleaning, repaint, refit",Unverified,Works Dashboard,No runtime evidence,No cleaning bay
+EXTRA-42,"Maintenance, cleaning, repaint, refit",Partial,Works Dashboard Depot,FoundryTests.maintenance,Maintenance bay services a worn frame beside a powered gantry
 EXTRA-43,Heat and cooling cycle,Unverified,Operations Works,No runtime evidence,Cooling item used for manufacture
 EXTRA-44,Exchange power cells,Unverified,Control Dashboard,No runtime evidence,Full requested behavior requires implementation and acceptance testing
 EXTRA-45,Prevent unauthorized use,Partial,Works Suit Dispatch,gametest-addons.log,Owner check tested with two fake players
@@ -285,7 +285,7 @@ GUI-10,"Power station and cell controller — keyboard, mouse, scaling, validati
 GUI-11,"Research tree — keyboard, mouse, scaling, validation and multiplayer",Partial,Workshop Works,research.png gametest-addons.log,Check dedicated screen coverage and all interactions against section 8
 GUI-12,"Recipe and component manufacture — keyboard, mouse, scaling, validation and multiplayer",Partial,Journal,jei.png,Check dedicated screen coverage and all interactions against section 8
 GUI-13,"Portable foundry — keyboard, mouse, scaling, validation and multiplayer",Unverified,Service,No runtime evidence,Check dedicated screen coverage and all interactions against section 8
-GUI-14,"Maintenance bay — keyboard, mouse, scaling, validation and multiplayer",Open,—,No runtime evidence,Check dedicated screen coverage and all interactions against section 8
+GUI-14,"Maintenance bay — keyboard, mouse, scaling, validation and multiplayer",Partial,Depot DepotMenu DepotScreen,FoundryTests.maintenance,Check dedicated screen coverage and all interactions against section 8
 GUI-15,"Paint shop — keyboard, mouse, scaling, validation and multiplayer",Partial,Dashboard,finish.png,Check dedicated screen coverage and all interactions against section 8
 GUI-16,"Advanced assembly — keyboard, mouse, scaling, validation and multiplayer",Unverified,Workshop,No runtime evidence,Check dedicated screen coverage and all interactions against section 8
 GUI-17,"Storage transfers — keyboard, mouse, scaling, validation and multiplayer",Unverified,Service,No runtime evidence,Check dedicated screen coverage and all interactions against section 8
@@ -296,7 +296,7 @@ GUI-21,"Diagnostics — keyboard, mouse, scaling, validation and multiplayer",Pa
 GUI-22,"Holographic map — keyboard, mouse, scaling, validation and multiplayer",Partial,Survey,map.png,Check dedicated screen coverage and all interactions against section 8
 GUI-23,"Beacon and waypoint manager — keyboard, mouse, scaling, validation and multiplayer",Partial,Service Dashboard Survey,map.png,Check dedicated screen coverage and all interactions against section 8
 GUI-24,"Flight and autopilot — keyboard, mouse, scaling, validation and multiplayer",Unverified,Dashboard,No runtime evidence,Check dedicated screen coverage and all interactions against section 8
-GUI-25,"Emergency recovery — keyboard, mouse, scaling, validation and multiplayer",Open,—,No runtime evidence,Check dedicated screen coverage and all interactions against section 8
+GUI-25,"Emergency recovery — keyboard, mouse, scaling, validation and multiplayer",Partial,Recovery RecoveryMenu RecoveryScreen Service,FoundryTests.emergencyRecovery,Check dedicated screen coverage and all interactions against section 8
 GUI-26,"Drone control — keyboard, mouse, scaling, validation and multiplayer",Partial,Fleet Control Field,fleet_done.png,Check dedicated screen coverage and all interactions against section 8
 GUI-27,"Suit case — keyboard, mouse, scaling, validation and multiplayer",Unverified,Service,No runtime evidence,Check dedicated screen coverage and all interactions against section 8
 GUI-28,"Locker — keyboard, mouse, scaling, validation and multiplayer",Partial,Depot DepotMenu DepotScreen,locker.png,Check dedicated screen coverage and all interactions against section 8
@@ -319,6 +319,7 @@ ASSET-block-frame_post,Verify in game and audit UI or subtitle coverage,Partial,
 ASSET-block-gantry,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/block/gantry.png,tools/audit.py,Runtime inspection of each asset pending
 ASSET-block-hangar,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/block/hangar.png,tools/audit.py,Runtime inspection of each asset pending
 ASSET-block-locker,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/block/locker.png,tools/audit.py,Runtime inspection of each asset pending
+ASSET-block-maintenance,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/block/maintenance.png,tools/audit.py,Runtime inspection of each asset pending
 ASSET-block-platform,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/block/platform.png,tools/audit.py,Runtime inspection of each asset pending
 ASSET-block-transmitter,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/block/transmitter.png,tools/audit.py,Runtime inspection of each asset pending
 ASSET-block-trial_gate,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/block/trial_gate.png,tools/audit.py,Runtime inspection of each asset pending
@@ -448,15 +449,15 @@ LESSON-automation,Demonstrate automation via Ponder,Unverified,Tutorial,No runti
 LESSON-routing,Demonstrate routing via Ponder,Unverified,Tutorial,No runtime evidence,Full requested behavior requires implementation and acceptance testing
 LESSON-manufacture,Demonstrate manufacture via Ponder,Unverified,Tutorial,No runtime evidence,Full requested behavior requires implementation and acceptance testing
 LESSON-rear-entry,Demonstrate rear-entry via Ponder,Unverified,Tutorial,No runtime evidence,Full requested behavior requires implementation and acceptance testing
-LESSON-gantry-equip,Demonstrate gantry-equip via Ponder,Open,—,No runtime evidence,Full requested behavior requires implementation and acceptance testing
+LESSON-gantry-equip,Demonstrate gantry-equip via Ponder,Unverified,Tutorial,No runtime evidence,Full requested behavior requires implementation and acceptance testing
 LESSON-wheel,Demonstrate wheel via Ponder,Unverified,Tutorial,No runtime evidence,Full requested behavior requires implementation and acceptance testing
 LESSON-paint,Demonstrate paint via Ponder,Unverified,Tutorial,No runtime evidence,Full requested behavior requires implementation and acceptance testing
-LESSON-modules,Demonstrate modules via Ponder,Open,—,No runtime evidence,Full requested behavior requires implementation and acceptance testing
+LESSON-modules,Demonstrate modules via Ponder,Unverified,Tutorial,No runtime evidence,Full requested behavior requires implementation and acceptance testing
 LESSON-charging,Demonstrate charging via Ponder,Unverified,Tutorial,No runtime evidence,Full requested behavior requires implementation and acceptance testing
 LESSON-damage,Demonstrate damage via Ponder,Unverified,Tutorial,No runtime evidence,Full requested behavior requires implementation and acceptance testing
 LESSON-maintenance,Demonstrate maintenance via Ponder,Unverified,Tutorial,No runtime evidence,Full requested behavior requires implementation and acceptance testing
-LESSON-docking,Demonstrate docking via Ponder,Open,—,No runtime evidence,Full requested behavior requires implementation and acceptance testing
-LESSON-contraptions,Demonstrate contraptions via Ponder,Open,—,No runtime evidence,Full requested behavior requires implementation and acceptance testing
+LESSON-docking,Demonstrate docking via Ponder,Unverified,Tutorial,No runtime evidence,Full requested behavior requires implementation and acceptance testing
+LESSON-contraptions,Demonstrate contraptions via Ponder,Unverified,Tutorial,No runtime evidence,Full requested behavior requires implementation and acceptance testing
 LESSON-blueprints,Demonstrate blueprints via Ponder,Unverified,Tutorial,No runtime evidence,Full requested behavior requires implementation and acceptance testing
 LESSON-firmware,Demonstrate firmware via Ponder,Unverified,Tutorial,No runtime evidence,Full requested behavior requires implementation and acceptance testing
 LESSON-transformations,Demonstrate transformations via Ponder,Unverified,Tutorial,No runtime evidence,Full requested behavior requires implementation and acceptance testing

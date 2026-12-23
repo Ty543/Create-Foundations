@@ -25,6 +25,16 @@ public final class Recovery extends SavedData {
         n.putBoolean("on",false);n.remove("next");n.remove("ready");Suit.save(stack,n);
         records.put(n.getUUID("serial").toString(),stack.save(p.registryAccess()));vault.put(p.getStringUUID(),records);setDirty();
     }
+    List<ItemStack> pending(ServerPlayer p){
+        var records=vault.getCompound(p.getStringUUID());
+        var stacks=new ArrayList<ItemStack>();
+        for(String id:records.getAllKeys()){
+            var stack=ItemStack.parseOptional(p.registryAccess(),records.getCompound(id));
+            if(!stack.isEmpty()&&Suit.allowed(stack,p))stacks.add(stack);
+        }
+        stacks.sort(Comparator.comparing(s->Suit.read(s).hasUUID("serial")?Suit.read(s).getUUID("serial").toString():""));
+        return stacks;
+    }
     int retrieve(ServerPlayer p){
         var records=vault.getCompound(p.getStringUUID());int found=0;
         for(String id:List.copyOf(records.getAllKeys())){
@@ -35,6 +45,16 @@ public final class Recovery extends SavedData {
         if(found>0)Suit.message(p,"Recovered "+found+" frame(s) from the Foundry vault");
         if(!records.isEmpty())Suit.message(p,"Free an inventory slot, then use the Foundry workbench to recover gear");
         return found;
+    }
+    boolean retrieveSerial(ServerPlayer p,String serial){
+        if(serial==null||serial.isEmpty()||p.getInventory().getFreeSlot()<0)return false;
+        var records=vault.getCompound(p.getStringUUID());
+        if(!records.contains(serial))return false;
+        var stack=ItemStack.parseOptional(p.registryAccess(),records.getCompound(serial));
+        if(stack.isEmpty()||!Suit.allowed(stack,p)||!p.getInventory().add(stack))return false;
+        records.remove(serial);vault.put(p.getStringUUID(),records);setDirty();
+        Suit.message(p,"Recovered 1 frame from the Foundry vault");
+        return true;
     }
     @SubscribeEvent(priority=EventPriority.LOWEST)
     public static void death(LivingDropsEvent e){
