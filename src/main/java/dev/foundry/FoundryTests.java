@@ -880,5 +880,137 @@ public class FoundryTests {
         h.assertTrue(p.getInventory().countItem(Items.MILK_BUCKET)==0,"Milk buckets were not consumed");
         p.setItemSlot(EquipmentSlot.CHEST,ItemStack.EMPTY);h.succeed();
     }
+    static ItemStack carriedSuit(net.minecraft.server.level.ServerPlayer p){
+        if(Suit.worn(p).getItem() instanceof Suit)return Suit.worn(p);
+        for(var stack:p.getInventory().armor)if(stack.getItem() instanceof Suit)return stack;
+        for(var stack:p.getInventory().items)if(stack.getItem() instanceof Suit)return stack;
+        for(var stack:p.getInventory().offhand)if(stack.getItem() instanceof Suit)return stack;
+        return ItemStack.EMPTY;
+    }
+    static boolean orphanBusy(net.minecraft.server.level.ServerPlayer p,ItemStack suit){
+        var n=Suit.read(suit);
+        if(!Factory.busy(n)&&!n.contains("fabHold")&&!n.contains("fabTx"))return false;
+        return !n.contains("fabTx")||!Ledger.get(p).pending(n.getString("fabTx"));
+    }
+    @GameTest(template="bay") public static void differentFrame(GameTestHelper h){
+        var owner=pilot(h,"frame_owner");var a=pilot(h,"reloc_frame");
+        var origin=h.absolutePos(UNIT.above(6));
+        owner.moveTo(origin.getX()+.5,origin.getY(),origin.getZ()+.5,0,0);
+        a.moveTo(origin.getX()+1.5,origin.getY(),origin.getZ()+.5,180,0);
+        h.getLevel().addFreshEntity(owner);h.getLevel().addFreshEntity(a);
+        var x=new ItemStack(Foundry.item("gecko"));var y=new ItemStack(Foundry.item("manta"));
+        Suit.init(x,owner);Suit.init(y,owner);
+        h.assertTrue(!Consent.tryStand(a,null,x),"Player A skipped consent for frame X");
+        h.assertTrue(Consent.pending(owner),"Frame X request missing");
+        Control.apply(owner,191);
+        h.assertTrue(Consent.acceptedSuit(a,x)&&!Consent.acceptedSuit(a,y),"Approval for X leaked onto frame Y");
+        h.assertTrue(!Consent.tryStand(a,null,y),"Player A skipped consent for frame Y");
+        h.assertTrue(Consent.pending(owner),"Frame Y request missing");
+        Control.apply(owner,192);
+        h.assertTrue(!Consent.tryStand(a,null,y),"Denied frame Y retry succeeded without approval");
+        h.assertTrue(Consent.acceptedSuit(a,x),"Denial of Y cleared the still-valid X approval");
+        h.assertTrue(!Consent.acceptedSuit(a,y),"Denial of Y still authorized frame Y");
+        h.succeed();
+    }
+    @GameTest(template="bay") public static void competingRescue(GameTestHelper h){
+        var rescuerA=pilot(h,"rescue_a");var rescuerB=pilot(h,"rescue_b");var target=pilot(h,"rescue_t");
+        var origin=h.absolutePos(UNIT.above(6));
+        rescuerA.moveTo(origin.getX()+.5,origin.getY(),origin.getZ()+.5,0,0);
+        target.moveTo(origin.getX()+1.5,origin.getY(),origin.getZ()+.5,180,0);
+        rescuerB.moveTo(origin.getX()+2.5,origin.getY(),origin.getZ()+.5,180,0);
+        h.getLevel().addFreshEntity(rescuerA);h.getLevel().addFreshEntity(rescuerB);h.getLevel().addFreshEntity(target);
+        h.assertTrue(Suit.fit(rescuerA,new ItemStack(Foundry.item("falcon")),0),"Rescuer A fit");
+        h.assertTrue(Suit.fit(rescuerB,new ItemStack(Foundry.item("manta")),0),"Rescuer B fit");
+        h.assertTrue(Suit.fit(target,new ItemStack(Foundry.item("strider")),0),"Target fit");
+        Consent.offerRescue(rescuerA);
+        h.assertTrue(Consent.pending(target)&&Consent.acceptedRescue(target,rescuerA),"Rescuer A offer missing");
+        long firstUntil=target.getPersistentData().getLong(Consent.PENDING_UNTIL);
+        Consent.offerRescue(rescuerB);
+        h.assertTrue(Consent.acceptedRescue(target,rescuerA)&&!Consent.acceptedRescue(target,rescuerB),"Rescuer B hijacked Rescuer A's pending offer");
+        h.assertTrue(target.getPersistentData().getLong(Consent.PENDING_UNTIL)==firstUntil,"Rescuer B inherited or replaced Rescuer A's offer timer");
+        Control.apply(target,192);
+        h.assertTrue(!Consent.pending(target)&&!target.isPassenger(),"Deny left a rescue pending");
+        Consent.offerRescue(rescuerB);
+        h.assertTrue(Consent.acceptedRescue(target,rescuerB)&&!Consent.acceptedRescue(target,rescuerA),"Rescuer A inherited Rescuer B's later offer");
+        Control.apply(target,191);
+        h.assertTrue(target.getVehicle()==rescuerB||target.isPassenger()||target.distanceToSqr(rescuerB)<1,"Accept bound the ride to the wrong rescuer");
+        h.assertTrue(!Consent.acceptedRescue(target,rescuerA),"Rescuer A inherited Rescuer B's approval");
+        Control.apply(target,193);
+        h.assertTrue(!target.isPassenger(),"Override did not end the competing rescue ride");
+        rescuerA.moveTo(origin.getX()+.5,origin.getY(),origin.getZ()+.5,0,0);
+        target.moveTo(origin.getX()+1.5,origin.getY(),origin.getZ()+.5,180,0);
+        rescuerB.moveTo(origin.getX()+2.5,origin.getY(),origin.getZ()+.5,180,0);
+        Consent.offerRescue(rescuerA);
+        Control.apply(target,191);
+        h.assertTrue(target.getPersistentData().hasUUID(Consent.APPROVED_RESCUER)&&rescuerA.getUUID().equals(target.getPersistentData().getUUID(Consent.APPROVED_RESCUER)),"Rescuer A approval missing");
+        if(target.isPassenger())target.stopRiding();
+        if(!rescuerA.getPassengers().isEmpty())rescuerA.ejectPassengers();
+        h.assertTrue(!target.isPassenger(),"Dismount before competing offer failed");
+        rescuerA.moveTo(origin.getX()+.5,origin.getY(),origin.getZ()+.5,0,0);
+        target.moveTo(origin.getX()+1.5,origin.getY(),origin.getZ()+.5,180,0);
+        rescuerB.moveTo(origin.getX()+2.5,origin.getY(),origin.getZ()+.5,180,0);
+        Consent.offerRescue(rescuerB);
+        h.assertTrue(Consent.pending(target),"Competing offer from Rescuer B missing");
+        Control.apply(target,192);
+        h.assertTrue(target.getPersistentData().hasUUID(Consent.APPROVED_RESCUER)&&rescuerA.getUUID().equals(target.getPersistentData().getUUID(Consent.APPROVED_RESCUER)),"Denying Rescuer B cleared Rescuer A's approval");
+        h.assertTrue(!Consent.pending(target),"Denied competing offer remained pending");
+        Control.apply(target,193);
+        rescuerA.setItemSlot(EquipmentSlot.CHEST,ItemStack.EMPTY);rescuerB.setItemSlot(EquipmentSlot.CHEST,ItemStack.EMPTY);target.setItemSlot(EquipmentSlot.CHEST,ItemStack.EMPTY);h.succeed();
+    }
+    @GameTest(template="bay") public static void rawSpare(GameTestHelper h){
+        var p=fabricator(h,"spare");
+        for(int i=0;i<9;i++)p.getInventory().add(new ItemStack(Items.IRON_INGOT));
+        p.setItemSlot(EquipmentSlot.OFFHAND,new ItemStack(Items.IRON_BLOCK));
+        var n=Suit.read(Suit.worn(p));
+        h.assertTrue(Factory.start(p,n),"Raw spare factory start");
+        p.getInventory().add(new ItemStack(Foundry.item("gecko")));
+        try{
+            Pieces.recover(p);
+            Pieces.recover(p);
+        }catch(RuntimeException e){
+            h.assertTrue(false,"Uninitialized spare suit crashed recovery: "+e);
+        }
+        h.assertTrue(p.getInventory().countItem(Items.IRON_INGOT)==9,"Raw spare refund count "+p.getInventory().countItem(Items.IRON_INGOT));
+        h.assertTrue(!Factory.busy(Suit.read(Suit.worn(p))),"Raw spare left a factory job");
+        p.setItemSlot(EquipmentSlot.CHEST,ItemStack.EMPTY);h.succeed();
+    }
+    @GameTest(template="bay") public static void offhandRecovery(GameTestHelper h){
+        var p=fabricator(h,"offhand");
+        for(int i=0;i<9;i++)p.getInventory().add(new ItemStack(Items.IRON_INGOT));
+        p.setItemSlot(EquipmentSlot.OFFHAND,new ItemStack(Items.IRON_BLOCK));
+        var n=Suit.read(Suit.worn(p));
+        h.assertTrue(Factory.start(p,n),"Offhand factory start");
+        var worn=Suit.worn(p);
+        p.setItemSlot(EquipmentSlot.CHEST,ItemStack.EMPTY);
+        p.setItemSlot(EquipmentSlot.OFFHAND,worn);
+        Recovery.leave(new net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent(p));
+        Recovery.join(new net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent(p));
+        var suit=carriedSuit(p);
+        h.assertTrue(suit.getItem() instanceof Suit,"Offhand recovery lost the suit");
+        h.assertTrue(!Factory.busy(Suit.read(suit)),"Offhand suit stayed busy after logout recovery");
+        h.assertTrue(!orphanBusy(p,suit),"Offhand recovery left a busy job without a pending transaction");
+        h.assertTrue(p.getInventory().countItem(Items.IRON_INGOT)==9,"Offhand refund count "+p.getInventory().countItem(Items.IRON_INGOT));
+        p.setItemSlot(EquipmentSlot.OFFHAND,ItemStack.EMPTY);h.succeed();
+    }
+    @GameTest(template="bay") public static void deathDrop(GameTestHelper h){
+        var p=fabricator(h,"death");
+        for(int i=0;i<9;i++)p.getInventory().add(new ItemStack(Items.IRON_INGOT));
+        p.setItemSlot(EquipmentSlot.OFFHAND,new ItemStack(Items.IRON_BLOCK));
+        var n=Suit.read(Suit.worn(p));
+        h.assertTrue(Factory.start(p,n),"Death factory start");
+        var worn=Suit.worn(p).copy();
+        p.setItemSlot(EquipmentSlot.CHEST,ItemStack.EMPTY);
+        var drops=new java.util.ArrayList<net.minecraft.world.entity.item.ItemEntity>();
+        drops.add(new net.minecraft.world.entity.item.ItemEntity(h.getLevel(),p.getX(),p.getY(),p.getZ(),worn));
+        Recovery.death(new net.neoforged.neoforge.event.entity.living.LivingDropsEvent(p,p.damageSources().generic(),drops,false));
+        h.assertTrue(drops.isEmpty()&&Recovery.get(p).pending(p).size()==1,"Death did not vault the dropped suit");
+        Recovery.respawn(new net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerRespawnEvent(p,false));
+        var suit=carriedSuit(p);
+        h.assertTrue(suit.getItem() instanceof Suit,"Respawn did not return the vaulted suit");
+        h.assertTrue(!Factory.busy(Suit.read(suit)),"Death recovery returned a busy Fabricator suit");
+        h.assertTrue(!orphanBusy(p,suit),"Death recovery left a busy job without a pending transaction");
+        h.assertTrue(p.getInventory().countItem(Items.IRON_INGOT)==9,"Death refund count "+p.getInventory().countItem(Items.IRON_INGOT));
+        p.setItemSlot(EquipmentSlot.CHEST,ItemStack.EMPTY);h.succeed();
+    }
     private static void ready(ItemStack s){var n=Suit.read(s);n.remove("ready");n.remove("next");n.remove("pieceReady");n.remove("fabReady");Suit.save(s,n);}
 }

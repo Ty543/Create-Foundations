@@ -65,6 +65,11 @@ Run the commands in the README from the project root with a JDK 21. GameTest run
 | logoutRefund | Start a Fabricator iron-block job, log out, reconcile, and keep exactly nine iron ingots |
 | shapedRecipe | Craft a vanilla bucket from a shaped grid with empty cells and finish the Fabricator cycle |
 | factoryLeftovers | Craft cake and return the three empty buckets from `getRemainingItems` |
+| differentFrame | Approve relocation of frame X, deny a later request for frame Y, and keep the X approval without authorizing Y |
+| competingRescue | Keep two rescuers from hijacking each other's pending offer, timer or approval |
+| rawSpare | Recover a Fabricator job twice with an uninitialized spare suit in inventory and keep nine iron ingots |
+| offhandRecovery | Move a busy Fabricator suit to the offhand, log out and back in, and refund the job |
+| deathDrop | Drop a busy Fabricator suit into the death vault, respawn, and recover a refunded suit with nine iron ingots |
 
 The suite calls internal actions with fake players and clears cooldowns when testing a sequence. It does not simulate every input, a real player's travel, shell ability behavior, packet latency, or two networked clients. The machine reload test is an in-memory serialization round trip. The active-system smoke test does not validate each environmental effect. The resource audit checks JSON parsing, internal ingredient references and cycles, geometry counts and dimensions, names, file signatures and packaged bytes. It cannot establish survival balance, visual fit, audio quality or that every external ingredient is accessible.
 
@@ -158,3 +163,21 @@ The same archive was also exercised with `./gradlew runGameTestServer -PwithTool
 The four new GameTests cover a second relocation request after approval, Fabricator logout refund idempotence, shaped recipes with empty grid cells, and recipe leftover containers. Consent approval is bound to the approved actor UUID. Fabricator cancel, logout and death close the Ledger reservation before reconcile. Empty crafting cells are omitted from `fabHold`. Ledger SavedData is flushed when a critical transaction opens or closes. Unworn owners can accept, deny or override consent from J and the new consent keys. Motion memories are forgotten on disconnect, entity removal and client level unload.
 
 Live client review of the unworn consent screen, two networked clients and the exact Gears & Footsteps pack export remain outstanding.
+
+## Round-2 audit packaged checkpoint
+
+This checkpoint was recorded on 23 December 2026 from `grok/fix-codex-round2-bugs` after the expanded adversarial re-test of `67dd0f5`. Java 21 ran the five required commands. Every required GameTest suite discovered 48 tests and reported `All 48 required tests passed`.
+
+| Command | Result |
+|---|---|
+| `./gradlew build` | BUILD SUCCESSFUL |
+| `python3 tools/audit.py build/libs/create_foundry-1.21.1-0.1.0-dev.jar` | 11 service lessons, 482 acceptance records, packaged resources match, 60 recipes, 30 rigs, 435 localization keys |
+| `./gradlew runGameTestServer` | 48 tests, all passed. Log: evidence/gametest-base.log |
+| `./gradlew runPackagedTests` | 48 tests, all passed. Archive loaded from build/installed-base/mods. Log: evidence/installed-base.log |
+| `./gradlew runPackagedTests -PwithTools -PwithFlight` | 48 tests, all passed. JEI, Jade, CC: Tweaked and Sable loaded. Log: evidence/installed-addons.log |
+
+The same archive was also exercised with `./gradlew runGameTestServer -PwithTools -PwithFlight` (evidence/gametest-addons.log). It reported 48/48. Archive SHA-256: `3799be020e09fa7e169bb9a4d3fa31f09cc11d16238d5c950a45505d8d1b3646`. Archive size: 1,342,179 bytes.
+
+The five new GameTests cover a second-frame relocation denial that must leave the first approval intact, competing rescue offers, recovery beside an uninitialized spare suit, Fabricator logout while the suit is in the offhand, and death-drop vaulting of a busy Fabricator suit. Pending consent is stored separately from approved relocation and rescue state. Denial clears only the pending request. Recovery scans worn armor, main inventory and offhand. Death recovery refunds a dropped Fabricator job before vaulting, and respawn retrieves vaulted suits before ledger reconciliation. Factory and remote dispatch open the Ledger transaction before consuming inputs or equipping a suit. Motion memories use a concurrent map.
+
+Live client review of consent, two networked clients and the exact Gears & Footsteps pack export remain outstanding.
