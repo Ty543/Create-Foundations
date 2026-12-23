@@ -1,0 +1,26 @@
+{
+  "display": {
+    "title": "PATHFINDER",
+    "description": "Acquire the pathfinder design.",
+    "icon": {
+      "id": "create_foundry:pathfinder",
+      "count": 1
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_foundry:pathfinder"
+          }
+        ]
+      }
+    }
+  },
+  "parent": "create_foundry:frame"
+}

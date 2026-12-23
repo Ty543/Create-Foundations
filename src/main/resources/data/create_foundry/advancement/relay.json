@@ -1,0 +1,26 @@
+{
+  "display": {
+    "title": "RELAY",
+    "description": "Acquire the relay design.",
+    "icon": {
+      "id": "create_foundry:relay",
+      "count": 1
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_foundry:relay"
+          }
+        ]
+      }
+    }
+  },
+  "parent": "create_foundry:frame"
+}

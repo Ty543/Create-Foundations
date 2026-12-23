@@ -20,7 +20,7 @@ public record Control(int action) implements CustomPacketPayload {
     static void apply(ServerPlayer p,int k){
         var stack=Suit.worn(p);
         var level=p.serverLevel();var now=level.getGameTime();
-        if(!(stack.getItem() instanceof Suit a)||!Suit.allowed(stack,p))return;
+        if(!(stack.getItem() instanceof Suit a)||!Suit.allowed(stack,p)||p.containerMenu!=p.inventoryMenu)return;
         var n=Suit.read(stack);
         if(now<n.getLong("ready")||now<n.getLong("next"))return;
         boolean omni=a.form.index()==22;

@@ -49,6 +49,7 @@ public final class Operations {
         if(e.getTarget().getTags().contains("foundry_stand"))e.setCanceled(true);
     }
     @SubscribeEvent public static void stand(EntityTickEvent.Post e){
+        if(e.getEntity() instanceof Display.ItemDisplay d&&d.level() instanceof ServerLevel world&&d.getTags().contains("foundry_service")){Field.drone(d,world);return;}
         if(!(e.getEntity() instanceof ArmorStand a)||!(a.level() instanceof ServerLevel l)||!a.getTags().contains("foundry_stand"))return;
         var d=a.getPersistentData();if(!d.hasUUID("pilot"))return;
         var s=Suit.worn(a);var n=Suit.read(s);
@@ -66,6 +67,10 @@ public final class Operations {
     }
     @SubscribeEvent public static void clone(PlayerEvent.Clone e){
         for(String s:List.of("foundry_forms","foundry_shells"))e.getEntity().getPersistentData().putInt(s,e.getOriginal().getPersistentData().getInt(s));
+    }
+    @SubscribeEvent public static void brace(net.neoforged.neoforge.event.entity.living.LivingKnockBackEvent e){
+        var s=Suit.worn(e.getEntity());
+        if(s.getItem() instanceof Suit&&Suit.read(s).getBoolean("on")&&Suit.active(s).index()==1)e.setStrength(e.getStrength()*.12f);
     }
     @SubscribeEvent public static void damage(LivingIncomingDamageEvent e){
         if(!(e.getEntity() instanceof ServerPlayer p)||!(Suit.worn(p).getItem() instanceof Suit)||e.getSource().is(DamageTypeTags.BYPASSES_ARMOR))return;
@@ -86,7 +91,7 @@ public final class Operations {
         p.setDeltaMovement(v.lengthSqr()>3?v.normalize().scale(1.7):v);p.hurtMarked=true;p.fallDistance=0;
     }
     static void trigger(ServerPlayer p,CompoundTag n,int f){
-        if(n.getInt(n.contains("shell")?"reserve":"energy")<100||n.getInt("heat")>=95){n.putBoolean("on",false);return;}
+        if((n.getInt(n.contains("shell")?"reserve":"energy")<100&&!(f==3&&Foundry.FREE_CLOAK.get()))||n.getInt("heat")>=95){n.putBoolean("on",false);return;}
         var l=p.serverLevel();var look=p.getLookAngle();
         if(f==0||f==2)motion(p,look.scale(.85).add(0,1,0));
         if(f==12||f==16){
@@ -101,7 +106,10 @@ public final class Operations {
                 n.putBoolean("on",false);n.putLong("ready",l.getGameTime()+15);
             }
         }
-        if(f==27){p.openMenu(new SimpleMenuProvider((id,inv,user)->new net.minecraft.world.inventory.CraftingMenu(id,inv),net.minecraft.network.chat.Component.literal("Fabricator")));}
+        if(f==27)Service.craft(p);
+        if(f==28)Field.deploy(p);
+        if(f==23)n.remove("origin");
+        if(f==7||f==24)Service.cargo(p,Suit.worn(p));
     }
     @SubscribeEvent public static void tick(PlayerTickEvent.Post e){
         if(!(e.getEntity() instanceof ServerPlayer p)||!p.isAlive()||p.isSpectator())return;
@@ -122,6 +130,16 @@ public final class Operations {
         }
         String key=n.contains("shell")?"reserve":"energy";
         int energy=n.getInt(key),heat=n.getInt("heat");
+        if(now%20==0){
+            var under=p.blockPosition().below();
+            if(l.getBlockState(under).is(Foundry.block("charging_pad"))){
+                for(var dir:Direction.Plane.HORIZONTAL){
+                    if(l.getBlockEntity(under.relative(dir)) instanceof Works machine&&machine.getSpeed()!=0&&p.getUUID().equals(machine.owner)){
+                        energy=Math.min(n.contains("shell")?64000:a.form.capacity(),energy+(int)Math.abs(machine.getSpeed())*10);n.putInt(key,energy);break;
+                    }
+                }
+            }
+        }
         if(now%10==0)heat=Math.max(0,heat-Foundry.COOL.get()*(p.isInWater()?3:1));
         boolean free=f==3&&Foundry.FREE_CLOAK.get();
         if(heat>=98||energy<=0&&!free||n.getInt("integrity")<=0||f==3&&!Foundry.CLOAK.get()){
@@ -171,7 +189,7 @@ public final class Operations {
                 motion(p,v.lerp(desired,n.getBoolean("advanced")?.15:.65));
                 if(now%22==0)l.playSound(null,p.blockPosition(),Foundry.sound("thrust"),p.getSoundSource(),.35f,1);
             }
-            case 6 -> {if(pulse&&Foundry.MINING.get()&&!slow){
+            case 6 -> {if(pulse)Field.prospect(p,now);if(pulse&&Foundry.MINING.get()&&!slow){
                 var pos=p.blockPosition().relative(p.getDirection());
                 if(l.getBlockState(pos).isAir())pos=pos.above();
                 var st=l.getBlockState(pos);
@@ -213,6 +231,7 @@ public final class Operations {
                 Suit.message(p,depth>0?"Void detected "+depth+" m below":"Solid ground to 32 m");
             }}
             case 20 -> {if(pulse)collect(p,12);}
+            case 23 -> {if(now%5==0)Field.construct(p,n,now);}
             case 26 -> {if(n.contains("base")&&l.dimension().location().toString().equals(n.getString("dimension"))){
                 var pos=BlockPos.of(n.getLong("base"));var d=Vec3.atBottomCenterOf(pos);
                 if(l.hasChunkAt(pos)&&l.noCollision(p,p.getBoundingBox().move(d.subtract(p.position())))&&n.getInt("reserve")>=1000){

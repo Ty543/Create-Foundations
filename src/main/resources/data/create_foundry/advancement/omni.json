@@ -1,0 +1,26 @@
+{
+  "display": {
+    "title": "OMNI",
+    "description": "Acquire the omni design.",
+    "icon": {
+      "id": "create_foundry:omni",
+      "count": 1
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_foundry:omni"
+          }
+        ]
+      }
+    }
+  },
+  "parent": "create_foundry:nano_core"
+}

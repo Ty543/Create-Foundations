@@ -51,7 +51,16 @@ final class Dashboard extends Screen {
         return super.keyPressed(code,scan,mod);
     }
     @Override public boolean mouseClicked(double mx,double my,int button){
-        if(radial&&hover>=0){Client.send(hover);onClose();return true;}
+        if(radial){
+            boolean omni=Suit.worn(minecraft.player).is(Foundry.item("omni"));
+            int length=omni?page==0?22:7:4;
+            for(int i=0;i<length;i++){
+                double angle=2*Math.PI*i/length-Math.PI/2;
+                if(Math.abs(mx-width/2-(int)(Math.cos(angle)*93))<12&&Math.abs(my-height/2-(int)(Math.sin(angle)*93))<12){
+                    Client.send(omni?(page==0?10:40)+i:new int[]{0,1,57,51}[i]);onClose();return true;
+                }
+            }
+        }
         return super.mouseClicked(mx,my,button);
     }
     @Override public boolean mouseDragged(double mx,double my,int button,double dx,double dy){
@@ -87,7 +96,7 @@ final class Dashboard extends Screen {
             g.drawCenteredString(font,n.getInt("energy")+" FE",cx,cy,white);
             g.drawCenteredString(font,omni?page==0?"FORM  /  TAB":"SHELL  /  TAB":"EQUIPMENT",cx,cy+15,0xff90a8b2);
         }else{
-            Keycap.panel(g,x,y,302,222);label(g,"F O U N D R Y   /   "+f.id().toUpperCase(Locale.ROOT),10,10,c);
+            Keycap.panel(g,x,y,302,222);label(g,"FOUNDRY / "+f.id().toUpperCase(Locale.ROOT),10,10,c);
             g.fill(x+8,y+24,x+144,y+170,0xff101b24);
             for(int a=0;a<8;a++)g.fill(x+8,y+27+a*19,x+144,y+28+a*19,0xff1e2b35);
             InventoryScreen.renderEntityInInventoryFollowsAngle(g,x+8,y+24,x+144,y+170,f.shell()?zoom*2/3:zoom,.03f,rotation,0,p);

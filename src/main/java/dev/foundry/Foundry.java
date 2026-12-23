@@ -47,8 +47,8 @@ public final class Foundry {
     static SoundEvent sound(String path){return BuiltInRegistries.SOUND_EVENT.get(id(path));}
     public Foundry(IEventBus bus,ModContainer mod){
         ITEMS.registerSimpleBlockItem(GANTRY);
-        for(String key:Catalog.BLOCKS) ITEMS.registerSimpleBlockItem(BLOCKS.register(key,()->new Block(BlockBehaviour.Properties.of().strength(3).sound(SoundType.METAL).noOcclusion())));
-        for(String key:Catalog.COMPONENTS)ITEMS.registerSimpleItem(key,new Item.Properties().stacksTo(Set.of("blueprint","suitcase","firmware","portable_foundry").contains(key)?1:64));
+        for(String key:Catalog.BLOCKS) ITEMS.registerSimpleBlockItem(BLOCKS.register(key,()->Set.of("beacon","workbench","charging_pad","hangar").contains(key)?new Service.Station(key):new Block(BlockBehaviour.Properties.of().strength(3).sound(SoundType.METAL).noOcclusion())));
+        for(String key:Catalog.COMPONENTS)if(Set.of("blueprint","suitcase","firmware","portable_foundry").contains(key))ITEMS.register(key,()->new Service(key));else ITEMS.registerSimpleItem(key);
         for(var form:Catalog.FORMS){
             ITEMS.registerSimpleItem(form.module());
             ITEMS.register(form.id(),()->new Suit(form));
@@ -60,7 +60,7 @@ public final class Foundry {
         if(net.neoforged.fml.ModList.get().isLoaded("computercraft"))bus.addListener((RegisterCapabilitiesEvent e)->Peripheral.register(e));
         bus.addListener((RegisterCapabilitiesEvent e)->e.registerBlockEntity(Capabilities.ItemHandler.BLOCK,WORKS.get(),(w,face)->w.automation));
         bus.addListener((RegisterPayloadHandlersEvent e)->e.registrar("1").playToServer(Control.TYPE,Control.CODEC,Control::handle));
-        bus.addListener((net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent e)->e.enqueueWork(()->BlockStressValues.IMPACTS.register(GANTRY.get(),()->8.)));
+        bus.addListener((net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent e)->e.enqueueWork(()->{BlockStressValues.IMPACTS.register(GANTRY.get(),()->8.);MovingDock.register();}));
         mod.registerConfig(ModConfig.Type.SERVER,SPEC);
         NeoForge.EVENT_BUS.register(Operations.class);
     }

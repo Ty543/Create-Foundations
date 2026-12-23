@@ -1,0 +1,26 @@
+{
+  "display": {
+    "title": "GLACIER",
+    "description": "Acquire the glacier design.",
+    "icon": {
+      "id": "create_foundry:glacier",
+      "count": 1
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_foundry:glacier"
+          }
+        ]
+      }
+    }
+  },
+  "parent": "create_foundry:frame"
+}

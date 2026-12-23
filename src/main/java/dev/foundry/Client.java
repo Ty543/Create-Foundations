@@ -21,7 +21,7 @@ import java.util.Locale;
 public final class Client {
     static KeyMapping key(String s,int k){return new KeyMapping("key.create_foundry."+s,InputConstants.Type.KEYSYM,k,"key.categories.create_foundry");}
     @SubscribeEvent public static void ponder(FMLClientSetupEvent e){e.enqueueWork(()->net.createmod.ponder.foundation.PonderIndex.addPlugin(new Tutorial()));}
-    static final KeyMapping WHEEL=key("wheel",GLFW.GLFW_KEY_G),DRIVE=key("power",GLFW.GLFW_KEY_H),EDITOR=key("editor",GLFW.GLFW_KEY_J);
+    static final KeyMapping WHEEL=key("wheel",GLFW.GLFW_KEY_G),DRIVE=key("power",GLFW.GLFW_KEY_SEMICOLON),EDITOR=key("editor",GLFW.GLFW_KEY_J);
     @SubscribeEvent public static void keys(RegisterKeyMappingsEvent e){e.register(WHEEL);e.register(DRIVE);e.register(EDITOR);}
     @SubscribeEvent public static void menus(RegisterMenuScreensEvent e){e.register(Foundry.CONSOLE.get(),Workshop::new);}
     @SubscribeEvent public static void add(EntityRenderersEvent.AddLayers e){
@@ -82,7 +82,7 @@ public final class Client {
             g.fill(14,27,126,30,0xff48535c);g.fill(14,27,14+112*energy/cap,30,c);
             g.drawString(mc.font,energy+" FE   "+n.getInt("heat")+" C",14,34,0xfff0f0ee);
             g.drawString(mc.font,"Hull "+n.getInt("integrity")+"%  "+p.getDirection().getName().toUpperCase(Locale.ROOT),14,46,0xffbdd1cf);
-            String pos=p.blockPosition().toShortString()+"  /  "+String.format(Locale.ROOT,"%.1f m/s",20*p.getDeltaMovement().length());
+            String pos=p.blockPosition().toShortString()+"  /  "+String.format(Locale.ROOT,"%.1f m/s",20*(p.onGround()?p.getDeltaMovement().horizontalDistance():p.getDeltaMovement().length()));
             g.drawString(mc.font,pos,w-10-mc.font.width(pos),14,0xfff9f1dc);
             if(n.contains("base"))g.drawString(mc.font,"Home  "+(int)p.position().distanceTo(net.minecraft.core.BlockPos.of(n.getLong("base")).getCenter())+" m",w-95,27,c);
         }

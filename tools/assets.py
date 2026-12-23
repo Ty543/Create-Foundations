@@ -222,3 +222,36 @@ for idx,(i,col,mass,armor,module,material,hint) in enumerate(forms):
     put(Path('design/models')/(i+'.geo.json'),geo)
     put(A/'rigs'/(i+'.json'),runtime)
 
+
+lang['config.jade.plugin_create_foundry.production']='Gantry status'
+lang['create_foundry.ponder.tag.frames']='Foundry'
+lang['create_foundry.ponder.tag.frames.description']='Kinetic assembly, chassis and shells'
+def scene(key,title,lines):
+    prefix='create_foundry.ponder.'+key+'.'
+    lang[prefix+'header']=title
+    for j,text in enumerate(lines):lang[prefix+'text_'+str(j+1)]=text
+scene('gantry','Building an assembly gantry',[
+    'From north to south, place a bin, the controller and a platform.',
+    'Flank the platform with two columns of three posts. Cap both with assembly arms.',
+    'Connect rotation on the east or west face. The controller consumes 8 SU per RPM.',
+    'Feed components into the controller. Research a frame, then select Build.',
+    'Install a crown upgrade between the arms to manufacture outer shells.'])
+for j,(i,col,w,armor,module,material,hint) in enumerate(forms):
+    qty=4 if j==0 else 6 if j>22 else 2 if j in (3,5) else 1
+    scene('fit_'+i,i.upper()+' deployment',[
+        f"Fabricate {qty} × {module.replace('_',' ')} for the gantry.",
+        'Link the docked shell while wearing the Omni-Suit. Call it from the Shells tab.' if j>22 else 'Use the core with an empty chest slot. Hold the wheel key to select a form.' if j==22 else 'Place the frame. Interact to open its rear hatch, then walk forward into it.',
+        hint])
+put(A/'lang/en_us.json',lang)
+def advancement(key,title,desc,parent):
+    doc={'display':{'title':title,'description':desc,'icon':out(key),'frame':'task','show_toast':True,'announce_to_chat':False},'criteria':{'item':{'trigger':'minecraft:inventory_changed','conditions':{'items':[{'items':name(key)}]}}}}
+    if parent:doc['parent']=name(parent)
+    else:doc['display'].update(background='minecraft:textures/block/deepslate_tiles.png')
+    put(D/'advancement'/(key+'.json'),doc)
+advancement('plate','Sheet metal','Press an iron sheet into armor plating.',None)
+advancement('gantry','Assembly line','Craft the kinetic gantry controller.','plate')
+advancement('frame','Load bearing','Build a suit frame on mechanical crafters.','gantry')
+advancement('nano_core','A finer machine','Manufacture a nano-core.','frame')
+advancement('upgrade','Clear overhead','Make a crown upgrade.','nano_core')
+for j,(i,*_) in enumerate(forms):advancement(i,i.upper(),'Acquire the '+i+' design.','upgrade' if j>22 else 'nano_core' if j==22 else 'frame')
+

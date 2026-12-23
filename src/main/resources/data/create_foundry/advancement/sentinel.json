@@ -1,0 +1,26 @@
+{
+  "display": {
+    "title": "SENTINEL",
+    "description": "Acquire the sentinel design.",
+    "icon": {
+      "id": "create_foundry:sentinel",
+      "count": 1
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_foundry:sentinel"
+          }
+        ]
+      }
+    }
+  },
+  "parent": "create_foundry:frame"
+}

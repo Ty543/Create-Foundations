@@ -1,0 +1,26 @@
+{
+  "display": {
+    "title": "RAILRUNNER",
+    "description": "Acquire the railrunner design.",
+    "icon": {
+      "id": "create_foundry:railrunner",
+      "count": 1
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_foundry:railrunner"
+          }
+        ]
+      }
+    }
+  },
+  "parent": "create_foundry:frame"
+}

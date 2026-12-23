@@ -1,0 +1,26 @@
+{
+  "display": {
+    "title": "ENGINEER",
+    "description": "Acquire the engineer design.",
+    "icon": {
+      "id": "create_foundry:engineer",
+      "count": 1
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "create_foundry:engineer"
+          }
+        ]
+      }
+    }
+  },
+  "parent": "create_foundry:frame"
+}
