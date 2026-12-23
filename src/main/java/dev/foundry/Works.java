@@ -1,0 +1,150 @@
+package dev.foundry;
+import java.util.*;
+import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
+import net.minecraft.core.*;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.*;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.sounds.SoundSource;
+import net.neoforged.neoforge.items.*;
+import net.neoforged.neoforge.items.wrapper.RangedWrapper;
+
+public class Works extends KineticBlockEntity {
+    static final int OUTPUT=9, FINISH=12000;
+    UUID owner;
+    int selected,job=-1,progress,studied,shells;
+    boolean auto,repeat;
+    final ItemStackHandler inventory=new ItemStackHandler(10){
+        @Override protected void onContentsChanged(int slot){setChanged();}
+        @Override public boolean isItemValid(int i,ItemStack s){return i!=OUTPUT||s.getItem() instanceof Suit;}
+    };
+    final IItemHandler automation=new RangedWrapper(inventory,0,10){
+        @Override public ItemStack extractItem(int i,int amount,boolean simulate){
+            return i==OUTPUT && auto?super.extractItem(i,amount,simulate):ItemStack.EMPTY;
+        }
+        @Override public ItemStack insertItem(int i,ItemStack stack,boolean simulate){
+            return i==OUTPUT?stack:super.insertItem(i,stack,simulate);
+        }
+    };
+    Works(BlockPos pos,BlockState state){super(Foundry.WORKS.get(),pos,state);}
+    boolean claim(Player p){
+        if(owner==null){owner=p.getUUID();setChanged();}
+        return owner.equals(p.getUUID());
+    }
+    boolean at(int x,int y,int z,String key){return level.getBlockState(worldPosition.offset(x,y,z)).is(Foundry.block(key));}
+    String structure(int index){
+        if(!at(0,0,1,"platform"))return "Platform 1 south";
+        if(!at(0,0,-1,"component_bin"))return "Bin 1 north";
+        for(int x:new int[]{-1,1}){
+            for(int y=0;y<=2;y++)if(!at(x,y,1,"frame_post"))return "Post "+x+", "+y+", +1";
+            if(!at(x,3,1,"arm"))return "Arm "+x+", 3, +1";
+        }
+        if(index>22&&!at(0,3,1,"upgrade"))return "Upgrade above platform";
+        return "";
+    }
+    static Map<String,Integer> needs(int i,int scale){
+        var f=Catalog.get(i);var m=new LinkedHashMap<String,Integer>();
+        int tier=f.shell()?4:i==22?2:1;
+        m.put("frame",tier*scale);m.put("core",tier*scale);m.put("servo",tier*2*scale);
+        m.put("reinforced_plate",Math.max(2,(f.mass()+7)/8)*scale);m.put(f.module(),f.modules()*scale);
+        m.put("cooling",tier*scale);if(i>=22)m.put("nano_alloy",tier*2*scale);
+        return m;
+    }
+    int count(String key){
+        int sum=0;
+        for(int i=0;i<OUTPUT;i++){var s=inventory.getStackInSlot(i);if(s.is(Foundry.item(key)))sum+=s.getCount();}
+        return sum;
+    }
+    boolean spend(Map<String,Integer> bill,boolean check){
+        for(var e:bill.entrySet())if(count(e.getKey())<e.getValue())return false;
+        if(!check)bill.forEach((id,total)->{
+            int left=total;
+            for(int i=0;i<OUTPUT&&left>0;i++)if(inventory.getStackInSlot(i).is(Foundry.item(id)))left-=inventory.extractItem(i,left,false).getCount();
+        });return true;
+    }
+    boolean unlocked(int i){return i<22?(studied&(1<<i))!=0:i==22?studied==Catalog.ALL:(shells&(1<<(i-23)))!=0;}
+    void start(){if(job<0&&unlocked(selected)&&inventory.getStackInSlot(OUTPUT).isEmpty()){job=selected;progress=0;sendData();}}
+    void action(Player p,int key){
+        if(!claim(p))return;
+        var data=p.getPersistentData();
+        studied=data.getInt("foundry_forms");shells=data.getInt("foundry_shells");
+        if(p.isCreative()){studied=Catalog.ALL;shells=127;}
+        if(key==0||key==1)selected=Math.floorMod(selected+(key==0?-1:1),Catalog.FORMS.size());
+        var f=Catalog.get(selected);
+        var output=inventory.getStackInSlot(OUTPUT);
+        if(key==2&&!unlocked(selected)){
+            if(selected>=22&&studied!=Catalog.ALL){Suit.message(p,"Research all regular frames first");return;}
+            if(!spend(Map.of("circuit",f.shell()?4:1,f.module(),1),false)){Suit.message(p,"Research needs circuits and "+f.module());return;}
+            if(f.shell())shells|=1<<(selected-23);else studied|=1<<selected;
+            data.putInt("foundry_forms",studied);data.putInt("foundry_shells",shells);
+        }
+        if(key==3)start();
+        if(key==4){job=-1;progress=0;repeat=false;}
+        if(key==5&&!output.isEmpty()&&p.distanceToSqr(worldPosition.getX()+.5,worldPosition.getY()+1,worldPosition.getZ()+1.5)<1.1
+          &&structure(((Suit)output.getItem()).form.index()).isEmpty()&&getSpeed()!=0&&Suit.fit(p,output.copy(),60))inventory.setStackInSlot(OUTPUT,ItemStack.EMPTY);
+        if(key==6&&job<0&&output.isEmpty()&&Suit.worn(p).getItem() instanceof Suit &&!Suit.read(Suit.worn(p)).contains("shell")){
+            var s=Suit.worn(p);p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST,ItemStack.EMPTY);inventory.setStackInSlot(OUTPUT,s);
+        }
+        if(key==7)auto=!auto;
+        if(key==8)repeat=!repeat;
+        if(key==9&&p.isCreative()&&output.isEmpty()&&job<0){var s=new ItemStack(Foundry.item(f.id()));Suit.init(s,p);inventory.setStackInSlot(OUTPUT,s);}
+        if(key==10&&output.getItem() instanceof Suit a&&Suit.allowed(output,p)&&job<0&&getSpeed()!=0){
+            var n=Suit.read(output);
+            if(n.contains("shell")||n.contains("cargo"))return;
+            var bill=needs(a.form.index(),1);
+            inventory.setStackInSlot(OUTPUT,ItemStack.EMPTY);
+            bill.forEach((k,v)->{if(v>=2)p.getInventory().placeItemBackInInventory(new ItemStack(Foundry.item(k),v/2));});
+        }
+        if(key==11&&output.getItem() instanceof Suit a&&a.form.shell()&&Suit.allowed(output,p)&&structure(a.form.index()).isEmpty()){
+            var core=Suit.worn(p);
+            if(core.is(Foundry.item("omni"))&&Suit.allowed(core,p)){
+                var n=Suit.read(core);n.putLong("dock"+a.form.index(),worldPosition.asLong());
+                n.putString("dim"+a.form.index(),level.dimension().location().toString());Suit.save(core,n);
+            }
+        }
+        setChanged();sendData();
+    }
+    @Override public void tick(){
+        super.tick();if(level==null||level.isClientSide)return;
+        if(level.getGameTime()%10==0&&owner!=null&&(repeat||level.hasNeighborSignal(worldPosition)))start();
+        int rpm=(int)Math.abs(getSpeed());if(rpm==0)return;
+        var output=inventory.getStackInSlot(OUTPUT);
+        if(output.getItem() instanceof Suit a){
+            if(level.getGameTime()%10==0){
+                var n=Suit.read(output);int charge=n.getInt("energy");boolean changed=false;
+                if(charge<a.form.capacity()){n.putInt("energy",Math.min(a.form.capacity(),charge+rpm*5));changed=true;}
+                if(n.getInt("integrity")<100&&spend(Map.of("plate",1),false)){
+                    n.putInt("integrity",Math.min(100,n.getInt("integrity")+15));
+                    for(String part:Catalog.PARTS)n.putInt(part,Math.max(0,n.getInt(part)-15));changed=true;
+                }
+                if(changed){Suit.save(output,n);setChanged();sendData();}
+            }
+            return;
+        }
+        if(job<0||level.getGameTime()%4!=0||!structure(job).isEmpty())return;
+        var bill=needs(job,Foundry.COST.get());
+        if(!spend(bill,true))return;
+        int prev=progress;
+        progress+=Math.min(256,rpm)*4;
+        if(progress/2000!=prev/2000)level.playSound(null,worldPosition,Foundry.sound("servo"),SoundSource.BLOCKS,.6f,1);
+        if(progress>=FINISH&&spend(bill,false)){
+            var stack=new ItemStack(Foundry.item(Catalog.get(job).id()));
+            Suit.init(stack,null);var n=Suit.read(stack);n.putUUID("owner",owner);Suit.save(stack,n);
+            inventory.setStackInSlot(OUTPUT,stack);job=-1;progress=0;
+        }
+        setChanged();sendData();
+    }
+    @Override public void destroy(){
+        if(level!=null&&!level.isClientSide)for(int i=0;i<=OUTPUT;i++)net.minecraft.world.Containers.dropItemStack(level,worldPosition.getX()+.5,worldPosition.getY()+1,worldPosition.getZ()+.5,inventory.extractItem(i,64,false));
+        super.destroy();
+    }
+    @Override protected void write(CompoundTag t,HolderLookup.Provider r,boolean sync){
+        super.write(t,r,sync);t.put("parts",inventory.serializeNBT(r));if(owner!=null)t.putUUID("owner",owner);
+        t.putInt("progress",progress);t.putInt("job",job);t.putInt("selected",selected);t.putInt("studied",studied);t.putInt("shells",shells);t.putBoolean("export",auto);t.putBoolean("repeat",repeat);
+    }
+    @Override protected void read(CompoundTag t,HolderLookup.Provider r,boolean sync){
+        super.read(t,r,sync);if(t.contains("parts"))inventory.deserializeNBT(r,t.getCompound("parts"));if(t.hasUUID("owner"))owner=t.getUUID("owner");
+        progress=t.getInt("progress");job=t.contains("job")?t.getInt("job"):-1;selected=t.getInt("selected");studied=t.getInt("studied");shells=t.getInt("shells");auto=t.getBoolean("export");repeat=t.getBoolean("repeat");
+    }
+}

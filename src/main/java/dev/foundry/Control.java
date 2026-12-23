@@ -1,0 +1,107 @@
+package dev.foundry;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.*;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.*;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.nbt.CompoundTag;
+
+public record Control(int action) implements CustomPacketPayload {
+    public static final Type<Control> TYPE=new Type<>(Foundry.id("control"));
+    public static final StreamCodec<RegistryFriendlyByteBuf,Control> CODEC=StreamCodec.composite(ByteBufCodecs.VAR_INT,Control::action,Control::new);
+    public Type<Control> type(){return TYPE;}
+    static void handle(Control c,IPayloadContext ctx){
+        ctx.enqueueWork(()->{if(ctx.player() instanceof ServerPlayer p&&p.isAlive()&&!p.isSpectator())apply(p,c.action);});
+    }
+    static void apply(ServerPlayer p,int k){
+        var stack=Suit.worn(p);
+        var level=p.serverLevel();var now=level.getGameTime();
+        if(!(stack.getItem() instanceof Suit a)||!Suit.allowed(stack,p))return;
+        var n=Suit.read(stack);
+        if(now<n.getLong("ready")||now<n.getLong("next"))return;
+        boolean omni=a.form.index()==22;
+        int f=Suit.active(stack).index();
+        if(k==0){
+            if(f==3&&!Foundry.CLOAK.get()){Suit.message(p,"Cloaking disabled");return;}
+            n.putBoolean("on",!n.getBoolean("on"));
+            if(n.getBoolean("on"))Operations.trigger(p,n,f);
+        }else if(k==1){
+            if(n.contains("shell")){Suit.message(p,"Return outer shell first");return;}
+            if(omni){
+                if(p.getInventory().getFreeSlot()<0){Suit.message(p,"Free one inventory slot");return;}
+                p.setItemSlot(EquipmentSlot.CHEST,ItemStack.EMPTY);p.getInventory().add(stack);
+            }else {
+                if(!Operations.place(p,stack.copy(),p.position(),p.getYRot())){Suit.message(p,"Exit obstructed");return;}
+                p.setItemSlot(EquipmentSlot.CHEST,ItemStack.EMPTY);
+                Vec3 back=p.position().subtract(p.getLookAngle().multiply(1,0,1).normalize());
+                if(level.noCollision(p,p.getBoundingBox().move(back.subtract(p.position()))))p.teleportTo(back.x,back.y,back.z);
+            }
+            return;
+        }else if(k>=10&&k<32&&omni&&!n.contains("shell")){
+            if(!p.isCreative()&&(p.getPersistentData().getInt("foundry_forms")&(1<<(k-10)))==0)return;
+            if(n.getInt("energy")<100)return;
+            n.putInt("energy",n.getInt("energy")-100);
+            n.putInt("form",k-10);transition(n,now,20);
+        }else if(k>=40&&k<=47&&omni){
+            boolean returning=k==47;
+            if(returning!=n.contains("shell"))return;
+            int id=returning?n.getInt("shell"):k-40+23;
+            var dock=BlockPos.of(n.getLong("dock"+id));
+            if(!level.dimension().location().toString().equals(n.getString("dim"+id))||!level.hasChunkAt(dock)||!(level.getBlockEntity(dock) instanceof Works w)||!w.claim(p)){
+                Suit.message(p,"Link to a loaded hangar in this dimension");return;
+            }
+            var slot=w.inventory.getStackInSlot(9);
+            if(returning){
+                if(!slot.isEmpty()||w.job>=0){Suit.message(p,"Clear the hangar output");return;}
+                var shell=ItemStack.parseOptional(level.registryAccess(),n.getCompound("outer"));
+                if(shell.isEmpty())return;
+                var state=Suit.read(shell);state.putInt("energy",n.getInt("reserve"));Suit.save(shell,state);
+                w.inventory.setStackInSlot(9,shell);n.remove("shell");n.remove("outer");n.remove("reserve");
+            }else{
+                if(!slot.is(Foundry.item(Catalog.get(id).id()))||!Suit.allowed(slot,p)||!w.structure(id).isEmpty()){Suit.message(p,"Shell unavailable");return;}
+                if(!level.noCollision(p,p.getBoundingBox().inflate(.8,0,.8).expandTowards(0,1.8,0))){Suit.message(p,"Clear 3 x 4 x 3 deployment area");return;}
+                n.put("outer",slot.save(level.registryAccess()));n.putInt("shell",id);n.putInt("reserve",Suit.read(slot).getInt("energy"));
+                w.inventory.setStackInSlot(9,ItemStack.EMPTY);
+            }
+            w.sendData();transition(n,now,60);
+        }else if(k>=50&&k<=55){
+            String key=new String[]{"adapt","eco","camo","visor","auto","advanced"}[k-50];
+            n.putBoolean(key,!n.getBoolean(key));
+        }else if(k==56){
+            n.putLong("base",p.blockPosition().asLong());n.putString("dimension",level.dimension().location().toString());
+        }else if(k==57){
+            var cell=p.getInventory().findSlotMatchingItem(new ItemStack(Foundry.item("cell")));
+            if(cell<0){Suit.message(p,"Power cell missing");return;}
+            if(n.getInt("energy")>=a.form.capacity())return;
+            p.getInventory().removeItem(cell,1);n.putInt("energy",Math.min(a.form.capacity(),n.getInt("energy")+6000));
+        }else if(k>=60&&k<68){
+            String key="color"+(k-60);n.putInt(key,(n.getInt(key)+1)%23);
+        }else if(k>=70&&k<78){
+            int slot=k-70;
+            var ref=p.getOffhandItem();
+            if(!(ref.getItem() instanceof Suit b)||b.form.index()>=22||!Suit.allowed(ref,p)){Suit.message(p,"Hold a donor frame in your offhand");return;}
+            var other=Suit.read(ref);String key="part"+slot;
+            int old=n.contains(key)?n.getInt(key):f;
+            if(old>=22)return;
+            n.putInt(key,other.contains(key)?other.getInt(key):b.form.index());other.putInt(key,old);
+            Suit.save(ref,other);
+        }else if(k==80||k==81){
+            String key="preset"+f;
+            if(k==80){
+                CompoundTag preset=new CompoundTag();
+                for(String name:new String[]{"eco","advanced","visor","camo"})preset.putBoolean(name,n.getBoolean(name));
+                for(int i=0;i<8;i++)preset.putInt("color"+i,n.getInt("color"+i));
+                n.put(key,preset);
+            }else n.merge(n.getCompound(key));
+        }else return;
+        n.putLong("next",now+3);
+        Suit.save(stack,n);level.playSound(null,p.blockPosition(),Foundry.sound("click"),p.getSoundSource(),.5f,1f);
+    }
+    static void transition(CompoundTag n,long now,int duration){
+        n.putLong("ready",now+duration);n.putInt("duration",duration);n.putBoolean("on",false);
+    }
+}
