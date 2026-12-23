@@ -41,7 +41,7 @@ public class FoundryTests {
         });
     }
     @GameTest(template="bay") public static void transformations(GameTestHelper h){
-        var p=new net.neoforged.neoforge.common.util.FakePlayer(h.getLevel(),new com.mojang.authlib.GameProfile(UUID.randomUUID(),"test_pilot"));p.getPersistentData().putInt("foundry_forms",Catalog.ALL);var pos=h.absolutePos(new BlockPos(2,8,2));p.moveTo(pos,0,0);
+        var p=new net.neoforged.neoforge.common.util.FakePlayer(h.getLevel(),new com.mojang.authlib.GameProfile(UUID.randomUUID(),"test_pilot"));p.getPersistentData().putInt("foundry_forms",Catalog.ALL);p.getPersistentData().putInt("foundry_shells",127);var pos=h.absolutePos(new BlockPos(2,8,2));p.moveTo(pos,0,0);
         var core=new ItemStack(Foundry.item("omni"));h.assertTrue(Suit.fit(p,core,0),"Core fit");
         var uuid=Suit.read(core).getUUID("serial");
         for(int i=0;i<22;i++){
@@ -57,6 +57,38 @@ public class FoundryTests {
             h.assertTrue(ItemStack.isSameItemSameComponents(shell,w.inventory.getStackInSlot(9))&&!Suit.read(core).contains("shell"),"Return "+i);
         }
         p.setItemSlot(EquipmentSlot.CHEST,ItemStack.EMPTY);h.succeed();
+    }
+    @GameTest(template="bay") public static void authorization(GameTestHelper h){
+        var a=pilot(h,"owner");var b=pilot(h,"visitor");
+        var suit=new ItemStack(Foundry.item("arachnid"));Suit.init(suit,a);
+        h.assertTrue(!Suit.fit(b,suit.copy(),0),"Other player wore a locked suit");
+        Works w=h.getBlockEntity(UNIT);w.claim(a);
+        int before=w.selected;w.action(b,1);h.assertTrue(w.selected==before,"Other player changed design");
+        w.inventory.setStackInSlot(9,suit);h.assertTrue(w.automation.extractItem(9,1,false).isEmpty(),"Unapproved external extraction");
+        h.succeed();
+    }
+    @GameTest(template="bay") public static void recovery(GameTestHelper h){
+        var player=pilot(h,"vault");var suit=new ItemStack(Foundry.item("omni"));Suit.init(suit,player);
+        var recovery=Recovery.get(player);recovery.store(player,suit);recovery.store(player,suit.copy());
+        h.assertTrue(recovery.retrieve(player)==1&&recovery.retrieve(player)==0,"Vault repeated a serial");
+        h.assertTrue(FoundryApi.serial(player.getInventory().getItem(0)).equals(FoundryApi.serial(suit)),"Vault identity changed");
+        h.succeed();
+    }
+    @GameTest(template="bay") public static void interrupted(GameTestHelper h){
+        Works w=h.getBlockEntity(UNIT);w.owner=UUID.randomUUID();w.studied=1;
+        w.inventory.setStackInSlot(0,new ItemStack(Foundry.item("frame")));w.start();
+        h.setBlock(1,2,2,AllBlocks.CREATIVE_MOTOR.getDefaultState().setValue(DirectionalBlock.FACING,Direction.EAST));
+        h.runAfterDelay(16,()->{
+            h.assertTrue(w.progress==0&&w.count("frame")==1,"Partial components consumed");
+            h.setBlock(3,3,3,Blocks.AIR);h.assertTrue(!w.structure(0).isEmpty(),"Missing post accepted");
+            var data=w.saveWithFullMetadata(h.getLevel().registryAccess());
+            var restored=new Works(w.getBlockPos(),w.getBlockState());restored.loadWithComponents(data,h.getLevel().registryAccess());
+            h.assertTrue(restored.count("frame")==1&&restored.owner.equals(w.owner)&&restored.job==0,"Machine save/reload failed");
+            h.succeed();
+        });
+    }
+    static net.neoforged.neoforge.common.util.FakePlayer pilot(GameTestHelper h,String name){
+        return new net.neoforged.neoforge.common.util.FakePlayer(h.getLevel(),new com.mojang.authlib.GameProfile(UUID.randomUUID(),name));
     }
     private static void ready(ItemStack s){var n=Suit.read(s);n.remove("ready");n.remove("next");Suit.save(s,n);}
 }

@@ -28,5 +28,11 @@
       "create_foundry:servo"
     ],
     "subtitle": "subtitle.foundry.servo"
+  },
+  "step": {
+    "sounds": [
+      "create_foundry:step"
+    ],
+    "subtitle": "subtitle.foundry.step"
   }
 }

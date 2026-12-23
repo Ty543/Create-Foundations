@@ -14,7 +14,9 @@ import net.minecraft.world.phys.Vec3;
 
 public final class Suit extends Item {
     final Catalog.Form form;
-    Suit(Catalog.Form form){super(new Properties().stacksTo(1).rarity(form.shell()?Rarity.EPIC:Rarity.RARE).fireResistant());this.form=form;}
+    final FoundryApi.Frame extension;
+    Suit(Catalog.Form form){this(form,null);}
+    Suit(Catalog.Form form,FoundryApi.Frame ext){super(new Properties().stacksTo(1).rarity(form.shell()?Rarity.EPIC:Rarity.RARE).fireResistant());this.form=form;this.extension=ext;}
     static CompoundTag read(ItemStack s){return s.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag();}
     static void save(ItemStack s,CompoundTag t){s.set(DataComponents.CUSTOM_DATA,CustomData.of(t));}
     static boolean allowed(ItemStack s,Player p){var n=read(s);return !n.hasUUID("owner")||p.getUUID().equals(n.getUUID("owner"));}

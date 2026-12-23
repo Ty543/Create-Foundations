@@ -53,7 +53,7 @@ public final class Foundry {
             ITEMS.registerSimpleItem(form.module());
             ITEMS.register(form.id(),()->new Suit(form));
         }
-        for(String s:List.of("seal","thrust","servo","alarm","click")) SOUNDS.register(s,()->SoundEvent.createVariableRangeEvent(id(s)));
+        for(String s:List.of("seal","thrust","servo","alarm","click","step")) SOUNDS.register(s,()->SoundEvent.createVariableRangeEvent(id(s)));
         TABS.register("works",()->CreativeModeTab.builder().title(Component.translatable("group.create_foundry"))
             .icon(()->new ItemStack(GANTRY.get())).displayItems((params,out)->ITEMS.getEntries().forEach(i->out.accept(i.get()))).build());
         for(var reg:List.of(BLOCKS,ITEMS,TYPES,MENUS,TABS,SOUNDS))reg.register(bus);
@@ -63,5 +63,8 @@ public final class Foundry {
         bus.addListener((net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent e)->e.enqueueWork(()->{BlockStressValues.IMPACTS.register(GANTRY.get(),()->8.);MovingDock.register();}));
         mod.registerConfig(ModConfig.Type.SERVER,SPEC);
         NeoForge.EVENT_BUS.register(Operations.class);
+        NeoForge.EVENT_BUS.register(Recovery.class);
+        NeoForge.EVENT_BUS.addListener(DebugCommands::register);
+        if(net.neoforged.fml.loading.FMLEnvironment.dist.isClient())Client.configure(mod);
     }
 }

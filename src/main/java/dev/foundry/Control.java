@@ -25,7 +25,10 @@ public record Control(int action) implements CustomPacketPayload {
         if(now<n.getLong("ready")||now<n.getLong("next"))return;
         boolean omni=a.form.index()==22;
         int f=Suit.active(stack).index();
-        if(k==0){
+        if(k==82){
+            if(now<n.getLong("offer"))return;
+            Dispatch.rescue(p,true);n.putLong("offer",now+100);
+        }else if(k==0){
             if(f==3&&!Foundry.CLOAK.get()){Suit.message(p,"Cloaking disabled");return;}
             n.putBoolean("on",!n.getBoolean("on"));
             if(n.getBoolean("on"))Operations.trigger(p,n,f);
@@ -62,6 +65,7 @@ public record Control(int action) implements CustomPacketPayload {
                 var state=Suit.read(shell);state.putInt("energy",n.getInt("reserve"));Suit.save(shell,state);
                 w.inventory.setStackInSlot(9,shell);n.remove("shell");n.remove("outer");n.remove("reserve");
             }else{
+                if(!p.isCreative()&&(p.getPersistentData().getInt("foundry_shells")&(1<<(id-23)))==0){Suit.message(p,"Research this shell first");return;}
                 if(!slot.is(Foundry.item(Catalog.get(id).id()))||!Suit.allowed(slot,p)||!w.structure(id).isEmpty()){Suit.message(p,"Shell unavailable");return;}
                 if(!level.noCollision(p,p.getBoundingBox().inflate(.8,0,.8).expandTowards(0,1.8,0))){Suit.message(p,"Clear 3 x 4 x 3 deployment area");return;}
                 n.put("outer",slot.save(level.registryAccess()));n.putInt("shell",id);n.putInt("reserve",Suit.read(slot).getInt("energy"));

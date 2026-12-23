@@ -31,6 +31,10 @@ final class Service extends Item {
     @Override public InteractionResult useOn(UseOnContext ctx){
         var p=ctx.getPlayer();if(p==null)return InteractionResult.PASS;
         var s=ctx.getItemInHand();var t=Suit.read(s);
+        if(mode.equals("suitcase")&&p.isShiftKeyDown()&&p.level().getBlockEntity(ctx.getClickedPos()) instanceof Works w){
+            if(p instanceof ServerPlayer sp)Dispatch.link(sp,s,w);
+            return InteractionResult.sidedSuccess(p.level().isClientSide);
+        }
         if(mode.equals("blueprint")&&p.isShiftKeyDown()){
             if(p instanceof ServerPlayer sp)Field.scan(sp,s,ctx.getClickedPos());
             return InteractionResult.sidedSuccess(p.level().isClientSide);
@@ -53,6 +57,7 @@ final class Service extends Item {
     }
     void operate(Player p,ItemStack tool){
         var stack=Suit.worn(p);var t=Suit.read(tool);var n=Suit.read(stack);
+        if(mode.equals("suitcase")&&t.contains("station")&&p instanceof ServerPlayer sp){Dispatch.remote(sp,tool);return;}
         if(mode.equals("portable_foundry")&&!p.isShiftKeyDown()){craft(p);return;}
         if(!(stack.getItem() instanceof Suit a)||!Suit.allowed(stack,p)){Suit.message(p,"Equip your frame first");return;}
         switch(mode){
@@ -112,7 +117,7 @@ final class Service extends Item {
                         else Suit.message(p,"Wear a navigation helmet");
                     }
                     case "charging_pad" -> Control.apply(sp,57);
-                    case "workbench" -> craft(p);
+                    case "workbench" -> {Recovery.get(sp).retrieve(sp);craft(p);}
                     case "hangar" -> {
                         var s=Suit.worn(p);
                         if(s.getItem() instanceof Suit a&&a.form.index()<22&&Suit.allowed(s,p)&&Operations.place(p,s.copy(),Vec3.atBottomCenterOf(pos.above()),p.getYRot())){

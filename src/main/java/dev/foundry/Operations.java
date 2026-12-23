@@ -47,6 +47,12 @@ public final class Operations {
     }
     @SubscribeEvent public static void protect(PlayerInteractEvent.EntityInteract e){
         if(e.getTarget().getTags().contains("foundry_stand"))e.setCanceled(true);
+        if(e.getTarget() instanceof ServerPlayer pilot&&e.getEntity() instanceof ServerPlayer p&&p.isShiftKeyDown()){
+            var data=p.getPersistentData();
+            if(data.hasUUID("foundry_rescuer")&&pilot.getUUID().equals(data.getUUID("foundry_rescuer"))){
+                Dispatch.rescue(p,false);e.setCanceled(true);
+            }
+        }
     }
     @SubscribeEvent public static void stand(EntityTickEvent.Post e){
         if(e.getEntity() instanceof Display.ItemDisplay d&&d.level() instanceof ServerLevel world&&d.getTags().contains("foundry_service")){Field.drone(d,world);return;}
@@ -67,6 +73,16 @@ public final class Operations {
     }
     @SubscribeEvent public static void clone(PlayerEvent.Clone e){
         for(String s:List.of("foundry_forms","foundry_shells"))e.getEntity().getPersistentData().putInt(s,e.getOriginal().getPersistentData().getInt(s));
+    }
+    @SubscribeEvent public static void quiet(net.neoforged.neoforge.event.PlayLevelSoundEvent.AtEntity e){
+        if(e.getEntity() instanceof Player p&&e.getSound()!=null&&e.getSound().value().getLocation().getPath().endsWith(".step")){
+            var s=Suit.worn(p);
+            if(s.getItem() instanceof Suit){
+                var f=Suit.active(s);
+                if(f.index()==3&&Suit.read(s).getBoolean("on"))e.setCanceled(true);
+                else {e.setSound(net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.wrapAsHolder(Foundry.sound("step")));e.setNewPitch(1.22f-f.mass()*.009f);}
+            }
+        }
     }
     @SubscribeEvent public static void brace(net.neoforged.neoforge.event.entity.living.LivingKnockBackEvent e){
         var s=Suit.worn(e.getEntity());
@@ -159,6 +175,7 @@ public final class Operations {
             if(n.getBoolean("visor")&&now%40==0)p.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION,300,0,true,false,false));
             n.putInt(key,energy);
             operate(p,n,f,now);
+            FoundryApi.run(a,p,now);
         }
         n.putInt("heat",heat);
         if(!n.equals(Suit.read(s)))Suit.save(s,n);

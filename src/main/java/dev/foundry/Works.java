@@ -91,7 +91,7 @@ public class Works extends KineticBlockEntity {
         if(key==9&&p.isCreative()&&output.isEmpty()&&job<0){var s=new ItemStack(Foundry.item(f.id()));Suit.init(s,p);inventory.setStackInSlot(OUTPUT,s);}
         if(key==10&&output.getItem() instanceof Suit a&&Suit.allowed(output,p)&&job<0&&getSpeed()!=0){
             var n=Suit.read(output);
-            if(n.contains("shell")||n.contains("cargo"))return;
+            if(a.extension!=null||n.contains("shell")||n.contains("cargo"))return;
             var bill=needs(a.form.index(),1);
             inventory.setStackInSlot(OUTPUT,ItemStack.EMPTY);
             bill.forEach((k,v)->{if(v>=2)p.getInventory().placeItemBackInInventory(new ItemStack(Foundry.item(k),v/2));});

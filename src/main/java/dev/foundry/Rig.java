@@ -40,14 +40,19 @@ final class Rig<T extends LivingEntity, M extends HumanoidModel<T>> extends Rend
         if(!(stack.getItem() instanceof Suit))return;
         var f=Suit.active(stack);var n=Suit.read(stack);
         float deploy=1-Mth.clamp((n.getLong("ready")-pilot.level().getGameTime()-pt)/Math.max(1,n.getInt("duration")),0,1);
+        if(f.shell()&&n.contains("outer")){
+            var inner=n.copy();inner.remove("shell");inner.remove("outer");
+            draw(pose,buf,light,getParentModel(),Catalog.get(n.getInt("form")),inner,walk,amplitude,age,1,true);
+        }
         float scale=f.shell()?1.64f:f.index()==21?1.48f:1;
         pose.pushPose();pose.translate(0,1.5f*(1-scale),0);pose.scale(scale,scale,scale);
-        draw(pose,buf,light,getParentModel(),f,n,walk,amplitude,age,deploy,pilot.distanceToSqr(Minecraft.getInstance().player)>1600);
+        draw(pose,buf,light,getParentModel(),f,n,walk,amplitude,age,Client.LIMITED.get()?1:deploy,Minecraft.getInstance().player!=null&&pilot.distanceToSqr(Minecraft.getInstance().player)>Client.DETAIL.get()*Client.DETAIL.get());
         pose.popPose();
     }
     static final int[] ORDER={7,3,4,4,1,0,5,6};
     static void draw(PoseStack pose,MultiBufferSource buf,int light,HumanoidModel<?> model,Catalog.Form f,CompoundTag n,float walk,float amount,float age,float progress,boolean low){
         boolean active=n.getBoolean("on");
+        if(Client.LIMITED.get()){age=0;amount=0;}
         for(int slot=0;slot<8;slot++){
             float phase=Mth.clamp(progress*9-ORDER[slot],0,1);
             if(phase==0)continue;
@@ -59,7 +64,7 @@ final class Rig<T extends LivingEntity, M extends HumanoidModel<T>> extends Rend
             if(f.index()==3&&active&&n.getBoolean("camo"))tint=0xff768b67;
             var buffer=buf.getBuffer(RenderType.entityCutoutNoCull(texture));
             for(var b:parts.computeIfAbsent(type.index(),Rig::load)){
-                if(b.slot!=slot)continue;
+                if(b.slot!=slot||low&&slot==6)continue;
                 pose.pushPose();
                 if(model!=null){
                     ModelPart parent=switch(b.socket){
@@ -79,6 +84,7 @@ final class Rig<T extends LivingEntity, M extends HumanoidModel<T>> extends Rend
                 if(b.name.startsWith("wing"))rz+=side*(active?Mth.sin(age*.19f)*7:67);
                 if(b.name.startsWith("hatch")&&n.getBoolean("open"))ry+=105*side;
                 if(b.name.startsWith("claw")){
+                    if(active)pose.translate(side*.15f,0,b.name.endsWith("-1")?-.23f:.19f);
                     float cycle=walk*.75f+(b.name.endsWith("-1")?3.14f:0);
                     ry+=Mth.sin(cycle)*30*amount*side;
                     rz+=side*(active?Mth.cos(cycle)*18*amount:25);

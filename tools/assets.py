@@ -109,7 +109,7 @@ for j,key in enumerate(blocks+components[10+1:]):
     middle=['+precision_mechanism','+andesite_casing','@smooth_stone','servo','@barrel','nano_core','@armor_stand','cell','@crafting_table','@compass','@paper','@repeater','@chest','@anvil'][j]
     shaped(key,'ABA/BCB/ABA',('plate +andesite_alloy ' if j<5 else '+brass_sheet circuit ')+middle,3 if key=='frame_post' else 1)
 sounds={}
-for key,dur,hz,end,noise in [('seal',.83,125,36,.23),('thrust',1.15,70,112,.46),('click',.095,740,267,.06),('alarm',.54,670,490,.01),('servo',.43,145,535,.14)]:
+for key,dur,hz,end,noise in [('seal',.83,125,36,.23),('thrust',1.15,70,112,.46),('click',.095,740,267,.06),('alarm',.54,670,490,.01),('servo',.43,145,535,.14),('step',.16,138,27,.22)]:
     rand=random.Random(key);samples=[];phase=0
     for k in range(round(24000*dur)):
         t=k/(24000*dur);phase+=2*math.pi*(hz+(end-hz)*t)/24000
@@ -118,7 +118,7 @@ for key,dur,hz,end,noise in [('seal',.83,125,36,.23),('thrust',1.15,70,112,.46),
         sample=env*(.24*math.sin(phase)+.11*math.sin(phase*2.02)+noise*rand.uniform(-1,1)+.26*math.sin(phase*.42)*math.exp(-25*t))
         samples.append(round(29500*sample))
     path=A/'sounds'/(key+'.ogg');path.parent.mkdir(exist_ok=True)
-    subprocess.run(['ffmpeg','-loglevel','error','-y','-f','s16le','-ar','24000','-i','pipe:0','-c:a','libvorbis',str(path)],input=struct.pack('<%dh'%len(samples),*samples),check=True)
+    subprocess.run(['ffmpeg','-fflags','+bitexact','-loglevel','error','-y','-f','s16le','-ar','24000','-i','pipe:0','-c:a','libvorbis','-fflags','+bitexact','-flags:a','+bitexact',str(path)],input=struct.pack('<%dh'%len(samples),*samples),check=True)
     sounds[key]={'sounds':[name(key)],'subtitle':'subtitle.foundry.'+key}
     lang['subtitle.foundry.'+key]='Foundry | '+key.title()
 put(A/'sounds.json',sounds)
@@ -218,6 +218,39 @@ for idx,(i,col,mass,armor,module,material,hint) in enumerate(forms):
             bone('vane_'+side,6,'body',(k*3,2,4),(0,0,k*(idx%5)*5))
             cube(1,k*4,3,5,2,6+idx%7,2);cube(4,k*4,2-idx%3,6,1,4,1)
             if idx in (14,29):cube(2,k*6,4,4,4,12,2)
+        # Chassis tooling and eye protection are independent of the shared rig.
+        bone("sensor_"+side,0,"head")
+        if idx in (4,10,24):
+            cube(0,k*3,-2,-5.2,2,2,2);cube(3,k*3,-2,-6.3,1.5,1.5,.75)
+            cube(4,k*2,-4,-5.6,3,2,1)
+        if idx in (6,9,18,20,23,27,28):
+            cube(2,k*2.5,-7,-4.7,3,2,2);cube(4,k*2.5,-7,-5.8,2,1,1)
+            cube(1,k*4.8,-6,3,1,idx%4+5,1)
+        if idx in (3,16,26):
+            cube(0,k*3.5,-3,-4.8,2,5,1);cube(4,k*3.5,-2,-5.5,1,2,1)
+        if idx in (0,8):
+            for z in (1,3):cube(4,k*z,-5.3,-5.45,1,1,1)
+        if idx in (5,13,17,25):
+            cube(2,k*4.5,-6,2,1.5,2,9);cube(4,k*4.5,-6,6,1,1,3)
+        if idx in (1,21) or shell:
+            bone("rampart_"+side,7,arm)
+            cube(1,k*4,1,0,3,5,8);cube(3,k*4,-1,0,3,1,9);cube(2,k*4,2,0,3,1,9)
+            cube(4,k*4,0,-4.4,2,2,1)
+        bone("brace_"+side,4,leg)
+        if idx in (2,8,11,13,15,21):
+            cube(3,k*2.35,6,1,1,6,2);cube(4,k*2.4,5,-1,1,2,2)
+        if idx in (10,16,17,26):
+            cube(plate,k*2,6,0,1.5,8,3);cube(4,k*2.85,6,0,.5,5,1)
+        if shell or idx==21:
+            bone("skirt_"+side,1,"body")
+            cube(1,k*4,9,0,3,6,6);cube(2,k*4,9,-3.3,3,1,1)
+            cube(1,k*2.7,4,-4.6,4,4,1.7);cube(4,k*3,4,-5.6,2,1,1)
+        if idx in (14,29):
+            bone("guard_"+side,2 if k>0 else 3,arm)
+            cube(plate,k*3.7,6,0,2,9,8);cube(4,k*4.85,6,0,1,7,1)
+        if idx in (7,19,27):
+            bone("belt_"+side,1,"body")
+            cube(3,k*3,9,-3,3,4,3);cube(2,k*3,8,-4.6,3,1,1)
     geo={'format_version':'1.12.0','minecraft:geometry':[{'description':{'identifier':'geometry.foundry.'+i,'texture_width':128,'texture_height':128,'visible_bounds_width':5,'visible_bounds_height':5,'visible_bounds_offset':[0,1,0]},'bones':bones}]}
     put(Path('design/models')/(i+'.geo.json'),geo)
     put(A/'rigs'/(i+'.json'),runtime)
@@ -255,3 +288,8 @@ advancement('nano_core','A finer machine','Manufacture a nano-core.','frame')
 advancement('upgrade','Clear overhead','Make a crown upgrade.','nano_core')
 for j,(i,*_) in enumerate(forms):advancement(i,i.upper(),'Acquire the '+i+' design.','upgrade' if j>22 else 'nano_core' if j==22 else 'frame')
 
+
+lang['create_foundry.configuration.title']='Foundry controls'
+for k,title in {'energyMultiplier':'Energy consumption multiplier','cooling':'Cooling per half second','componentMultiplier':'Assembly cost multiplier','unlimitedCloak':'Unlimited cloaking energy','allowCloak':'Allow optical cloaking','allowAutomatedMining':'Allow powered tunnelling','reducedMotion':'Reduce animated motion','showHud':'Show helmet diagnostics','detailDistance':'Full detail range in blocks','hudScale':'Helmet display scale'}.items():
+    lang['create_foundry.configuration.'+k]=title
+put(A/'lang/en_us.json',lang)

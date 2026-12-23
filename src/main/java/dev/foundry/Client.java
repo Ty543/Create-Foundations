@@ -19,6 +19,15 @@ import java.util.Locale;
 
 @EventBusSubscriber(modid=Foundry.ID,value=Dist.CLIENT)
 public final class Client {
+    static final net.neoforged.neoforge.common.ModConfigSpec.Builder SETTINGS=new net.neoforged.neoforge.common.ModConfigSpec.Builder();
+    static final net.neoforged.neoforge.common.ModConfigSpec.BooleanValue LIMITED=SETTINGS.define("reducedMotion",false);
+    static final net.neoforged.neoforge.common.ModConfigSpec.BooleanValue VISOR=SETTINGS.define("showHud",true);
+    static final net.neoforged.neoforge.common.ModConfigSpec.IntValue DETAIL=SETTINGS.defineInRange("detailDistance",40,6,128);
+    static final net.neoforged.neoforge.common.ModConfigSpec.DoubleValue ZOOM=SETTINGS.defineInRange("hudScale",1.,.6,1.6);
+    static void configure(net.neoforged.fml.ModContainer container){
+        container.registerConfig(net.neoforged.fml.config.ModConfig.Type.CLIENT,SETTINGS.build());
+        container.registerExtensionPoint(net.neoforged.neoforge.client.gui.IConfigScreenFactory.class,net.neoforged.neoforge.client.gui.ConfigurationScreen::new);
+    }
     static KeyMapping key(String s,int k){return new KeyMapping("key.create_foundry."+s,InputConstants.Type.KEYSYM,k,"key.categories.create_foundry");}
     @SubscribeEvent public static void ponder(FMLClientSetupEvent e){e.enqueueWork(()->net.createmod.ponder.foundation.PonderIndex.addPlugin(new Tutorial()));}
     static final KeyMapping WHEEL=key("wheel",GLFW.GLFW_KEY_G),DRIVE=key("power",GLFW.GLFW_KEY_SEMICOLON),EDITOR=key("editor",GLFW.GLFW_KEY_J);
@@ -67,12 +76,12 @@ public final class Client {
         }
         @SubscribeEvent public static void hud(RenderGuiEvent.Post e){
             var mc=Minecraft.getInstance();var p=mc.player;
-            if(p==null||mc.options.hideGui||mc.screen!=null||!(Suit.worn(p).getItem() instanceof Suit a)||!Dashboard.hud)return;
+            if(p==null||mc.options.hideGui||mc.screen!=null||!(Suit.worn(p).getItem() instanceof Suit a)||!Dashboard.hud||!VISOR.get())return;
             var stack=Suit.worn(p);var n=Suit.read(stack);var f=Suit.active(stack);
-            var g=e.getGuiGraphics();int w=g.guiWidth(),h=g.guiHeight();int c=0xff000000|f.color();
+            var g=e.getGuiGraphics();float zoom=ZOOM.get().floatValue();g.pose().pushPose();g.pose().scale(zoom,zoom,1);int w=(int)(g.guiWidth()/zoom),h=(int)(g.guiHeight()/zoom);int c=0xff000000|f.color();
             float phase=Mth.clamp((n.getLong("ready")-p.level().getGameTime())/(float)Math.max(1,n.getInt("duration")),0,1);
             if(mc.options.getCameraType().isFirstPerson()){
-                int d=4+(int)(phase*h*.48);
+                int d=4+(LIMITED.get()?0:(int)(phase*h*.48));
                 g.fill(0,0,w,d,0xe0111a22);g.fill(0,h-d,w,h,0xe0111a22);
                 g.fill(0,d,65,d+1,c);g.fill(w-65,d,w,d+1,c);
             }
@@ -85,6 +94,7 @@ public final class Client {
             String pos=p.blockPosition().toShortString()+"  /  "+String.format(Locale.ROOT,"%.1f m/s",20*(p.onGround()?p.getDeltaMovement().horizontalDistance():p.getDeltaMovement().length()));
             g.drawString(mc.font,pos,w-10-mc.font.width(pos),14,0xfff9f1dc);
             if(n.contains("base"))g.drawString(mc.font,"Home  "+(int)p.position().distanceTo(net.minecraft.core.BlockPos.of(n.getLong("base")).getCenter())+" m",w-95,27,c);
+            g.pose().popPose();
         }
     }
 }

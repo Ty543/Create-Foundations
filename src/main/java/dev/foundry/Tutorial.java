@@ -46,21 +46,21 @@ final class Tutorial implements PonderPlugin {
         s.title("fit_"+form.id(),form.id().toUpperCase(java.util.Locale.ROOT)+" deployment");
         s.configureBasePlate(0,0,5);s.showBasePlate();s.idle(5);
         s.world().showSection(u.select().layersFrom(1),Direction.DOWN);
-        var pos=new Vec3(2.5,1,4.5);
+        var pos=new Vec3(3.5,1,.65);
         s.world().createItemEntity(new Vec3(2.5,3,2.5),Vec3.ZERO,new ItemStack(Foundry.item(form.module()),form.modules()));
         s.overlay().showText(70).text("Fabricate "+form.modules()+" × "+form.module().replace('_',' ')+" for the gantry.").pointAt(pos);
         s.idle(75);
         var link=s.world().createEntity(level->{
-            var stand=new ArmorStand(level,2.5,1,4.5);
+            var stand=new ArmorStand(level,3.5,1,.65);
             stand.setInvisible(true);stand.setNoGravity(true);stand.setNoBasePlate(true);
             var stack=new ItemStack(Foundry.item(form.id()));var n=Suit.read(stack);n.putBoolean("open",true);Suit.save(stack,n);
             stand.setItemSlot(EquipmentSlot.CHEST,stack);return stand;
         });
-        s.rotateCameraY(45);
+        s.rotateCameraY(-20);
         s.overlay().showText(85).text(form.shell()?"Link the docked shell while wearing the Omni-Suit. Call it from the Shells tab.":form.index()==22?"Use the core with an empty chest slot. Hold the wheel key to select a form.":"Place the frame. Interact to open its rear hatch, then walk forward into it.").pointAt(pos.add(0,1,0)).attachKeyFrame();
         s.idle(90);
         s.world().modifyEntity(link,entity->{if(entity instanceof ArmorStand a){var stack=Suit.worn(a);var n=Suit.read(stack);n.putBoolean("open",false);n.putBoolean("on",true);Suit.save(stack,n);}});
-        s.rotateCameraY(45);
+        s.rotateCameraY(-20);
         s.overlay().showText(90).text(form.hint()).pointAt(pos.add(0,1,0)).attachKeyFrame();
         s.idle(95);s.markAsFinished();
     }

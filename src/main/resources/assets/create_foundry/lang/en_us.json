@@ -94,6 +94,7 @@
   "subtitle.foundry.click": "Foundry | Click",
   "subtitle.foundry.alarm": "Foundry | Alarm",
   "subtitle.foundry.servo": "Foundry | Servo",
+  "subtitle.foundry.step": "Foundry | Step",
   "config.jade.plugin_create_foundry.production": "Gantry status",
   "create_foundry.ponder.tag.frames": "Foundry",
   "create_foundry.ponder.tag.frames.description": "Kinetic assembly, chassis and shells",
@@ -222,5 +223,16 @@
   "create_foundry.ponder.fit_aegis.header": "AEGIS deployment",
   "create_foundry.ponder.fit_aegis.text_1": "Fabricate 6 \u00d7 bulwark for the gantry.",
   "create_foundry.ponder.fit_aegis.text_2": "Link the docked shell while wearing the Omni-Suit. Call it from the Shells tab.",
-  "create_foundry.ponder.fit_aegis.text_3": "Shield nearby allies and distribute power."
+  "create_foundry.ponder.fit_aegis.text_3": "Shield nearby allies and distribute power.",
+  "create_foundry.configuration.title": "Foundry controls",
+  "create_foundry.configuration.energyMultiplier": "Energy consumption multiplier",
+  "create_foundry.configuration.cooling": "Cooling per half second",
+  "create_foundry.configuration.componentMultiplier": "Assembly cost multiplier",
+  "create_foundry.configuration.unlimitedCloak": "Unlimited cloaking energy",
+  "create_foundry.configuration.allowCloak": "Allow optical cloaking",
+  "create_foundry.configuration.allowAutomatedMining": "Allow powered tunnelling",
+  "create_foundry.configuration.reducedMotion": "Reduce animated motion",
+  "create_foundry.configuration.showHud": "Show helmet diagnostics",
+  "create_foundry.configuration.detailDistance": "Full detail range in blocks",
+  "create_foundry.configuration.hudScale": "Helmet display scale"
 }

@@ -38,7 +38,8 @@ final class Dashboard extends Screen {
         act("Inertia",155,167,55,"Adjust flight response");
         button("HUD",226,167,67,"Toggle helmet display",()->hud=!hud);
         if(omni){act("Adapt",155,184,50,"Automatic underwater form");act("Return",226,184,47,"Return outer shell to dock");}
-        button("Wheel",155,201,138,"Open command wheel",()->{radial=true;rebuildWidgets();});
+        act("Rescue",226,201,82,"Offer nearby player transport");
+        button("Wheel",155,201,67,"Open command wheel",()->{radial=true;rebuildWidgets();});
     }
     @Override public void tick(){if(!(Suit.worn(minecraft.player).getItem() instanceof Suit))onClose();}
     @Override public boolean keyReleased(int code,int scan,int mods){

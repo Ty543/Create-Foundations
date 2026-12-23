@@ -920,6 +920,34 @@
           ]
         },
         {
+          "name": "sensor_right",
+          "pivot": [
+            0,
+            24,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "cubes": []
+        },
+        {
+          "name": "brace_right",
+          "pivot": [
+            -1.9,
+            12,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "cubes": []
+        },
+        {
           "name": "pauldron_left",
           "pivot": [
             5,
@@ -1328,6 +1356,34 @@
               ]
             }
           ]
+        },
+        {
+          "name": "sensor_left",
+          "pivot": [
+            0,
+            24,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "cubes": []
+        },
+        {
+          "name": "brace_left",
+          "pivot": [
+            1.9,
+            12,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "cubes": []
         }
       ]
     }

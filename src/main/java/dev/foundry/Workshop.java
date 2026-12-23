@@ -50,7 +50,7 @@ final class Workshop extends AbstractContainerScreen<Console> {
         for(var slot:menu.slots){int a=x+slot.x,b=y+slot.y;g.fill(a-1,b-1,a+17,b+17,0xff42515a);g.fill(a,b,a+16,b+16,0xff121a22);}
         var out=menu.getSlot(9).getItem();boolean empty=out.isEmpty();
         keys[2].active=!w.unlocked(w.selected);keys[3].active=empty&&w.job<0&&w.unlocked(w.selected);
-        keys[4].active=w.job>=0;keys[5].active=!empty&&w.getSpeed()!=0;keys[6].active=empty&&w.job<0&&Suit.worn(minecraft.player).getItem() instanceof Suit;
+        keys[4].active=w.job>=0;keys[5].active=out.getItem() instanceof Suit suit&&!suit.form.shell()&&w.getSpeed()!=0;keys[6].active=empty&&w.job<0&&Suit.worn(minecraft.player).getItem() instanceof Suit;
         keys[7].setMessage(Component.literal(w.auto?"Export ON":"Export OFF"));keys[8].setMessage(Component.literal(w.repeat?"Repeat ON":"Repeat OFF"));
         if(keys[9]!=null)keys[9].active=empty&&w.job<0;
         keys[10].active=!empty&&w.getSpeed()!=0;keys[11].active=out.getItem() instanceof Suit a&&a.form.shell();
