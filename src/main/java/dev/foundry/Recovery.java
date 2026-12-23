@@ -35,6 +35,16 @@ public final class Recovery extends SavedData {
         stacks.sort(Comparator.comparing(s->Suit.read(s).hasUUID("serial")?Suit.read(s).getUUID("serial").toString():""));
         return stacks;
     }
+    boolean holdsSerial(UUID serial){
+        if(serial==null)return false;
+        String key=serial.toString();
+        for(String id:vault.getAllKeys()){
+            if(id.endsWith("/refunds"))continue;
+            var records=vault.getCompound(id);
+            if(records.contains(key))return true;
+        }
+        return false;
+    }
     int retrieve(ServerPlayer p){
         retrieveRefunds(p);
         var records=vault.getCompound(p.getStringUUID());int found=0;

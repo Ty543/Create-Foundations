@@ -1181,5 +1181,232 @@ public class FoundryTests {
         h.assertTrue(!Factory.busy(Suit.read(Suit.worn(p))),"Unconsumed reservation marked the suit busy");
         p.setItemSlot(EquipmentSlot.CHEST,ItemStack.EMPTY);h.succeed();
     }
+    @GameTest(template="bay",timeoutTicks=300) public static void remoteUnload(GameTestHelper h){
+        var p=pilot(h,"remote_unload");p.moveTo(h.absolutePos(UNIT.above(6)),0,0);h.getLevel().addFreshEntity(p);
+        var level=h.getLevel();
+        BlockPos remote=h.absolutePos(UNIT).offset(1024,0,0);
+        int cx=remote.getX()>>4,cz=remote.getZ()>>4;
+        level.setChunkForced(cx,cz,true);
+        level.getChunk(cx,cz);
+        level.setBlock(remote,Foundry.block("gantry").defaultBlockState(),3);
+        h.assertTrue(level.getBlockEntity(remote) instanceof Works,"Remote gantry missing");
+        Works dock=(Works)level.getBlockEntity(remote);dock.claim(p);
+        var suit=new ItemStack(Foundry.item("gecko"));Suit.init(suit,p);
+        var serial=Suit.read(suit).getUUID("serial");
+        dock.inventory.setStackInSlot(9,suit);
+        String tx=Ledger.get(p).begin(p,"suit_transfer",Ledger.suitPayload(p,suit,level.dimension().location().toString(),remote,9));
+        h.assertTrue(Ledger.get(p).pending(tx),"Remote transfer journal missing");
+        level.setChunkForced(cx,cz,false);
+        h.startSequence()
+            .thenWaitUntil(()->h.assertTrue(!level.hasChunkAt(remote),"Remote chunk still loaded"))
+            .thenExecute(()->{
+                Ledger.get(p).reconcile(p);
+                h.assertTrue(!Ledger.holds(p,serial),"Unloaded remote dock restored a duplicate suit");
+                h.assertTrue(Ledger.get(p).pending(tx),"Unloaded remote dock closed the transfer journal");
+                level.setChunkForced(cx,cz,true);
+                level.getChunk(cx,cz);
+            })
+            .thenWaitUntil(()->h.assertTrue(level.hasChunkAt(remote)&&level.getBlockEntity(remote) instanceof Works,"Remote chunk failed to reload"))
+            .thenExecute(()->{
+                Works loaded=(Works)level.getBlockEntity(remote);
+                boolean docked=serial.equals(FoundryApi.serial(loaded.inventory.getStackInSlot(9)).orElse(null));
+                Ledger.get(p).reconcile(p);
+                boolean held=Ledger.holds(p,serial);
+                h.assertTrue(docked&&!held,"Remote unload duplicated or lost the docked suit dock="+docked+" held="+held);
+                h.assertTrue(!Ledger.get(p).pending(tx),"Reloaded dock left the transfer journal pending");
+                level.setChunkForced(cx,cz,false);
+            })
+            .thenSucceed();
+    }
+    @GameTest(template="bay") public static void exportedDock(GameTestHelper h){
+        var p=pilot(h,"export_dock");p.moveTo(h.absolutePos(UNIT.above(6)),0,0);h.getLevel().addFreshEntity(p);
+        Works w=h.getBlockEntity(UNIT);w.claim(p);w.auto=true;
+        var suit=new ItemStack(Foundry.item("gecko"));Suit.init(suit,p);
+        var serial=Suit.read(suit).getUUID("serial");
+        w.inventory.setStackInSlot(9,suit);
+        String tx=Ledger.get(p).begin(p,"suit_transfer",Ledger.suitPayload(p,suit,h.getLevel().dimension().location().toString(),w.getBlockPos(),9));
+        h.assertTrue(Ledger.get(p).pending(tx),"Export transfer journal missing");
+        var extracted=w.automation.extractItem(9,1,false);
+        h.assertTrue(serial.equals(FoundryApi.serial(extracted).orElse(null)),"Automation failed to extract the docked suit");
+        BlockPos chestPos=UNIT.offset(-2,0,0);h.setBlock(chestPos,Blocks.CHEST);
+        h.assertTrue(h.getBlockEntity(chestPos) instanceof net.minecraft.world.Container,"Export chest missing");
+        ((net.minecraft.world.Container)h.getBlockEntity(chestPos)).setItem(0,extracted);
+        Ledger.get(p).reconcile(p);
+        var stored=((net.minecraft.world.Container)h.getBlockEntity(chestPos)).getItem(0);
+        h.assertTrue(serial.equals(FoundryApi.serial(stored).orElse(null)),"Exported suit missing from the chest");
+        h.assertTrue(w.inventory.getStackInSlot(9).isEmpty(),"Exported dock slot 9 was not empty");
+        h.assertTrue(!Ledger.holds(p,serial),"Export reconcile restored a duplicate suit");
+        h.assertTrue(!Ledger.get(p).pending(tx),"Export left the transfer journal pending");
+        h.succeed();
+    }
+    @GameTest(template="bay") public static void otherVault(GameTestHelper h){
+        var o=pilot(h,"vault_owner");var a=pilot(h,"vault_mover");
+        var origin=h.absolutePos(UNIT.above(6));
+        o.moveTo(origin.getX()+.5,origin.getY(),origin.getZ()+.5,0,0);
+        a.moveTo(origin.getX()+1.5,origin.getY(),origin.getZ()+.5,180,0);
+        h.getLevel().addFreshEntity(o);h.getLevel().addFreshEntity(a);
+        var suit=new ItemStack(Foundry.item("gecko"));Suit.init(suit,o);
+        var serial=Suit.read(suit).getUUID("serial");
+        h.assertTrue(!Consent.tryStand(a,null,suit),"Mover skipped owner consent");
+        Control.apply(o,191);
+        h.assertTrue(Consent.acceptedSuit(a,suit),"Owner approval missing for mover");
+        String tx=Ledger.get(a).begin(a,"suit_transfer",Ledger.suitPayload(a,suit));
+        Recovery.get(o).store(o,suit);
+        Ledger.get(a).reconcile(a);
+        h.assertTrue(!Ledger.holds(a,serial),"Mover received a duplicate of the vaulted suit");
+        h.assertTrue(Recovery.get(o).retrieveSerial(o,serial.toString()),"Owner could not retrieve the vaulted suit");
+        h.assertTrue(Ledger.holds(o,serial)&&!Ledger.holds(a,serial),"Vault recovery ownership mismatch");
+        h.assertTrue(!Ledger.get(a).pending(tx),"Vaulted transfer stayed pending after reconcile");
+        h.succeed();
+    }
+    @GameTest(template="bay") public static void storedContainers(GameTestHelper h){
+        storeAndRecover(h,"chest_job",Blocks.CHEST,UNIT.offset(-2,0,0));
+        storeAndRecover(h,"hopper_job",Blocks.HOPPER,UNIT.offset(-2,0,1));
+        storeAndRecover(h,"placed_shulker_job",Blocks.SHULKER_BOX,UNIT.offset(-2,0,2));
+        storeNestedAndRecover(h,"nested_shulker_job",true);
+        storeNestedAndRecover(h,"bundle_job",false);
+        storeOfflineCarrier(h);
+        h.succeed();
+    }
+    static void storeAndRecover(GameTestHelper h,String name,Block block,BlockPos rel){
+        var p=busyFabricator(h,name);
+        String tx=Suit.read(Suit.worn(p)).getString("fabTx");
+        var suit=Suit.worn(p).copy();
+        p.setItemSlot(EquipmentSlot.CHEST,ItemStack.EMPTY);
+        h.setBlock(rel,block);
+        h.assertTrue(h.getBlockEntity(rel) instanceof net.minecraft.world.Container,name+" container missing");
+        ((net.minecraft.world.Container)h.getBlockEntity(rel)).setItem(0,suit);
+        cycleLogin(p);
+        h.assertTrue(Ledger.get(p).pending(tx),name+" closed the Fabricator journal");
+        h.assertTrue(p.getInventory().countItem(Items.IRON_INGOT)==0,name+" refunded while the suit was stored");
+        var stored=((net.minecraft.world.Container)h.getBlockEntity(rel)).getItem(0).copy();
+        ((net.minecraft.world.Container)h.getBlockEntity(rel)).setItem(0,ItemStack.EMPTY);
+        p.getInventory().add(stored);
+        Ledger.get(p).reconcile(p);
+        h.assertTrue(p.getInventory().countItem(Items.IRON_INGOT)==9,name+" owner recovery refund "+p.getInventory().countItem(Items.IRON_INGOT));
+        h.assertTrue(!Ledger.get(p).pending(tx),name+" journal stayed pending after owner recovery");
+        p.getInventory().clearContent();
+    }
+    static void storeNestedAndRecover(GameTestHelper h,String name,boolean shulker){
+        var p=busyFabricator(h,name);
+        String tx=Suit.read(Suit.worn(p)).getString("fabTx");
+        var suit=Suit.worn(p).copy();
+        p.setItemSlot(EquipmentSlot.CHEST,ItemStack.EMPTY);
+        ItemStack box=shulker?nestedShulker(suit.copy()):nestedBundle(suit.copy());
+        p.getInventory().add(box);
+        h.assertTrue(SuitStores.playerHasTx(p,tx),name+" nested suit was invisible to SuitStores");
+        cycleLogin(p);
+        h.assertTrue(Ledger.get(p).pending(tx),name+" closed the Fabricator journal");
+        h.assertTrue(p.getInventory().countItem(Items.IRON_INGOT)==0,name+" refunded while the suit was nested");
+        p.getInventory().clearContent();
+        p.getInventory().add(suit);
+        Ledger.get(p).reconcile(p);
+        h.assertTrue(p.getInventory().countItem(Items.IRON_INGOT)==9,name+" owner recovery refund "+p.getInventory().countItem(Items.IRON_INGOT));
+        p.getInventory().clearContent();
+    }
+    static void storeOfflineCarrier(GameTestHelper h){
+        var owner=busyFabricator(h,"offline_owner");
+        String tx=Suit.read(Suit.worn(owner)).getString("fabTx");
+        var suit=Suit.worn(owner).copy();
+        owner.setItemSlot(EquipmentSlot.CHEST,ItemStack.EMPTY);
+        var carrier=pilot(h,"offline_carrier");
+        carrier.getInventory().add(suit);
+        cycleLogin(owner);
+        Ledger.get(owner).reconcile(owner);
+        h.assertTrue(Ledger.get(owner).pending(tx),"Offline carrier closed the owner's Fabricator journal");
+        h.assertTrue(owner.getInventory().countItem(Items.IRON_INGOT)==0,"Offline carrier refunded the owner early");
+        owner.getInventory().add(carrier.getInventory().getItem(0).copy());
+        carrier.getInventory().clearContent();
+        Ledger.get(owner).reconcile(owner);
+        h.assertTrue(owner.getInventory().countItem(Items.IRON_INGOT)==9,"Offline carrier owner recovery refund "+owner.getInventory().countItem(Items.IRON_INGOT));
+        owner.getInventory().clearContent();
+    }
+    static net.neoforged.neoforge.common.util.FakePlayer busyFabricator(GameTestHelper h,String name){
+        var p=fabricator(h,name);
+        for(int i=0;i<9;i++)p.getInventory().add(new ItemStack(Items.IRON_INGOT));
+        p.setItemSlot(EquipmentSlot.OFFHAND,new ItemStack(Items.IRON_BLOCK));
+        var n=Suit.read(Suit.worn(p));
+        h.assertTrue(Factory.start(p,n),name+" factory start");
+        h.assertTrue(p.getInventory().countItem(Items.IRON_INGOT)==0,name+" inputs not reserved");
+        return p;
+    }
+    static void cycleLogin(net.minecraft.server.level.ServerPlayer p){
+        Recovery.leave(new net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent(p));
+        Recovery.join(new net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent(p));
+        Ledger.get(p).reconcile(p);
+    }
+    static ItemStack nestedShulker(ItemStack suit){
+        var box=new ItemStack(Items.SHULKER_BOX);
+        var items=net.minecraft.core.NonNullList.withSize(27,ItemStack.EMPTY);
+        items.set(0,suit);
+        box.set(net.minecraft.core.component.DataComponents.CONTAINER,net.minecraft.world.item.component.ItemContainerContents.fromItems(items));
+        return box;
+    }
+    static ItemStack nestedBundle(ItemStack suit){
+        var bundle=new ItemStack(Items.BUNDLE);
+        var mutable=new net.minecraft.world.item.component.BundleContents.Mutable(net.minecraft.world.item.component.BundleContents.EMPTY);
+        mutable.tryInsert(suit);
+        bundle.set(net.minecraft.core.component.DataComponents.BUNDLE_CONTENTS,mutable.toImmutable());
+        return bundle;
+    }
+    @GameTest(template="bay") public static void legacyForeign(GameTestHelper h){
+        emptyLegacyReservation(h);
+        legacyCollision(h);
+        h.succeed();
+    }
+    static void emptyLegacyReservation(GameTestHelper h){
+        var carrier=fabricator(h,"legacy_empty");
+        var foreign=legacyBusySuit(h,"legacy_q_empty");
+        var foreignSerial=Suit.read(foreign).getUUID("serial");
+        carrier.getInventory().add(foreign);
+        var hold=new net.minecraft.nbt.ListTag();
+        var payload=new net.minecraft.nbt.CompoundTag();payload.put("fabHold",hold);
+        String tx=Ledger.get(carrier).begin(carrier,"factory_reserve",payload);
+        Ledger.get(carrier).reconcile(carrier);
+        var heldForeign=inventorySerial(carrier,foreignSerial);
+        h.assertTrue(heldForeign.getItem() instanceof Suit&&Factory.busy(Suit.read(heldForeign)),"Empty reservation cleared a foreign legacy job");
+        h.assertTrue(carrier.getInventory().countItem(Items.IRON_INGOT)==0,"Empty reservation refunded a foreign legacy job");
+        h.assertTrue(!Ledger.get(carrier).pending(tx),"Empty reservation stayed pending");
+        carrier.getInventory().clearContent();carrier.setItemSlot(EquipmentSlot.CHEST,ItemStack.EMPTY);
+    }
+    static void legacyCollision(GameTestHelper h){
+        var carrier=busyFabricator(h,"legacy_hit");
+        String tx=Suit.read(Suit.worn(carrier)).getString("fabTx");
+        var own=Suit.worn(carrier).copy();
+        carrier.setItemSlot(EquipmentSlot.CHEST,ItemStack.EMPTY);
+        var foreign=legacyBusySuit(h,"legacy_q_hit");
+        var foreignSerial=Suit.read(foreign).getUUID("serial");
+        carrier.getInventory().add(foreign);
+        Ledger.get(carrier).reconcile(carrier);
+        var heldForeign=inventorySerial(carrier,foreignSerial);
+        h.assertTrue(heldForeign.getItem() instanceof Suit&&Factory.busy(Suit.read(heldForeign)),"Genuine reservation cleared a foreign legacy job");
+        h.assertTrue(Suit.read(heldForeign).getString("fabTx").isEmpty(),"Foreign legacy suit acquired a journal tag");
+        h.assertTrue(carrier.getInventory().countItem(Items.IRON_INGOT)==0,"Genuine reservation refunded a foreign legacy job");
+        h.assertTrue(Ledger.get(carrier).pending(tx),"Genuine reservation closed while the tagged suit was stored away");
+        carrier.getEnderChestInventory().setItem(0,own);
+        Ledger.get(carrier).reconcile(carrier);
+        h.assertTrue(!Factory.busy(Suit.read(carrier.getEnderChestInventory().getItem(0))),"Exact fabTx pass missed the tagged ender-chest suit");
+        h.assertTrue(Factory.busy(Suit.read(inventorySerial(carrier,foreignSerial))),"Ender-chest recovery cleared the foreign legacy job");
+        h.assertTrue(carrier.getInventory().countItem(Items.IRON_INGOT)==9,"Tagged suit refund count "+carrier.getInventory().countItem(Items.IRON_INGOT));
+        carrier.getInventory().clearContent();carrier.getEnderChestInventory().setItem(0,ItemStack.EMPTY);
+        carrier.setItemSlot(EquipmentSlot.CHEST,ItemStack.EMPTY);
+    }
+    static ItemStack inventorySerial(net.minecraft.server.level.ServerPlayer p,java.util.UUID serial){
+        for(var stack:p.getInventory().items)if(serial.equals(FoundryApi.serial(stack).orElse(null)))return stack;
+        for(var stack:p.getInventory().offhand)if(serial.equals(FoundryApi.serial(stack).orElse(null)))return stack;
+        return ItemStack.EMPTY;
+    }
+    static ItemStack legacyBusySuit(GameTestHelper h,String ownerName){
+        var owner=pilot(h,ownerName);
+        var suit=new ItemStack(Foundry.item("omni"));Suit.init(suit,owner);
+        var n=Suit.read(suit);n.putInt("shell",27);n.putBoolean("on",true);
+        var hold=new net.minecraft.nbt.ListTag();
+        for(int i=0;i<9;i++)hold.add(new ItemStack(Items.IRON_INGOT).save(h.getLevel().registryAccess()));
+        n.put("fabHold",hold);n.putInt("fabLeft",10);
+        n.put("fabOut",new ItemStack(Items.IRON_BLOCK).save(h.getLevel().registryAccess()));
+        n.remove("fabTx");n.remove("fabOwner");
+        Suit.save(suit,n);
+        return suit;
+    }
     private static void ready(ItemStack s){var n=Suit.read(s);n.remove("ready");n.remove("next");n.remove("pieceReady");n.remove("fabReady");Suit.save(s,n);}
 }

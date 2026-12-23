@@ -32,6 +32,10 @@ final class Consent {
         if(target==null){Suit.message(rescuer,"No nearby pilot");return;}
         if(target.isPassenger()||rescuer.isVehicle()){Suit.message(rescuer,"Finish the current ride first");return;}
         expire(target);
+        if(identicalPending(target,rescuer.getUUID(),"rescue",null)){
+            Suit.message(rescuer,"Transport offered to "+target.getScoreboardName());
+            return;
+        }
         if(blockedByPending(target,rescuer.getUUID(),"rescue",null)){
             Suit.message(rescuer,"That pilot already has a pending request");
             return;
@@ -53,6 +57,10 @@ final class Consent {
         }
         expire(target);
         UUID serial=n.hasUUID("serial")?n.getUUID("serial"):null;
+        if(identicalPending(target,actor.getUUID(),kind,serial)){
+            Suit.message(actor,"Waiting for "+target.getScoreboardName()+" to consent");
+            return false;
+        }
         if(blockedByPending(target,actor.getUUID(),kind,serial)){
             Suit.message(actor,target.getScoreboardName()+" already has a pending request");
             return false;
@@ -195,9 +203,17 @@ final class Consent {
         String pending=pendingKind(data);
         UUID pendingSuit=data.hasUUID(PENDING_SUIT)?data.getUUID(PENDING_SUIT):null;
         if(current==null)return false;
-        if(actor!=null&&current.equals(actor)&&pending!=null&&pending.equals(kind)
-            &&((serial==null&&pendingSuit==null)||(serial!=null&&serial.equals(pendingSuit))))return false;
+        if(identicalPending(owner,actor,kind,serial))return false;
         return true;
+    }
+    static boolean identicalPending(ServerPlayer owner,UUID actor,String kind,UUID serial){
+        if(owner==null||!pending(owner))return false;
+        var data=owner.getPersistentData();
+        UUID current=pendingActor(data);
+        String pending=pendingKind(data);
+        UUID pendingSuit=data.hasUUID(PENDING_SUIT)?data.getUUID(PENDING_SUIT):null;
+        return actor!=null&&current!=null&&current.equals(actor)&&pending!=null&&pending.equals(kind)
+            &&((serial==null&&pendingSuit==null)||(serial!=null&&serial.equals(pendingSuit)));
     }
     static void writePending(ServerPlayer target,UUID from,String kind,UUID serial,long until){
         var data=target.getPersistentData();
