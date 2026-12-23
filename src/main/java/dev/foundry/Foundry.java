@@ -67,6 +67,7 @@ public final class Foundry {
         bus.addListener((net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent e)->e.enqueueWork(()->{BlockStressValues.IMPACTS.register(GANTRY.get(),()->8.);MovingDock.register();}));
         mod.registerConfig(ModConfig.Type.SERVER,SPEC);
         NeoForge.EVENT_BUS.register(Operations.class);
+        NeoForge.EVENT_BUS.register(Forms.class);
         NeoForge.EVENT_BUS.register(Recovery.class);
         NeoForge.EVENT_BUS.addListener(DebugCommands::register);
         if(net.neoforged.fml.loading.FMLEnvironment.dist.isClient())Client.configure(mod);

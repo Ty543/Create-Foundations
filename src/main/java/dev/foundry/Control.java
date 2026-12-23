@@ -31,7 +31,9 @@ public record Control(int action) implements CustomPacketPayload {
             Dispatch.rescue(p,true);n.putLong("offer",now+100);
         }else if(k==0){
             if(f==3&&!Foundry.CLOAK.get()){Suit.message(p,"Cloaking disabled");return;}
+            if(f==3&&!n.getBoolean("on")&&!Forms.cloakReady(n,now)){Suit.message(p,"Cloak recharging");return;}
             n.putBoolean("on",!n.getBoolean("on"));
+            if(!n.getBoolean("on")&&n.getBoolean("barrier"))Forms.clearBarrier(n);
             if(n.getBoolean("on"))Operations.trigger(p,n,f);
         }else if(k==1){
             if(n.contains("shell")){

@@ -15,46 +15,96 @@ import java.util.UUID;
 import net.neoforged.neoforge.common.Tags;
 
 final class Field {
+    static int scanRadius(ServerPlayer p){
+        var worn=Suit.worn(p);
+        return worn.getItem() instanceof Suit&&Suit.active(worn).index()==23?2:1;
+    }
+    static int scanHeight(int radius){return radius>=2?5:3;}
+    static int patternLimit(CompoundTag plan){
+        int r=Math.max(1,plan.getInt("scanR"));
+        int h=Math.max(3,plan.getInt("scanH"));
+        return Math.min(125,(r*2+1)*(r*2+1)*h);
+    }
+    static boolean inScan(CompoundTag plan,BlockPos offset){
+        int r=plan.contains("scanR")?plan.getInt("scanR"):1;
+        int h=plan.contains("scanH")?plan.getInt("scanH"):3;
+        return Math.abs(offset.getX())<=r&&Math.abs(offset.getZ())<=r&&offset.getY()>=0&&offset.getY()<h;
+    }
     static void scan(ServerPlayer p,ItemStack plan,BlockPos origin){
         var l=p.serverLevel();var tag=Suit.read(plan);var blocks=new ListTag();
-        for(int y=0;y<3;y++)for(int x=-1;x<=1;x++)for(int z=-1;z<=1;z++){
+        if(!l.hasChunkAt(origin)||!l.getWorldBorder().isWithinBounds(origin)||!l.mayInteract(p,origin)){
+            Suit.message(p,"Scan origin unavailable");return;
+        }
+        int radius=scanRadius(p),height=scanHeight(radius);
+        int cap=Math.min(125,(radius*2+1)*(radius*2+1)*height);
+        for(int y=0;y<height;y++)for(int x=-radius;x<=radius;x++)for(int z=-radius;z<=radius;z++){
+            if(blocks.size()>=cap)break;
             var pos=origin.offset(x,y,z);
-            if(!l.hasChunkAt(pos))continue;
+            if(!l.hasChunkAt(pos)||!l.getWorldBorder().isWithinBounds(pos))continue;
             var state=l.getBlockState(pos);
             if(state.hasBlockEntity()||!state.isCollisionShapeFullBlock(l,pos)||!(state.getBlock().asItem() instanceof BlockItem b))continue;
             var cell=new CompoundTag();cell.putString("item",BuiltInRegistries.ITEM.getKey(b).toString());
             cell.putLong("offset",new BlockPos(x,y,z).asLong());blocks.add(cell);
         }
-        tag.put("pattern",blocks);Suit.save(plan,tag);Suit.message(p,"Scanned "+blocks.size()+" structural blocks");
+        tag.put("pattern",blocks);tag.putInt("scanR",radius);tag.putInt("scanH",height);
+        Suit.save(plan,tag);Suit.message(p,"Scanned "+blocks.size()+" structural blocks • "+(radius*2+1)+"x"+height+"x"+(radius*2+1));
+    }
+    static ItemStack material(ServerPlayer p,BlockItem block){
+        if(p.getMainHandItem().is(block))return p.getMainHandItem();
+        int slot=p.getInventory().findSlotMatchingItem(new ItemStack(block));
+        return slot<0?ItemStack.EMPTY:p.getInventory().getItem(slot);
+    }
+    static boolean safeSite(ServerPlayer p,ServerLevel l,BlockPos pos){
+        if(!l.hasChunkAt(pos)||!l.getWorldBorder().isWithinBounds(pos)||!l.mayInteract(p,pos)||!p.canInteractWithBlock(pos,0))return false;
+        var state=l.getBlockState(pos);
+        if(!state.isAir()&&!state.canBeReplaced())return false;
+        if(state.hasBlockEntity())return false;
+        return state.getDestroySpeed(l,pos)>=0;
     }
     static void construct(ServerPlayer p,CompoundTag n,long time){
         var l=p.serverLevel();var plan=p.getOffhandItem();
         if(!plan.is(Foundry.item("blueprint"))){Suit.message(p,"Hold a scanned blueprint in your offhand");return;}
+        if(time<n.getLong("placeReady"))return;
         if(!n.contains("origin")){
-            var hit=p.pick(5,0,false);
+            var hit=p.pick(Suit.active(Suit.worn(p)).index()==23?8:5,0,false);
             if(!(hit instanceof BlockHitResult b)||b.getType()!=HitResult.Type.BLOCK)return;
             n.putLong("origin",b.getBlockPos().relative(b.getDirection()).asLong());
         }
-        var base=BlockPos.of(n.getLong("origin"));var pattern=Suit.read(plan).getList("pattern",Tag.TAG_COMPOUND);
-        if(base.distSqr(p.blockPosition())>64){n.remove("origin");return;}
+        var base=BlockPos.of(n.getLong("origin"));var saved=Suit.read(plan);var pattern=saved.getList("pattern",Tag.TAG_COMPOUND);
+        int reach=Suit.active(Suit.worn(p)).index()==23?144:64;
+        if(base.distSqr(p.blockPosition())>reach||!l.hasChunkAt(base)||!l.getWorldBorder().isWithinBounds(base)){n.remove("origin");return;}
         String fuel=n.contains("shell")?"reserve":"energy";
-        boolean placed=false;int left=0;
-        for(int i=0;i<Math.min(27,pattern.size());i++){
-            var cell=pattern.getCompound(i);var pos=base.offset(BlockPos.of(cell.getLong("offset")));
-            if(!l.hasChunkAt(pos)||!l.isEmptyBlock(pos)||!l.mayInteract(p,pos)||!p.canInteractWithBlock(pos,0))continue;
+        boolean placed=false;int left=0;int limit=patternLimit(saved);
+        for(int i=0;i<Math.min(limit,pattern.size());i++){
+            var cell=pattern.getCompound(i);var offset=BlockPos.of(cell.getLong("offset"));
+            if(!inScan(saved,offset))continue;
+            var pos=base.offset(offset);
+            if(!safeSite(p,l,pos))continue;
             var name=ResourceLocation.tryParse(cell.getString("item"));
             if(name==null||!(BuiltInRegistries.ITEM.get(name) instanceof BlockItem b))continue;
             left++;
             l.sendParticles(p,ParticleTypes.END_ROD,false,pos.getX()+.5,pos.getY()+.5,pos.getZ()+.5,1,.1,.1,.1,0);
-            if(!placed&&p.isShiftKeyDown()&&p.getMainHandItem().is(b)&&n.getInt(fuel)>=30){
-                var impact=new BlockHitResult(pos.getCenter(),Direction.UP,pos,false);
-                var ctx=new BlockPlaceContext(p,InteractionHand.MAIN_HAND,p.getMainHandItem(),impact);
-                if(ctx.getClickedPos().equals(pos)&&p.mayUseItemAt(pos,Direction.UP,p.getMainHandItem())&&p.getMainHandItem().useOn(ctx).consumesAction()){
+            var supply=material(p,b);
+            if(!placed&&p.isShiftKeyDown()&&!supply.isEmpty()&&n.getInt(fuel)>=30){
+                boolean used=false;
+                if(supply==p.getMainHandItem()){
+                    var impact=new BlockHitResult(pos.getCenter(),Direction.UP,pos,false);
+                    var ctx=new BlockPlaceContext(p,InteractionHand.MAIN_HAND,p.getMainHandItem(),impact);
+                    used=ctx.getClickedPos().equals(pos)&&p.mayUseItemAt(pos,Direction.UP,p.getMainHandItem())&&p.getMainHandItem().useOn(ctx).consumesAction();
+                }
+                if(!used&&safeSite(p,l,pos)){
+                    l.setBlockAndUpdate(pos,b.getBlock().defaultBlockState());
+                    if(!p.isCreative())supply.shrink(1);
+                    used=l.getBlockState(pos).is(b.getBlock());
+                }
+                if(used){
                     n.putInt(fuel,n.getInt(fuel)-30);placed=true;
+                    n.putLong("placeReady",time+(Suit.active(Suit.worn(p)).index()==23?4:8));
+                    n.putInt("heat",Math.min(100,n.getInt("heat")+2));
                 }
             }
         }
-        if(time%20==0)Suit.message(p,left+" sites • Hold material and crouch to place");
+        if(time%20==0)Suit.message(p,left+" sites • Supply matching blocks and crouch to place");
     }
     static void prospect(ServerPlayer p,long now){
         var level=p.serverLevel();
