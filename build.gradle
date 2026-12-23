@@ -1,0 +1,27 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.151'
+}
+version = '1.21.1-0.1.0-dev'
+group = 'dev.foundry'
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+repositories {
+    maven {url='https://maven.createmod.net'; content {includeGroup "com.simibubi.create"; includeGroup "net.createmod.ponder"; includeGroup "dev.engine-room.flywheel"}}
+    maven {url='https://maven.ithundxr.dev/snapshots'; content {includeGroup "com.tterrag.registrate"}}
+}
+neoForge {
+    version = '21.1.268'
+    runs {
+        client { client() }
+        server { server(); programArgument '--nogui' }
+        gameTestServer { type = 'gameTestServer' }
+    }
+    mods { create_foundry { sourceSet(sourceSets.main) } }
+}
+dependencies {
+    implementation('com.simibubi.create:create-1.21.1:6.0.10-280:slim'){transitive=false}
+    implementation('net.createmod.ponder:ponder-neoforge:1.0.82+mc1.21.1'){transitive=false}
+    implementation('com.tterrag.registrate:Registrate:MC1.21-1.3.0+67'){transitive=false}
+    compileOnly('dev.engine-room.flywheel:flywheel-neoforge-api-1.21.1:1.0.6'){transitive=false}
+    runtimeOnly('dev.engine-room.flywheel:flywheel-neoforge-1.21.1:1.0.6'){transitive=false}
+}

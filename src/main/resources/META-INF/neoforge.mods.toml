@@ -1,0 +1,26 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="All Rights Reserved"
+[[mods]]
+modId="create_foundry"
+version="0.1.0-dev"
+displayName="Create: Foundry"
+description="A kinetic exosuit works, from pressed sheet to articulated armor."
+[[dependencies.create_foundry]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1]"
+[[dependencies.create_foundry]]
+modId="neoforge"
+type="required"
+versionRange="[21.1.268,21.2)"
+[[dependencies.create_foundry]]
+modId="create"
+type="required"
+versionRange="[6.0.10,6.1)"
+ordering="AFTER"
+[[dependencies.create_foundry]]
+modId="ponder"
+type="required"
+versionRange="[1.0.82,2)"
+ordering="AFTER"

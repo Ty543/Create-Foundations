@@ -1,0 +1,30 @@
+arachnid	dd653b	18	5	leg_assembly	spider_eye	Scale walls and spring forward on four articulated legs.
+colossus	e0aa52	38	12	impact_ram	iron_block	Brace against impacts and absorb heavy blows.
+strider	52d2b5	11	4	hock_joint	rabbit_foot	Sprint and leap with reverse-jointed power legs.
+wraith	9e82ff	12	4	optical_array	tinted_glass	Cloak the entire frame or blend with terrain.
+manta	45c6f5	15	6	pump	prismarine_shard	Drive submerged turbines and replenish air.
+falcon	fbc960	14	5	wing	phantom_membrane	Spread wings for thrust and controlled gliding.
+mole	f28338	25	8	drill	diamond	Cut a passage through stone and detect exposed ore.
+atlas	d2ba75	28	8	cargo_rack	barrel	Carry extra supplies in an expandable rack.
+gecko	8ddd46	10	4	grip_pad	slime_ball	Adhere to walls and ceilings.
+engineer	efb146	19	6	manipulator	piston	Deploy powered construction tools.
+inferno	ff532d	24	9	heat_shield	magma_cream	Operate in fire and lava.
+glacier	9ce5ff	16	6	skate	packed_ice	Skate on frozen terrain and resist freezing.
+tether	d7dceb	13	4	cable_reel	chain	Anchor a cable and swing toward the target.
+railrunner	e95449	16	6	roller	powered_rail	Accelerate on tracks and paved roads.
+sentinel	56b3ff	27	9	emitter	shield	Project a defensive field around nearby allies.
+harvester	b8dc51	21	6	reaper	iron_hoe	Reap mature crops and replant seeds.
+specter	c994fa	11	4	phase_coil	ender_pearl	Shift to a clear point within sight.
+nimbus	d6efff	13	5	lift_chamber	breeze_rod	Maintain altitude with lift chambers.
+pathfinder	d4ec76	15	5	surveyor	compass	Scan local terrain and record a route.
+relay	5cffca	17	6	conduit	lightning_rod	Send energy to nearby suits.
+salvager	ff975e	22	7	retriever	hopper	Pull loose cargo into reach.
+titan	f35639	48	14	walker_drive	heavy_core	Pilot a reinforced walking frame.
+omni	fff1c7	16	8	nano_core	netherite_ingot	Reconfigure a single core into researched frames.
+architect	60efeb	44	12	projector	scaffolding	Project construction plans.
+leviathan	4099cb	53	14	ballast	heart_of_the_sea	Operate a submerged recovery platform.
+celestial	fff0ad	37	10	ion_wing	elytra	Cruise and hover with long-range wings.
+voidwalker	c069ff	40	11	portal_drive	ender_eye	Traverse linked beacons.
+fabricator	fbb456	48	13	micro_factory	crafter	Operate a mobile fabrication bench.
+overseer	cfea6c	39	10	uplink	observer	Coordinate utility drones.
+aegis	6799ff	62	16	bulwark	nether_star	Shield nearby allies and distribute power.
