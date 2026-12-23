@@ -46,7 +46,9 @@ final class Motion {
     }
     private static final Map<UUID,Memory> MEMORIES=new HashMap<>();
     static Memory memory(LivingEntity pilot){return MEMORIES.computeIfAbsent(pilot.getUUID(),id->new Memory());}
-    static void forget(UUID id){MEMORIES.remove(id);}
+    static void forget(UUID id){if(id!=null)MEMORIES.remove(id);}
+    static void clear(){MEMORIES.clear();}
+    static int remembered(){return MEMORIES.size();}
     static Cue observe(LivingEntity pilot,Catalog.Form form,CompoundTag n,float walk,float amount,float age,float pt,boolean limited){
         var mem=memory(pilot);
         long now=pilot.level().getGameTime();

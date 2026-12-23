@@ -33,6 +33,7 @@ public final class Ledger extends SavedData {
         tx.putLong("time",player.serverLevel().getGameTime());
         tx.put("payload",payload==null?new CompoundTag():payload);
         journal.put(id,tx);setDirty();
+        flush(player.getServer());
         return id;
     }
     void commit(String id){mark(id,"committed");}
@@ -41,6 +42,23 @@ public final class Ledger extends SavedData {
         if(id==null||!journal.contains(id))return;
         var tx=journal.getCompound(id);tx.putString("state",state);journal.put(id,tx);setDirty();
         if(!"pending".equals(state))journal.remove(id);
+        flush(serverOf(tx));
+    }
+    void flush(MinecraftServer server){
+        try{
+            if(server==null)return;
+            var level=server.overworld();
+            if(level==null)return;
+            var storage=level.getDataStorage();
+            if(storage!=null)storage.save();
+        }catch(Throwable ignored){}
+    }
+    MinecraftServer serverOf(CompoundTag tx){
+        try{
+            if(tx==null||!tx.hasUUID("player"))return null;
+            var found=net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+            return found;
+        }catch(Throwable ignored){return null;}
     }
     boolean pending(String id){return id!=null&&journal.contains(id)&&"pending".equals(journal.getCompound(id).getString("state"));}
     List<CompoundTag> pendingFor(UUID player){
@@ -77,6 +95,7 @@ public final class Ledger extends SavedData {
             default -> {}
         }
         journal.remove(tx.getString("id"));setDirty();
+        flush(player.getServer());
     }
     void restoreRecovery(ServerPlayer player,CompoundTag payload){
         var stack=ItemStack.parseOptional(player.registryAccess(),payload.getCompound("stack"));
@@ -89,16 +108,22 @@ public final class Ledger extends SavedData {
         var worn=Suit.worn(player);
         if(worn.getItem() instanceof Suit){
             var n=Suit.read(worn);
-            if(dev.foundry.Factory.busy(n)||payload.contains("fabHold")){
+            if(n.contains("fabHold")||dev.foundry.Factory.busy(n)){
                 if(!n.contains("fabHold")&&payload.contains("fabHold"))n.put("fabHold",payload.get("fabHold"));
                 dev.foundry.Factory.restore(player,n);dev.foundry.Factory.clear(n);Suit.save(worn,n);
                 return;
             }
+            return;
         }
-        if(payload.contains("fabHold")){
-            var fake=new CompoundTag();fake.put("fabHold",payload.get("fabHold"));
-            dev.foundry.Factory.restore(player,fake);
+        for(var stack:player.getInventory().items){
+            if(!(stack.getItem() instanceof Suit))continue;
+            var n=Suit.read(stack);
+            if(!n.contains("fabHold")&&!dev.foundry.Factory.busy(n))continue;
+            if(!n.contains("fabHold")&&payload.contains("fabHold"))n.put("fabHold",payload.get("fabHold"));
+            dev.foundry.Factory.restore(player,n);dev.foundry.Factory.clear(n);Suit.save(stack,n);
+            return;
         }
+        // Suit NBT was already cleared after a prior refund. Do not replay the payload.
     }
     void restoreSuit(ServerPlayer player,CompoundTag payload){
         var stack=ItemStack.parseOptional(player.registryAccess(),payload.getCompound("stack"));

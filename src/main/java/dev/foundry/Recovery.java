@@ -77,5 +77,5 @@ public final class Recovery extends SavedData {
     }
     @SubscribeEvent public static void respawn(PlayerEvent.PlayerRespawnEvent e){if(e.getEntity() instanceof ServerPlayer p){Ledger.get(p).reconcile(p);get(p).retrieve(p);}}
     @SubscribeEvent public static void join(PlayerEvent.PlayerLoggedInEvent e){if(e.getEntity() instanceof ServerPlayer p){Ledger.get(p).reconcile(p);Pieces.recover(p);get(p).retrieve(p);}}
-    @SubscribeEvent public static void leave(PlayerEvent.PlayerLoggedOutEvent e){if(e.getEntity() instanceof ServerPlayer p){Pieces.recover(p);Consent.clear(p);}}
+    @SubscribeEvent public static void leave(PlayerEvent.PlayerLoggedOutEvent e){if(e.getEntity() instanceof ServerPlayer p){Pieces.recover(p);Consent.clear(p);Motion.forget(p.getUUID());}}
 }
