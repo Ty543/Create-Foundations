@@ -1,0 +1,38 @@
+{
+  "accept_mirrored": false,
+  "type": "create:mechanical_crafting",
+  "pattern": [
+    " ABC ",
+    "BDEDB",
+    "CFHFC",
+    "BDEDB",
+    " CBA "
+  ],
+  "key": {
+    "A": {
+      "item": "create_foundry:nano_alloy"
+    },
+    "B": {
+      "item": "create_foundry:reinforced_plate"
+    },
+    "C": {
+      "item": "create_foundry:servo"
+    },
+    "D": {
+      "item": "create_foundry:circuit"
+    },
+    "E": {
+      "item": "create:precision_mechanism"
+    },
+    "F": {
+      "item": "create_foundry:core"
+    },
+    "H": {
+      "item": "minecraft:elytra"
+    }
+  },
+  "result": {
+    "id": "create_foundry:ion_wing",
+    "count": 1
+  }
+}

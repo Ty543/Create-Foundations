@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " A ",
+    "BCB",
+    " D "
+  ],
+  "key": {
+    "A": {
+      "item": "create_foundry:circuit"
+    },
+    "B": {
+      "item": "create_foundry:plate"
+    },
+    "C": {
+      "item": "minecraft:lightning_rod"
+    },
+    "D": {
+      "item": "create_foundry:joint"
+    }
+  },
+  "result": {
+    "id": "create_foundry:conduit",
+    "count": 1
+  }
+}

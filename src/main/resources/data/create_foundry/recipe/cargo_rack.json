@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " A ",
+    "BCB",
+    " D "
+  ],
+  "key": {
+    "A": {
+      "item": "create_foundry:circuit"
+    },
+    "B": {
+      "item": "create_foundry:plate"
+    },
+    "C": {
+      "item": "minecraft:barrel"
+    },
+    "D": {
+      "item": "create_foundry:joint"
+    }
+  },
+  "result": {
+    "id": "create_foundry:cargo_rack",
+    "count": 1
+  }
+}

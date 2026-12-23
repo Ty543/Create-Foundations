@@ -1,0 +1,28 @@
+{
+  "accept_mirrored": false,
+  "type": "create:mechanical_crafting",
+  "pattern": [
+    " A A ",
+    "ABCBA",
+    " D D ",
+    " B B "
+  ],
+  "key": {
+    "A": {
+      "item": "create_foundry:plate"
+    },
+    "B": {
+      "item": "create_foundry:joint"
+    },
+    "C": {
+      "item": "create:brass_casing"
+    },
+    "D": {
+      "item": "create_foundry:reinforced_plate"
+    }
+  },
+  "result": {
+    "id": "create_foundry:frame",
+    "count": 1
+  }
+}

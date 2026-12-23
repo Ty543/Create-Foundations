@@ -1,0 +1,15 @@
+{
+  "replace": false,
+  "values": [
+    "create_foundry:gantry",
+    "create_foundry:frame_post",
+    "create_foundry:platform",
+    "create_foundry:arm",
+    "create_foundry:component_bin",
+    "create_foundry:upgrade",
+    "create_foundry:hangar",
+    "create_foundry:charging_pad",
+    "create_foundry:workbench",
+    "create_foundry:beacon"
+  ]
+}

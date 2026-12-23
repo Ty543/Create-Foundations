@@ -1,0 +1,32 @@
+{
+  "seal": {
+    "sounds": [
+      "create_foundry:seal"
+    ],
+    "subtitle": "subtitle.foundry.seal"
+  },
+  "thrust": {
+    "sounds": [
+      "create_foundry:thrust"
+    ],
+    "subtitle": "subtitle.foundry.thrust"
+  },
+  "click": {
+    "sounds": [
+      "create_foundry:click"
+    ],
+    "subtitle": "subtitle.foundry.click"
+  },
+  "alarm": {
+    "sounds": [
+      "create_foundry:alarm"
+    ],
+    "subtitle": "subtitle.foundry.alarm"
+  },
+  "servo": {
+    "sounds": [
+      "create_foundry:servo"
+    ],
+    "subtitle": "subtitle.foundry.servo"
+  }
+}

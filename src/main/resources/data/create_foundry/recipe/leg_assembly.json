@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " A ",
+    "BCB",
+    " D "
+  ],
+  "key": {
+    "A": {
+      "item": "create_foundry:circuit"
+    },
+    "B": {
+      "item": "create_foundry:plate"
+    },
+    "C": {
+      "item": "minecraft:spider_eye"
+    },
+    "D": {
+      "item": "create_foundry:joint"
+    }
+  },
+  "result": {
+    "id": "create_foundry:leg_assembly",
+    "count": 1
+  }
+}

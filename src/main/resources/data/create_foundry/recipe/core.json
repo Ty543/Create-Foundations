@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "ABA",
+    "CDC",
+    "ABA"
+  ],
+  "key": {
+    "A": {
+      "item": "create:brass_sheet"
+    },
+    "B": {
+      "item": "create_foundry:circuit"
+    },
+    "C": {
+      "item": "create_foundry:cell"
+    },
+    "D": {
+      "item": "create:copper_backtank"
+    }
+  },
+  "result": {
+    "id": "create_foundry:core",
+    "count": 1
+  }
+}

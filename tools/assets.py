@@ -1,0 +1,224 @@
+"""Foundry asset compiler. Run from project root with Python 3.11, Pillow and ffmpeg."""
+from pathlib import Path
+import json, math, random, subprocess, wave, struct, io
+from PIL import Image,ImageDraw
+M='create_foundry'
+R=Path('src/main/resources')
+A=R/'assets'/M
+D=R/'data'/M
+forms=[row.split('\t') for row in Path('design/forms.tsv').read_text().splitlines()]
+components='plate reinforced_plate joint circuit servo core frame cooling nano_alloy unfinished_servo cell blueprint firmware suitcase portable_foundry'.split()
+blocks='gantry frame_post platform arm component_bin upgrade hangar charging_pad workbench beacon'.split()
+lang={'group.create_foundry':'Create: Foundry','key.categories.create_foundry':'Create: Foundry','key.create_foundry.wheel':'Suit command wheel','key.create_foundry.power':'Toggle drive','key.create_foundry.editor':'Inspect suit'}
+def put(p,data):
+    p.parent.mkdir(exist_ok=True,parents=True)
+    p.write_text(json.dumps(data,indent=2)+'\n')
+def name(i):return M+':'+i
+def rgb(v):return tuple(bytes.fromhex(v))
+def tint(c,k):return tuple(max(0,min(255,round(n*k))) for n in c)
+def png(im,path):
+    p=A/'textures'/(path+'.png');p.parent.mkdir(exist_ok=True,parents=True);im.save(p)
+steel=rgb('576575');dark=rgb('202831');gold=rgb('e0ac58');copper=rgb('aa5938');white=rgb('fce7be')
+def panel(draw,x,y,w,h,c):
+    draw.rectangle((x,y,x+w-1,y+h-1),dark)
+    draw.rectangle((x+1,y+1,x+w-2,y+h-2),tint(c,.58))
+    draw.rectangle((x+1,y+1,x+w-3,y+h-3),c)
+    draw.line((x+1,y+1,x+w-3,y+1),tint(c,1.42))
+def icon(i,idx,c,kind):
+    im=Image.new('RGBA',(32,32));d=ImageDraw.Draw(im)
+    if kind=='suit':
+        shell=idx>22
+        for x in (1,22):
+            panel(d,x,10,9,12,gold if shell else steel);panel(d,x+1,16,7,6,c)
+            if shell:panel(d,x,4,7,8,c)
+        panel(d,7,6,18,19,tint(steel,.63));panel(d,9,19,14,10,copper if idx%2 else steel)
+        panel(d,6,4,20,13,c if idx%3==0 else steel)
+        panel(d,6,11+idx%3,20,7,dark);d.rectangle((8,13+idx%3,23,14+idx%3),c)
+        for x in (9,19):panel(d,x,18,4,8,gold)
+        panel(d,12,2,8,7,gold if shell else c)
+        for j in range(5):
+            if idx+1 & 1<<j:d.point((14+j,22),white);d.point((14+j,23),c)
+        for x in (4,26):d.point((x,12),white)
+    elif kind=='module':
+        d.regular_polygon((16,16,15),6,30,dark);d.regular_polygon((16,16,13),6,30,tint(c,.65))
+        panel(d,7,7,18,18,steel);panel(d,10,10,12,12,dark)
+        for j in range(5):
+            if idx+1 & 1<<j:d.rectangle((11+2*j,12,12+2*j,19),c)
+        for x in (7,23):d.line((x,12,x,18),gold,2)
+    else:
+        for j in range(3):panel(d,3+j*2,14-j*4,22,12,[dark,steel,c][j])
+        panel(d,10,9,15,9,dark)
+        for j in range(4):
+            if idx+1 & 1<<j:d.line((13+3*j,11,13+3*j,15),white,2)
+        if idx%3==2:panel(d,3,4,7,23,gold)
+    png(im,'item/'+i)
+    put(A/'models/item'/(i+'.json'),{'parent':'minecraft:item/generated','textures':{'layer0':name('item/'+i)}})
+    lang['item.'+M+'.'+i]=i.replace('_',' ').title()
+for j,i in enumerate(components):icon(i,j,[steel,gold,copper,rgb('63dacc')][j%4],'part')
+for j,(i,col,weight,armor,module,material,hint) in enumerate(forms):
+    icon(i,j,rgb(col),'suit');icon(module,j,rgb(col),'module')
+    lang['item.'+M+'.'+i]=('Omni-Suit' if j==22 else i.upper()+('  /  Shell' if j>22 else '  /  Frame'))
+for idx,i in enumerate(blocks):
+    im=Image.new('RGB',(32,32),dark);d=ImageDraw.Draw(im)
+    panel(d,0,0,32,32,steel);panel(d,3,3,26,26,tint(dark,1.45));panel(d,6,6,20,20,[copper,steel,gold][idx%3])
+    if i in ['gantry','charging_pad','beacon','upgrade']:
+        for rad,c in [(9,dark),(8,gold),(6,copper),(5,dark),(3,rgb('7cfced'))]:d.ellipse((16-rad,16-rad,16+rad,16+rad),c)
+    else:
+        for y in range(9,23,4):panel(d,8,y,16,4,dark)
+    for x in (2,27):
+        for y in (2,27):d.rectangle((x,y,x+2,y+2),gold);d.point((x+1,y+1),dark)
+    png(im,'block/'+i)
+    def box(a,b):return {'from':a,'to':b,'faces':{face:{'texture':'#all','uv':[0,0,16,16]} for face in 'up down west east north south'.split()}}
+    geo=[box([0,0,0],[16,16,16])]
+    if i in ('gantry','frame_post','arm','upgrade','beacon'):
+        geo=[box([0,0,0],[16,3,16]),box([0,13,0],[16,16,16]),box([2,3,2],[14,13,14])]
+        if i=='gantry':geo.extend([box([0,5,5],[16,11,11]),box([4,4,0],[12,12,16])])
+        if i=='frame_post':geo.extend(box([x,3,z],[x+3,13,z+3]) for x in [0,13] for z in [0,13])
+    put(A/'models/block'/(i+'.json'),{'parent':'minecraft:block/block','textures':{'all':name('block/'+i),'particle':'#all'},'elements':geo})
+    put(A/'models/item'/(i+'.json'),{'parent':name('block/'+i)})
+    put(A/'blockstates'/(i+'.json'),{'variants':{'':{'model':name('block/'+i)}}})
+    put(D/'loot_table/blocks'/(i+'.json'),{'type':'minecraft:block','pools':[{'rolls':1,'entries':[{'type':'minecraft:item','name':name(i)}],'conditions':[{'condition':'minecraft:survives_explosion'}]}]})
+    lang['block.'+M+'.'+i]=i.replace('_',' ').title()
+put(R/'data/minecraft/tags/block/mineable/pickaxe.json',{'replace':False,'values':list(map(name,blocks))})
+def rid(s):return 'create:'+s[1:] if s.startswith('+') else 'minecraft:'+s[1:] if s.startswith('@') else name(s)
+def recipe(key,doc):put(D/'recipe'/(key+'.json'),doc)
+def ing(x):return {'item':rid(x)}
+def out(x,count=1):return {'id':name(x),'count':count}
+def shaped(key,pattern,items,amount=1,mechanical=False):
+    chars=sorted(set(pattern.replace(' ','').replace('/','')))
+    assert len(chars)==len(items.split()),key
+    recipe(key,{**({'accept_mirrored':False} if mechanical else {}),'type':'create:mechanical_crafting' if mechanical else 'minecraft:crafting_shaped','pattern':pattern.split('/'),'key':dict(zip(chars,map(ing,items.split()))),'result':out(key,amount)})
+def process(key,typ,items,count=1,**kwargs):
+    recipe(key,{'type':'create:'+typ,'ingredients':list(map(ing,items.split())),'results':[out(key,count)],**kwargs})
+process('plate','pressing','+iron_sheet')
+process('reinforced_plate','deploying','plate +brass_sheet')
+process('nano_alloy','mixing','+brass_ingot @amethyst_shard @netherite_scrap @redstone +zinc_ingot',2,heat_requirement='heated')
+shaped('joint',' A /BCB/ A ','+andesite_alloy +iron_sheet +cogwheel',2)
+shaped('circuit',' A /BCB/ D ','+electron_tube +copper_sheet @redstone @amethyst_shard',2)
+shaped('cooling','ABA/CDC/ABA','+copper_sheet @ice +iron_sheet @water_bucket')
+shaped('cell','ABA/CDC/ABA','+copper_sheet @redstone @iron_nugget @amethyst_shard',2)
+shaped('core','ABA/CDC/ABA','+brass_sheet circuit cell +copper_backtank')
+shaped('frame',' A A /ABCBA/ D D / B B ','plate joint +brass_casing reinforced_plate',1,True)
+seq=[{'type':'create:deploying','ingredients':[ing('unfinished_servo'),ing(i)],'results':[out('unfinished_servo')]} for i in ['+cogwheel','+copper_sheet','+electron_tube']]
+seq.append({'type':'create:pressing','ingredients':[ing('unfinished_servo')],'results':[out('unfinished_servo')]})
+recipe('servo',{'type':'create:sequenced_assembly','ingredient':ing('joint'),'loops':2,'results':[out('servo')],'sequence':seq,'transitional_item':out('unfinished_servo')})
+for j,(i,col,w,armor,module,material,hint) in enumerate(forms):
+    if j<22:shaped(module,' A /BCB/ D ','circuit plate @'+material+' joint')
+    else:shaped(module,' ABC /BDEDB/CFHFC/BDEDB/ CBA ','nano_alloy reinforced_plate servo circuit +precision_mechanism core @'+material,1,True)
+for j,key in enumerate(blocks+components[10+1:]):
+    middle=['+precision_mechanism','+andesite_casing','@smooth_stone','servo','@barrel','nano_core','@armor_stand','cell','@crafting_table','@compass','@paper','@repeater','@chest','@anvil'][j]
+    shaped(key,'ABA/BCB/ABA',('plate +andesite_alloy ' if j<5 else '+brass_sheet circuit ')+middle,3 if key=='frame_post' else 1)
+sounds={}
+for key,dur,hz,end,noise in [('seal',.83,125,36,.23),('thrust',1.15,70,112,.46),('click',.095,740,267,.06),('alarm',.54,670,490,.01),('servo',.43,145,535,.14)]:
+    rand=random.Random(key);samples=[];phase=0
+    for k in range(round(24000*dur)):
+        t=k/(24000*dur);phase+=2*math.pi*(hz+(end-hz)*t)/24000
+        env=min(1,t*30,(1-t)*7)
+        if key=='alarm' and .36<t<.53:env=0
+        sample=env*(.24*math.sin(phase)+.11*math.sin(phase*2.02)+noise*rand.uniform(-1,1)+.26*math.sin(phase*.42)*math.exp(-25*t))
+        samples.append(round(29500*sample))
+    path=A/'sounds'/(key+'.ogg');path.parent.mkdir(exist_ok=True)
+    subprocess.run(['ffmpeg','-loglevel','error','-y','-f','s16le','-ar','24000','-i','pipe:0','-c:a','libvorbis',str(path)],input=struct.pack('<%dh'%len(samples),*samples),check=True)
+    sounds[key]={'sounds':[name(key)],'subtitle':'subtitle.foundry.'+key}
+    lang['subtitle.foundry.'+key]='Foundry | '+key.title()
+put(A/'sounds.json',sounds)
+put(A/'lang/en_us.json',lang)
+
+# Bedrock geometry doubles as Blockbench source. Store socket transforms in local Java-model pixels.
+for idx,(i,col,mass,armor,module,material,hint) in enumerate(forms):
+    mats=[dark,tint(steel,.68+idx%6*.074),gold,copper,rgb(col),rgb('ebf6ff')]
+    atlas=Image.new('RGB',(128,128),dark);rng=random.Random(i)
+    for j,c in enumerate(mats):
+        for x in range(64):
+            for y in range(40):
+                s=1+rng.uniform(-.05,.05)
+                if x%8==0 or y%8==0:s*=.78
+                if x%8==1 or y%8==1:s*=1.16
+                if x%8==6 and y%8==6 and j in (0,1,2):s*=1.65
+                atlas.putpixel((j%2*64+x,j//2*40+y),tint(c,s))
+    png(atlas,'suit/'+i)
+    sockets={'head':(0,0,0),'body':(0,0,0),'left_arm':(5,2,0),'right_arm':(-5,2,0),'left_leg':(1.9,12,0),'right_leg':(-1.9,12,0)}
+    bones=[];runtime=[]
+    def bone(tag,slot,socket,pivot=(0,0,0),rot=(0,0,0)):
+        global group,current,origin
+        origin=sockets[socket]
+        x,y,z=[a+b for a,b in zip(origin,pivot)]
+        group={'name':tag,'pivot':[x,24-y,z],'rotation':list(rot),'cubes':[]}
+        bones.append(group);current=[tag,slot,socket,list(pivot),list(rot),[]];runtime.append(current)
+    def cube(c,x,y,z,w,h,d):
+        # first three coordinates describe cube centre
+        x-=w/2;y-=h/2;z-=d/2
+        group['cubes'].append({'origin':[origin[0]+x,24-y-origin[1]-h,origin[2]+z],'size':[w,h,d],'uv':[64*(c%2),40*(c//2)]})
+        current[-1].append([c,x,y,z,w,h,d])
+    heavy=int(mass)>26
+    shell=idx>22
+    plate=2 if idx in (1,9,22,23,25) else 1
+    bone('helmet',0,'head')
+    cube(0,0,-4,0,9,9,9);cube(plate,0,-7.5,0,10,2,10)
+    cube(1,0,-5,-4.4,10,2,2);cube(4,0,-3.5,-4.9,8 if idx%2 else 6,1,1)
+    cube(1,0,-1.5,-4.4,6,2,2);cube(2,0,-1,-5.6,3,1,1)
+    for k in [-1,1]:
+        cube(2,k*4.6,-3,0,1,5,4);cube(0,k*5.3,-3,0,1,3,2)
+        cube(3,k*3,-2,-4.6,1,3,2)
+        if idx%4==0 or shell:cube(plate,k*4,-8,2,1,5+idx%3,2)
+    if idx%4==1:cube(2,0,-8,0,2,3,10)
+    if idx%4==2:cube(4,0,-6,-5.3,3,1,1)
+    if idx%4==3:cube(1,0,-6.8,-5,9,1,3)
+    bone('breast',1,'body')
+    cube(0,0,6,0,9,12,5)
+    for k in [-1,1]:
+        cube(plate,k*2.65,3,-2.8,5,5,2);cube(2,k*3,1,-4,4,1,1)
+        cube(3,k*4.2,7,0,1,5,5);cube(1,k*3,10,0,4,2,6)
+    cube(0,0,4,-4,4,4,2);cube(2,0,4,-5,3,3,1);cube(4,0,4,-5.6,2,2,1)
+    for y in (7,9,11):cube(1,0,y,-2.65,6,1,1.5)
+    for k,side in [(-1,'right'),(1,'left')]:
+        x=k
+        arm=side+'_arm';leg=side+'_leg'
+        bone('pauldron_'+side,7,arm)
+        cube(plate,x,0,0,7+heavy,5+heavy,7);cube(2,x,-2,0,6+heavy,1,7)
+        cube(4,x*4,0,0,1,1,5)
+        bone('piston_'+side,2 if k>0 else 3,arm)
+        cube(0,x,4,0,4.5,11,4.5);cube(2,x,3,0,5,1,5)
+        cube(1,x,7,0,5+2*heavy,5,6+heavy);cube(3,x,9,0,6,1,6)
+        cube(4,x*3.6,7,0,1,2,3)
+        bone('thigh_'+side,4,leg)
+        cube(0,0,5,0,4.2,10,4.6);cube(1,k*.25,2,0,4.5,4,5);cube(2,k*.25,5,-2.4,4,3,1.5)
+        cube(1,k*.25,7.5,0,4.5,3,5.5)
+        bone('boot_'+side,5,leg)
+        cube(1,k*.3,10,-.65,4.6,4,6.5);cube(0,k*.3,11.5,-.7,4.6,1,7);cube(2,k*.3,10,-3.7,4,1,1)
+        if idx in (2,21):cube(3,k*2.3,6,3,2,8,2);cube(2,k*2.3,4,3,3,2,3)
+        if idx in (8,11,13):cube(4,k*.35,12,-.8,2,1,8)
+        if idx==13:
+            for z in (-2,2):cube(0,k*2.4,11,z,1,3,3);cube(2,k*3,11,z,1,1,1)
+        bone('hatch_'+side,6,'body',(4*k,2,3))
+        cube(plate,2.35*k,5.3,3.2,4.5,10,2.5);cube(2,k*3.6,5,4.6,1,7,1)
+        if idx in (0,9,20,28):
+            for j in (-1,1):
+                bone('claw_'+side+str(j),6,'body',(k*3,5+j*3,4),(0,-k*j*21,0))
+                cube(2,k*6,5+j*3,5,7,2,2);cube(0,k*10,5+j*3,5,3,3,3)
+                cube(4,k*10,5+j*3,6.7,2,2,1)
+                cube(1,k*10,9+j*3,5,2,8,2);cube(3,k*10,13+j*3,5,3,2,3)
+                cube(1,k*10,16+j*3,5,1,6,1)
+        elif idx in (4,5,23,24,25):
+            bone('wing_'+side,6,'body',(k*3,3,4),(0,0,k*10))
+            for j in range(5 if idx!=4 else 3):
+                cube(plate,k*(5.5+3*j),5-j*.85,5,3,11-j,1.5)
+                cube(4,k*(5.5+3*j),10-j*1.35,5,3,1,2)
+                cube(2,k*(5.5+3*j),-j*.35,5,3,1,2)
+        elif idx in (6,12,15,19):
+            bone('tool_'+side,2 if k>0 else 3,arm,(k,8,-2))
+            for step in range(3):cube([1,2,4][step],k,8,-4-step*2,5-step,5-step,2)
+            if idx==15:cube(2,k,9,-9,7,1,1)
+        elif idx in (7,10,17,27):
+            bone('tank_'+side,6,'body',(k*3,4,4))
+            cube(1,k*3,6,6,5,11,4)
+            for y in (1,9):cube(3,k*3,y,6,6,2,5)
+            cube(4,k*3,5,8.5,2,5,1)
+        else:
+            bone('vane_'+side,6,'body',(k*3,2,4),(0,0,k*(idx%5)*5))
+            cube(1,k*4,3,5,2,6+idx%7,2);cube(4,k*4,2-idx%3,6,1,4,1)
+            if idx in (14,29):cube(2,k*6,4,4,4,12,2)
+    geo={'format_version':'1.12.0','minecraft:geometry':[{'description':{'identifier':'geometry.foundry.'+i,'texture_width':128,'texture_height':128,'visible_bounds_width':5,'visible_bounds_height':5,'visible_bounds_offset':[0,1,0]},'bones':bones}]}
+    put(Path('design/models')/(i+'.geo.json'),geo)
+    put(A/'rigs'/(i+'.json'),runtime)
+
