@@ -48,8 +48,9 @@ public final class Recovery extends SavedData {
     int retrieve(ServerPlayer p){
         retrieveRefunds(p);
         var records=vault.getCompound(p.getStringUUID());int found=0;
+        var delivered=new HashSet<String>();
         for(String id:List.copyOf(records.getAllKeys())){
-            if(p.getInventory().getFreeSlot()<0)break;
+            if(!delivered.add(id))continue;
             if(retrieveSerial(p,id))found++;
         }
         if(found>0)Suit.message(p,"Recovered "+found+" frame(s) from the Foundry vault");
@@ -83,11 +84,17 @@ public final class Recovery extends SavedData {
         setDirty();
     }
     boolean retrieveSerial(ServerPlayer p,String serial){
-        if(serial==null||serial.isEmpty()||p.getInventory().getFreeSlot()<0)return false;
+        if(serial==null||serial.isEmpty())return false;
         var records=vault.getCompound(p.getStringUUID());
         if(!records.contains(serial))return false;
         var stack=ItemStack.parseOptional(p.registryAccess(),records.getCompound(serial));
         if(stack.isEmpty()||!Suit.allowed(stack,p))return false;
+        UUID id=Suit.read(stack).hasUUID("serial")?Suit.read(stack).getUUID("serial"):parseSerial(serial);
+        if(id!=null&&serialHeldOutsideVault(p,id)){
+            records.remove(serial);vault.put(p.getStringUUID(),records);setDirty();
+            return false;
+        }
+        if(p.getInventory().getFreeSlot()<0)return false;
         String tx=Ledger.get(p).begin(p,"recovery_claim",Ledger.suitPayload(p,stack));
         records.remove(serial);vault.put(p.getStringUUID(),records);setDirty();
         if(!p.getInventory().add(stack)){
@@ -99,6 +106,14 @@ public final class Recovery extends SavedData {
         return true;
     }
     boolean claim(ServerPlayer p,String serial){return retrieveSerial(p,serial);}
+    static UUID parseSerial(String serial){
+        try{return UUID.fromString(serial);}catch(IllegalArgumentException e){return null;}
+    }
+    static boolean serialHeldOutsideVault(ServerPlayer p,UUID serial){
+        if(p==null||serial==null)return false;
+        if(SuitStores.holdsAnywhere(p,serial))return true;
+        return SuitStores.serialExists(p.getServer(),serial);
+    }
     @SubscribeEvent(priority=EventPriority.LOWEST)
     public static void death(LivingDropsEvent e){
         if(!(e.getEntity() instanceof ServerPlayer p))return;

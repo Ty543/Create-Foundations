@@ -247,8 +247,9 @@ public class Works extends KineticBlockEntity {
     @Override public void destroy(){
         if(level!=null&&!level.isClientSide)for(int i=0;i<=OUTPUT;i++){
             var dropped=inventory.getStackInSlot(i).copy();
-            notifyExtractedSuit(i,dropped);
-            net.minecraft.world.Containers.dropItemStack(level,worldPosition.getX()+.5,worldPosition.getY()+1,worldPosition.getZ()+.5,inventory.extractItem(i,64,false));
+            var extracted=inventory.extractItem(i,64,false);
+            if(extracted.isEmpty())notifyExtractedSuit(i,dropped);
+            net.minecraft.world.Containers.dropItemStack(level,worldPosition.getX()+.5,worldPosition.getY()+1,worldPosition.getZ()+.5,extracted);
         }
         super.destroy();
     }

@@ -172,7 +172,9 @@ final class SuitStores {
             for(var inner:bundle.items())if(stackHoldsSerial(inner,serial,registry))return true;
         }
         var packed=packedSuit(stack,registry);
-        return !packed.isEmpty()&&stackHoldsSerial(packed,serial,registry);
+        if(!packed.isEmpty()&&stackHoldsSerial(packed,serial,registry))return true;
+        var outer=omniOuter(stack,registry);
+        return !outer.isEmpty()&&stackHoldsSerial(outer,serial,registry);
     }
     static boolean stackHasTx(ItemStack stack,String txId){
         return stackHasTx(stack,txId,null);
@@ -192,13 +194,27 @@ final class SuitStores {
             for(var inner:bundle.items())if(stackHasTx(inner,txId,registry))return true;
         }
         var packed=packedSuit(stack,registry);
-        return !packed.isEmpty()&&stackHasTx(packed,txId,registry);
+        if(!packed.isEmpty()&&stackHasTx(packed,txId,registry))return true;
+        var outer=omniOuter(stack,registry);
+        return !outer.isEmpty()&&stackHasTx(outer,txId,registry);
     }
     static ItemStack packedSuit(ItemStack stack,HolderLookup.Provider registry){
         if(stack==null||stack.isEmpty()||registry==null)return ItemStack.EMPTY;
+        if(!stack.is(Foundry.item("suitcase")))return ItemStack.EMPTY;
         var packed=Suit.read(stack).getCompound("packed");
         if(packed.isEmpty())return ItemStack.EMPTY;
-        return ItemStack.parseOptional(registry,packed);
+        var decoded=ItemStack.parseOptional(registry,packed);
+        if(decoded.isEmpty()||!(decoded.getItem() instanceof Suit))return ItemStack.EMPTY;
+        return decoded;
+    }
+    static ItemStack omniOuter(ItemStack stack,HolderLookup.Provider registry){
+        if(stack==null||stack.isEmpty()||registry==null)return ItemStack.EMPTY;
+        if(!stack.is(Foundry.item("omni")))return ItemStack.EMPTY;
+        var outer=Suit.read(stack).getCompound("outer");
+        if(outer.isEmpty())return ItemStack.EMPTY;
+        var decoded=ItemStack.parseOptional(registry,outer);
+        if(decoded.isEmpty()||!(decoded.getItem() instanceof Suit))return ItemStack.EMPTY;
+        return decoded;
     }
     static boolean handlerHolds(net.neoforged.neoforge.items.ItemStackHandler handler,UUID serial){
         return handlerHolds(handler,serial,null);
