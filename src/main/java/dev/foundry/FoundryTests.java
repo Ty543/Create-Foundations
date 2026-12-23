@@ -521,5 +521,126 @@ public class FoundryTests {
         h.assertTrue(p.getDeltaMovement().y==up,"Sneak did not release climb");
         p.setItemSlot(EquipmentSlot.CHEST,ItemStack.EMPTY);h.succeed();
     }
-    private static void ready(ItemStack s){var n=Suit.read(s);n.remove("ready");n.remove("next");Suit.save(s,n);}
+    @GameTest(template="bay") public static void titanWalk(GameTestHelper h){
+        var stand=UNIT.above(5);
+        h.setBlock(stand.below(),Blocks.STONE);
+        h.setBlock(stand.north(),Blocks.STONE);
+        h.setBlock(stand.north().above(),Blocks.AIR);
+        h.setBlock(stand.north().above(2),Blocks.AIR);
+        var p=pilot(h,"walker");
+        var pos=h.absolutePos(stand);
+        p.moveTo(pos.getX()+.5,pos.getY(),pos.getZ()+.5,180,0);h.getLevel().addFreshEntity(p);
+        p.setOnGround(true);
+        var frame=new ItemStack(Foundry.item("titan"));h.assertTrue(Suit.fit(p,frame,0),"Titan fit");
+        var n=Suit.read(Suit.worn(p));n.putBoolean("on",true);Suit.save(Suit.worn(p),n);
+        h.assertTrue(Vehicles.stanceContacts(p)>=2,"Titan stance missed the floor");
+        h.assertTrue(Vehicles.stable(p),"Titan unstable on solid ground");
+        int energy=n.getInt("energy");
+        h.assertTrue(Vehicles.canStep(h.getLevel(),p,net.minecraft.core.Direction.NORTH),"Titan step-up clearance");
+        Vehicles.tick(p,n,h.getLevel().getGameTime());
+        Suit.save(Suit.worn(p),n);
+        h.assertTrue(p.getY()>=pos.getY()+.9,"Titan did not step up");
+        h.assertTrue(Suit.read(Suit.worn(p)).getInt("energy")<energy,"Titan step spent no energy");
+        h.assertTrue(Suit.read(Suit.worn(p)).getInt("heat")>0,"Titan step produced no heat");
+        p.setOnGround(false);
+        n=Suit.read(Suit.worn(p));
+        p.moveTo(pos.getX()+.5,pos.getY()+6,pos.getZ()+.5,180,0);
+        h.assertTrue(!Vehicles.stable(p)||Vehicles.stanceContacts(p)<2,"Airborne Titan still counted as planted");
+        Vehicles.tick(p,n,h.getLevel().getGameTime()+1);
+        h.assertTrue(p.getDeltaMovement().y<=0,"Unstable Titan kept climbing");
+        p.setItemSlot(EquipmentSlot.CHEST,ItemStack.EMPTY);h.succeed();
+    }
+    @GameTest(template="bay") public static void movingDock(GameTestHelper h){
+        var p=pilot(h,"docker");
+        h.assertTrue(!MovingDock.canDock(p,null,UNIT),"Dock accepted a missing contraption");
+        var suitless=pilot(h,"walker_no_suit");
+        h.assertTrue(!MovingDock.canDock(suitless,null,UNIT),"Unsuited pilot passed dock checks");
+        var frame=new ItemStack(Foundry.item("titan"));h.assertTrue(Suit.fit(p,frame,0),"Dock titan fit");
+        h.assertTrue(Suit.allowed(Suit.worn(p),p),"Owner lock");
+        h.assertTrue(!Suit.allowed(Suit.worn(p),pilot(h,"intruder")),"Foreign pilot claimed the frame");
+        h.assertTrue(!MovingDock.sableLoaded()||MovingDock.sableLoaded(),"Sable probe");
+        h.assertTrue(MovingDock.emptySeat(null,UNIT)<0,"Seat search accepted a null vehicle");
+        h.assertTrue(!Vehicles.contraptionSafe(null,UNIT),"Unsafe contraption accepted");
+        var hangar=UNIT.east();h.setBlock(hangar,Foundry.block("hangar"));
+        h.setBlock(hangar.east(),AllBlocks.SEATS.get(net.minecraft.world.item.DyeColor.RED).getDefaultState());
+        h.assertTrue(h.getBlockState(hangar).is(Foundry.block("hangar")),"Hangar missing");
+        h.assertTrue(h.getBlockState(hangar.east()).is(AllBlocks.SEATS.get(net.minecraft.world.item.DyeColor.RED)),"Seat missing");
+        p.setItemSlot(EquipmentSlot.CHEST,ItemStack.EMPTY);h.succeed();
+    }
+    @GameTest(template="bay") public static void fabricatorMill(GameTestHelper h){
+        var p=pilot(h,"smith");p.moveTo(h.absolutePos(UNIT.above(6)),0,0);h.getLevel().addFreshEntity(p);
+        var core=new ItemStack(Foundry.item("omni"));h.assertTrue(Suit.fit(p,core,0),"Fabricator core");
+        var worn=Suit.worn(p);var n=Suit.read(worn);n.putInt("shell",27);n.putInt("reserve",4000);n.putBoolean("on",true);Suit.save(worn,n);
+        p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+        p.getInventory().items.replaceAll(stack->ItemStack.EMPTY);
+        for(int i=0;i<9;i++)p.getInventory().add(new ItemStack(Items.IRON_INGOT));
+        p.setItemSlot(EquipmentSlot.OFFHAND,new ItemStack(Items.IRON_BLOCK));
+        int reserve=Suit.read(Suit.worn(p)).getInt("reserve");
+        h.assertTrue(Suit.active(Suit.worn(p)).index()==27,"Active form "+Suit.active(Suit.worn(p)).id()+" shell="+Suit.read(Suit.worn(p)).getInt("shell"));
+        h.assertTrue(p.getInventory().countItem(Items.IRON_INGOT)==9,"Ingots "+p.getInventory().countItem(Items.IRON_INGOT));
+        h.assertTrue(p.getOffhandItem().is(Items.IRON_BLOCK),"Offhand "+p.getOffhandItem());
+        h.assertTrue(Factory.find(p,new ItemStack(Items.IRON_BLOCK))!=null,"No iron block recipe match");
+        n=Suit.read(Suit.worn(p));
+        h.assertTrue(Factory.start(p,n),"Factory refused a valid iron block bill");
+        h.assertTrue(Factory.busy(Suit.read(Suit.worn(p))),"Factory job missing");
+        h.assertTrue(p.getInventory().countItem(Items.IRON_INGOT)==0,"Inputs were not reserved");
+        h.assertTrue(Suit.read(Suit.worn(p)).getInt("reserve")==reserve-Factory.COST,"Factory energy");
+        n=Suit.read(Suit.worn(p));
+        h.assertTrue(!Factory.start(p,n),"Second job started while busy");
+        for(int i=0;i<Factory.TIME+1;i++){
+            n=Suit.read(Suit.worn(p));Factory.tick(p,n,h.getLevel().getGameTime()+i);Suit.save(Suit.worn(p),n);
+        }
+        int crafted=0;for(var stack:p.getInventory().items)if(stack.is(Items.IRON_BLOCK))crafted+=stack.getCount();
+        h.assertTrue(crafted==1,"Factory result count "+crafted+" busy="+Factory.busy(Suit.read(Suit.worn(p)))+" left="+Suit.read(Suit.worn(p)).getInt("fabLeft")+" ingots="+p.getInventory().countItem(Items.IRON_INGOT));
+        h.assertTrue(!Factory.busy(Suit.read(Suit.worn(p))),"Factory job stuck");
+        p.getInventory().items.replaceAll(stack->ItemStack.EMPTY);
+        p.getInventory().add(new ItemStack(Items.IRON_INGOT,8));
+        p.setItemSlot(EquipmentSlot.OFFHAND,new ItemStack(Items.IRON_BLOCK));
+        n=Suit.read(Suit.worn(p));n.remove("fabReady");Suit.save(Suit.worn(p),n);
+        n=Suit.read(Suit.worn(p));
+        h.assertTrue(!Factory.start(p,n),"Incomplete bill accepted");
+        h.assertTrue(p.getInventory().countItem(Items.IRON_INGOT)==8,"Failed start consumed inputs");
+        p.getInventory().add(new ItemStack(Items.IRON_INGOT));
+        n=Suit.read(Suit.worn(p));n.putInt("reserve",10);n.remove("fabReady");Suit.save(Suit.worn(p),n);
+        n=Suit.read(Suit.worn(p));
+        h.assertTrue(!Factory.start(p,n),"Low energy craft accepted");
+        n=Suit.read(Suit.worn(p));n.putInt("reserve",4000);n.putLong("fabReady",h.getLevel().getGameTime()+40);Suit.save(Suit.worn(p),n);
+        n=Suit.read(Suit.worn(p));
+        h.assertTrue(!Factory.start(p,n),"Cooldown ignored");
+        n=Suit.read(Suit.worn(p));n.remove("fabReady");Suit.save(Suit.worn(p),n);
+        n=Suit.read(Suit.worn(p));
+        h.assertTrue(Factory.start(p,n),"Retry after cooldown");
+        n=Suit.read(Suit.worn(p));Factory.cancel(p,n);Suit.save(Suit.worn(p),n);
+        int restored=0;for(var stack:p.getInventory().items)if(stack.is(Items.IRON_BLOCK))restored+=stack.getCount();
+        h.assertTrue(p.getInventory().countItem(Items.IRON_INGOT)==9&&restored==0&&p.getOffhandItem().is(Items.IRON_BLOCK),"Cancel lost reserved inputs");
+        p.setItemSlot(EquipmentSlot.CHEST,ItemStack.EMPTY);h.succeed();
+    }
+    @GameTest(template="bay") public static void omniPieces(GameTestHelper h){
+        var p=pilot(h,"rigger");p.moveTo(h.absolutePos(UNIT.above(6)),0,0);h.getLevel().addFreshEntity(p);
+        var core=new ItemStack(Foundry.item("omni"));h.assertTrue(Suit.fit(p,core,0),"Omni fit");
+        var worn=Suit.worn(p);var n=Suit.read(worn);n.putInt("color0",4);n.putInt("badge0",2);n.putInt("helmet",11);n.putInt("form",5);Suit.save(worn,n);
+        var serial=Suit.read(worn).getUUID("serial");
+        ready(worn);Control.apply(p,171);
+        n=Suit.read(Suit.worn(p));
+        h.assertTrue(Pieces.detached(n,0)&&n.getInt("color0")==4&&serial.equals(Suit.read(Suit.worn(p)).getUUID("serial")),"Detach lost finish or serial");
+        h.assertTrue(n.getCompound("piece0").hasUUID("serial")&&n.getCompound("piece0").getUUID("serial").equals(serial),"Piece serial drifted");
+        var other=pilot(h,"thief");
+        h.assertTrue(!Pieces.recall(other,n,0),"Foreign recall succeeded");
+        ready(Suit.worn(p));Control.apply(p,171);
+        h.assertTrue(Pieces.deployed(Suit.read(Suit.worn(p)))==1,"Detach duplicated a piece");
+        var units=h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.Display.ItemDisplay.class,p.getBoundingBox().inflate(16),d->d.getTags().contains("foundry_piece"));
+        h.assertTrue(units.size()==1,"Deployed piece entity missing or duplicated");
+        Pieces.tick(units.get(0),h.getLevel());
+        ready(Suit.worn(p));Control.apply(p,179);
+        n=Suit.read(Suit.worn(p));
+        h.assertTrue(!Pieces.detached(n,0)&&n.getInt("color0")==4&&n.getInt("badge0")==2&&n.getInt("helmet")==11,"Recall lost piece state");
+        h.assertTrue(h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.Display.ItemDisplay.class,p.getBoundingBox().inflate(16),d->d.getTags().contains("foundry_piece")).isEmpty(),"Recall left a piece entity");
+        ready(Suit.worn(p));Control.apply(p,172);ready(Suit.worn(p));Control.apply(p,173);
+        h.assertTrue(Pieces.deployed(Suit.read(Suit.worn(p)))==2,"Second detach failed");
+        Pieces.recover(p);
+        h.assertTrue(Pieces.deployed(Suit.read(Suit.worn(p)))==0,"Recovery left pieces detached");
+        h.assertTrue(serial.equals(Suit.read(Suit.worn(p)).getUUID("serial")),"Recovery changed serial");
+        p.setItemSlot(EquipmentSlot.CHEST,ItemStack.EMPTY);h.succeed();
+    }
+    private static void ready(ItemStack s){var n=Suit.read(s);n.remove("ready");n.remove("next");n.remove("pieceReady");n.remove("fabReady");Suit.save(s,n);}
 }

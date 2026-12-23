@@ -59,6 +59,7 @@ public final class Recovery extends SavedData {
     @SubscribeEvent(priority=EventPriority.LOWEST)
     public static void death(LivingDropsEvent e){
         if(!(e.getEntity() instanceof ServerPlayer p))return;
+        Pieces.recover(p);
         Iterator<ItemEntity> iter=e.getDrops().iterator();
         while(iter.hasNext()){
             var drop=iter.next();var s=drop.getItem();
@@ -68,5 +69,6 @@ public final class Recovery extends SavedData {
         }
     }
     @SubscribeEvent public static void respawn(PlayerEvent.PlayerRespawnEvent e){if(e.getEntity() instanceof ServerPlayer p)get(p).retrieve(p);}
-    @SubscribeEvent public static void join(PlayerEvent.PlayerLoggedInEvent e){if(e.getEntity() instanceof ServerPlayer p)get(p).retrieve(p);}
+    @SubscribeEvent public static void join(PlayerEvent.PlayerLoggedInEvent e){if(e.getEntity() instanceof ServerPlayer p){Pieces.recover(p);get(p).retrieve(p);}}
+    @SubscribeEvent public static void leave(PlayerEvent.PlayerLoggedOutEvent e){if(e.getEntity() instanceof ServerPlayer p)Pieces.recover(p);}
 }

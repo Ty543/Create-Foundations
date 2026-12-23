@@ -32,6 +32,16 @@ final class Dashboard extends Screen {
         button(finish?"Controls":"Finish",90,26,52,"Markings, power and paint",()->{finish=!finish;rebuildWidgets();});
         int current=Suit.active(stack).index();
         if(current==28)button("Drones",10,26,50,"Assign or recall utility units",()->minecraft.setScreen(new Fleet()));
+        if(current==21)button("Dismount",10,26,58,"Leave a docked contraption seat",()->Client.send(190));
+        if(current==27){
+            button("Produce",10,26,52,"Craft the held result from inventory",()->Client.send(188));
+            button("Cancel",10,43,46,"Return reserved factory inputs",()->Client.send(189));
+        }
+        if(omni&&!Suit.read(stack).contains("shell")){
+            button("Detach",10,26,48,"Deploy the selected Omni piece",()->Client.send(171+part));
+            button("Recall",10,43,46,"Reattach the selected piece",()->Client.send(179+part));
+            button("All",10,60,36,"Recall every deployed piece",()->Client.send(187));
+        }
         if(current==5||current==17||current==25){
             button("Flight",10,26,45,"Cycle cruise, hover and glide",()->Client.send(84));
             button("Roll",10,43,36,"Airborne lateral roll, 180 FE",()->Client.send(85));

@@ -173,6 +173,19 @@ public record Control(int action) implements CustomPacketPayload {
                 }
                 preset.putInt("flight",n.getInt("flight"));n.put(key,preset);
             }else n.merge(n.getCompound(key));
+        }else if(k>=171&&k<=178){
+            if(!Pieces.detach(p,n,k-171))return;
+        }else if(k>=179&&k<=186){
+            if(!Pieces.recall(p,n,k-179))return;
+        }else if(k==187){
+            Pieces.recallAll(p,n);
+        }else if(k==188){
+            if(!Factory.start(p,n))return;
+        }else if(k==189){
+            Factory.cancel(p,n);
+        }else if(k==190){
+            if(!Vehicles.dismount(p)){Suit.message(p,"Not seated on a contraption");return;}
+            return;
         }else return;
         n.putLong("next",now+3);
         Suit.save(stack,n);level.playSound(null,p.blockPosition(),Foundry.sound("click"),p.getSoundSource(),.5f,1f);
