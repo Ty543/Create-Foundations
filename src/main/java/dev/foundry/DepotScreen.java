@@ -7,6 +7,13 @@ import net.minecraft.world.entity.player.Inventory;
 final class DepotScreen extends AbstractContainerScreen<DepotMenu> {
     final Keycap[] keys=new Keycap[7];
     DepotScreen(DepotMenu menu,Inventory inv,Component title){super(menu,inv,title);imageWidth=230;imageHeight=180;}
+    @Override public boolean keyPressed(int code,int scan,int mods){
+        if(menu.depot.kind==4){
+            int key=switch(code){case 82->0;case 67->1;case 88->2;case 80->3;case 263->4;case 262->5;case 70->6;default->-1;};
+            if(key>=0&&keys[key]!=null&&keys[key].active){minecraft.gameMode.handleInventoryButtonClick(menu.containerId,key);return true;}
+        }
+        return super.keyPressed(code,scan,mods);
+    }
     void key(int action,int x,int y,int width,String label,String hint){
         keys[action]=addRenderableWidget(new Keycap(label,x+leftPos,y+topPos,width,hint,()->minecraft.gameMode.handleInventoryButtonClick(menu.containerId,action)));
     }
@@ -25,6 +32,14 @@ final class DepotScreen extends AbstractContainerScreen<DepotMenu> {
                 key(2,14,118,97,"Pose","Cycle mannequin positions");
                 key(3,119,118,97,"Light","Toggle display lighting");
                 key(4,14,142,202,"Open rear hatch","Enter from behind before the panels close");
+            }
+            case 4->{
+                key(4,14,88,24,"<","Previous section");key(5,192,88,24,">","Next section");
+                key(0,14,121,64,"Repair","Spend a plate to restore hull and sections");
+                key(1,83,121,64,"Charge","Draw power from an adjacent gantry");
+                key(2,152,121,64,"Clean","Cool the worn frame");
+                key(3,14,142,64,"Paint","Cycle finish on the selected section");
+                key(6,83,142,133,"Refit","Spend a plate to restore the selected section");
             }
             case 2->{
                 key(0,14,30,202,"","Cycle training drill");
@@ -62,6 +77,18 @@ final class DepotScreen extends AbstractContainerScreen<DepotMenu> {
                 center(g,v.get(4)>0?v.get(4)+" RPM   /   "+v.get(3)+" FE/s":"Adjacent gantry needed for service",70,gold);
                 keys[2].setMessage(Component.literal("Pose "+(v.get(12)+1)));
                 keys[3].setMessage(Component.literal(v.get(13)==1?"Light on":"Light off"));
+            }
+            case 4->{
+                boolean worn=v.get(20)>0;
+                keys[0].active=worn&&v.get(4)>0&&(v.get(16)<100||v.get(21)>0);
+                keys[1].active=worn&&v.get(4)>0&&v.get(14)<v.get(15);
+                keys[2].active=worn&&v.get(17)>0;
+                keys[3].active=worn;keys[6].active=worn&&v.get(21)>0&&v.get(18)>0&&v.get(22)==0;
+                center(g,worn?Catalog.get(v.get(20)-1).id().toUpperCase(java.util.Locale.ROOT):"Wear a frame to service",32,blue);
+                if(worn)center(g,v.get(14)+" / "+v.get(15)+" FE   hull "+v.get(16)+"%   "+v.get(17)+" C",49,white);
+                center(g,v.get(4)>0?v.get(4)+" RPM   /   plates "+v.get(18):"Adjacent gantry needed for repair and charge",70,gold);
+                center(g,Catalog.PARTS.get(Math.clamp(v.get(19),0,7)).toUpperCase(java.util.Locale.ROOT)+"   "+(100-v.get(21))+"%",92,blue);
+                center(g,"R repair  C charge  X clean  P paint  F refit",160,white);
             }
             case 2->{
                 keys[0].setMessage(Component.literal(Training.MODES[v.get(5)]));

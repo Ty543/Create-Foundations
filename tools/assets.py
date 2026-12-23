@@ -8,7 +8,7 @@ A=R/'assets'/M
 D=R/'data'/M
 forms=[row.split('\t') for row in Path('design/forms.tsv').read_text().splitlines()]
 components='plate reinforced_plate joint circuit servo core frame cooling nano_alloy unfinished_servo cell blueprint firmware suitcase portable_foundry flux_core cycle_core'.split()
-blocks='gantry frame_post platform arm component_bin upgrade hangar charging_pad workbench beacon locker transmitter trial_gate'.split()
+blocks='gantry frame_post platform arm component_bin upgrade hangar charging_pad workbench beacon locker transmitter trial_gate maintenance'.split()
 lang={'group.create_foundry':'Create: Foundry','key.categories.create_foundry':'Create: Foundry','key.create_foundry.wheel':'Suit command wheel','key.create_foundry.power':'Toggle drive','key.create_foundry.editor':'Inspect suit'}
 lang.update({'key.create_foundry.optics':'Hold for visor zoom','key.create_foundry.flight':'Cycle flight mode','key.create_foundry.roll':'Airborne roll'})
 def put(p,data):
