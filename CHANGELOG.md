@@ -1,0 +1,11 @@
+# 0.1.0-dev
+
+First development snapshot for NeoForge 1.21.1.
+
+* Added a Create-powered gantry, material routing, research, single-job processing, repair, docking and equipment transfer.
+* Added a shared 30-entry catalog, modular rig and paint data, case storage, rear entry and server-controlled activation. Added one transformable Omni core and a shell dispatch path with separate reserve and hull data.
+* Added a radial menu, editor, HUD, surface survey, eight waypoint slots, limited autopilot and optional UI integrations. Added original generated geometry, sounds, crafting recipes, advancements and shared Ponder lessons.
+* Added GameTests, a resource audit, a feature matrix and captured client evidence.
+* Corrected a Jade shutdown error, controller input validation and stale menu handling. Added emergency ejection for shells whose home controller is gone.
+
+This snapshot is incomplete. Review docs/requirements.csv and docs/TESTING.md before evaluating individual features. World format compatibility with future changes is unproven.

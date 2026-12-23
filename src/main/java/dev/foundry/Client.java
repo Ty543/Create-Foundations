@@ -24,6 +24,10 @@ public final class Client {
     static final net.neoforged.neoforge.common.ModConfigSpec.BooleanValue VISOR=SETTINGS.define("showHud",true);
     static final net.neoforged.neoforge.common.ModConfigSpec.IntValue DETAIL=SETTINGS.defineInRange("detailDistance",40,6,128);
     static final net.neoforged.neoforge.common.ModConfigSpec.DoubleValue ZOOM=SETTINGS.defineInRange("hudScale",1.,.6,1.6);
+    static final net.neoforged.neoforge.common.ModConfigSpec.IntValue HUD_X=SETTINGS.defineInRange("hudLeftPercent",0,0,100);
+    static final net.neoforged.neoforge.common.ModConfigSpec.IntValue HUD_Y=SETTINGS.defineInRange("hudTopPercent",0,0,100);
+    static final net.neoforged.neoforge.common.ModConfigSpec.IntValue ALPHA=SETTINGS.defineInRange("hudPanelOpacity",70,0,100);
+    static final net.neoforged.neoforge.common.ModConfigSpec.BooleanValue RAIN=SETTINGS.define("visorRain",false);
     static void configure(net.neoforged.fml.ModContainer container){
         container.registerConfig(net.neoforged.fml.config.ModConfig.Type.CLIENT,SETTINGS.build());
         container.registerExtensionPoint(net.neoforged.neoforge.client.gui.IConfigScreenFactory.class,net.neoforged.neoforge.client.gui.ConfigurationScreen::new);
@@ -65,7 +69,7 @@ public final class Client {
     }
     @EventBusSubscriber(modid=Foundry.ID,value=Dist.CLIENT)
     public static class Events {
-        @SubscribeEvent public static void hide(RenderPlayerEvent.Pre e){if(hidden(e.getEntity())&&!(Minecraft.getInstance().screen instanceof Dashboard))e.setCanceled(true);}
+        @SubscribeEvent public static void hide(RenderPlayerEvent.Pre e){if(hidden(e.getEntity())&&!(e.getEntity()==Minecraft.getInstance().player&&Minecraft.getInstance().screen instanceof Dashboard))e.setCanceled(true);}
         @SubscribeEvent public static void hands(RenderHandEvent e){if(hidden(Minecraft.getInstance().player))e.setCanceled(true);}
         @SubscribeEvent public static void tick(ClientTickEvent.Post e){
             var mc=Minecraft.getInstance();
@@ -84,16 +88,28 @@ public final class Client {
                 int d=4+(LIMITED.get()?0:(int)(phase*h*.48));
                 g.fill(0,0,w,d,0xe0111a22);g.fill(0,h-d,w,h,0xe0111a22);
                 g.fill(0,d,65,d+1,c);g.fill(w-65,d,w,d+1,c);
+                if(RAIN.get()&&!LIMITED.get()&&p.level().isRainingAt(p.blockPosition().above())){
+                    int time=p.tickCount%4096;
+                    for(int i=0;i<18;i++){
+                        int x=3+(i*43)%Math.max(1,w/7);
+                        int y=(i*97+time*(1+i%3))%h;
+                        if((i&1)==1)x=w-x;
+                        g.fill(x,y,x+1,y+4+i%6,0x70b5dfff);
+                    }
+                }
             }
-            g.fill(7,10,134,61,0xb4111b23);g.fill(7,10,9,61,c);
+            g.pose().pushPose();
+            g.pose().translate(Math.max(0,w-141)*HUD_X.get()/100,Math.max(0,h-71)*HUD_Y.get()/100,0);
+            g.fill(7,10,134,61,(ALPHA.get()*255/100<<24)|0x111b23);g.fill(7,10,9,61,c);
             g.drawString(mc.font,f.id().toUpperCase(Locale.ROOT)+(n.getBoolean("on")?"  /  LIVE":"  /  IDLE"),14,15,c);
             int energy=n.getInt(n.contains("shell")?"reserve":"energy"),cap=n.contains("shell")?f.capacity():a.form.capacity();
             g.fill(14,27,126,30,0xff48535c);g.fill(14,27,14+112*energy/cap,30,c);
             g.drawString(mc.font,energy+" FE   "+n.getInt("heat")+" C",14,34,0xfff0f0ee);
             g.drawString(mc.font,"Hull "+n.getInt("integrity")+"%  "+p.getDirection().getName().toUpperCase(Locale.ROOT),14,46,0xffbdd1cf);
+            g.pose().popPose();
             String pos=p.blockPosition().toShortString()+"  /  "+String.format(Locale.ROOT,"%.1f m/s",20*(p.onGround()?p.getDeltaMovement().horizontalDistance():p.getDeltaMovement().length()));
             g.drawString(mc.font,pos,w-10-mc.font.width(pos),14,0xfff9f1dc);
-            if(n.contains("base"))g.drawString(mc.font,"Home  "+(int)p.position().distanceTo(net.minecraft.core.BlockPos.of(n.getLong("base")).getCenter())+" m",w-95,27,c);
+            if(n.contains("base")&&n.getString("dimension").equals(p.level().dimension().location().toString()))g.drawString(mc.font,"WP "+n.getInt("destination")+"  "+(int)p.position().distanceTo(net.minecraft.core.BlockPos.of(n.getLong("base")).getCenter())+" m",w-95,27,c);
             g.pose().popPose();
         }
     }

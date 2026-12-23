@@ -124,8 +124,8 @@ public final class Operations {
         }
         if(f==27)Service.craft(p);
         if(f==28)Field.deploy(p);
-        if(f==23)n.remove("origin");
-        if(f==7||f==24)Service.cargo(p,Suit.worn(p));
+        if(f==23||f==24||f==9)n.remove("origin");
+        if(f==7||f==24&&!p.getOffhandItem().is(Foundry.item("blueprint")))Service.cargo(p,Suit.worn(p));
     }
     @SubscribeEvent public static void tick(PlayerTickEvent.Post e){
         if(!(e.getEntity() instanceof ServerPlayer p)||!p.isAlive()||p.isSpectator())return;
@@ -194,7 +194,10 @@ public final class Operations {
             case 4,24 -> {
                 if(pulse){effect(p,MobEffects.WATER_BREATHING,0);effect(p,MobEffects.CONDUIT_POWER,0);}
                 if(p.isInWater()&&!slow)motion(p,look.scale(f==4?.6:.4));
-                if(f==24&&pulse)collect(p,9);
+                if(f==24&&pulse){
+                    collect(p,9);
+                    if(p.isInWater()&&p.getOffhandItem().is(Foundry.item("blueprint")))Field.construct(p,n,now);
+                }
             }
             case 5,17,25 -> {
                 if(n.getBoolean("auto")&&n.contains("base")&&l.dimension().location().toString().equals(n.getString("dimension"))){
@@ -213,7 +216,10 @@ public final class Operations {
                 if(st.is(BlockTags.MINEABLE_WITH_PICKAXE)&&!st.hasBlockEntity()&&st.getDestroySpeed(l,pos)>=0&&st.getDestroySpeed(l,pos)<=5&&l.mayInteract(p,pos))p.gameMode.destroyBlock(pos);
             }}
             case 7 -> {if(pulse)collect(p,4);}
-            case 9 -> {if(pulse)effect(p,MobEffects.DIG_SPEED,2);}
+            case 9 -> {if(pulse){
+                effect(p,MobEffects.DIG_SPEED,2);
+                if(p.getOffhandItem().is(Foundry.item("blueprint")))Field.construct(p,n,now);
+            }}
             case 10 -> {if(pulse)effect(p,MobEffects.FIRE_RESISTANCE,0);}
             case 11 -> {p.setTicksFrozen(0);if(pulse&&l.getBlockState(p.blockPosition().below()).is(BlockTags.ICE))effect(p,MobEffects.MOVEMENT_SPEED,4);}
             case 12 -> {
@@ -249,13 +255,23 @@ public final class Operations {
             }}
             case 20 -> {if(pulse)collect(p,12);}
             case 23 -> {if(now%5==0)Field.construct(p,n,now);}
-            case 26 -> {if(n.contains("base")&&l.dimension().location().toString().equals(n.getString("dimension"))){
-                var pos=BlockPos.of(n.getLong("base"));var d=Vec3.atBottomCenterOf(pos);
-                if(l.hasChunkAt(pos)&&l.noCollision(p,p.getBoundingBox().move(d.subtract(p.position())))&&n.getInt("reserve")>=1000){
-                    p.teleportTo(d.x,d.y,d.z);n.putInt("reserve",n.getInt("reserve")-1000);
-                }
+            case 26 -> {
                 n.putBoolean("on",false);
-            }}
+                var target=net.minecraft.resources.ResourceLocation.tryParse(n.getString("dimension"));
+                if(target==null||!n.contains("base")){Suit.message(p,"Select a waypoint");return;}
+                var dest=l.getServer().getLevel(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION,target));
+                var pos=BlockPos.of(n.getLong("base"));var d=Vec3.atBottomCenterOf(pos);
+                var box=p.getBoundingBox().move(d.subtract(p.position())).inflate(.65,0,.65).expandTowards(0,1.8,0);
+                int cost=dest==l?1000:5000;
+                if(dest==null||!dest.hasChunkAt(pos)||!dest.hasChunkAt(pos.offset(1,0,1))||!dest.hasChunkAt(pos.offset(-1,0,-1))
+                    ||!dest.getWorldBorder().isWithinBounds(pos)||!dest.noCollision(p,box)||dest.getBlockState(pos.below()).isAir()
+                    ||!dest.getFluidState(pos).isEmpty()||p.isPassenger()||p.isVehicle()||n.getInt("reserve")<cost){
+                    Suit.message(p,"Need a loaded, clear landing with ground and "+cost+" FE");return;
+                }
+                if(p.teleportTo(dest,d.x,d.y,d.z,Set.of(),p.getYRot(),p.getXRot())){
+                    n.putInt("reserve",n.getInt("reserve")-cost);p.fallDistance=0;
+                }
+            }
         }
     }
     static void collect(ServerPlayer p,int r){

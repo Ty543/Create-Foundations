@@ -14,7 +14,7 @@ neoForge {
     runs {
         client { client(); if(project.hasProperty("demoWorld")) { programArguments.addAll("--quickPlaySingleplayer", "New World") } }
         server { server(); programArgument '--nogui' }
-        gameTestServer { type = 'gameTestServer'; systemProperty 'neoforge.enabledGameTestNamespaces','create_foundry'; gameDirectory = file('build/test-world') }
+        gameTestServer { type = 'gameTestServer'; systemProperty 'neoforge.enabledGameTestNamespaces','create_foundry'; gameDirectory = file(project.hasProperty('withFlight') ? 'build/test-world-addons' : 'build/test-world') }
     }
     mods { create_foundry { sourceSet(sourceSets.main) } }
 }

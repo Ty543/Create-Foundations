@@ -37,6 +37,7 @@ final class Field {
         }
         var base=BlockPos.of(n.getLong("origin"));var pattern=Suit.read(plan).getList("pattern",Tag.TAG_COMPOUND);
         if(base.distSqr(p.blockPosition())>64){n.remove("origin");return;}
+        String fuel=n.contains("shell")?"reserve":"energy";
         boolean placed=false;int left=0;
         for(int i=0;i<Math.min(27,pattern.size());i++){
             var cell=pattern.getCompound(i);var pos=base.offset(BlockPos.of(cell.getLong("offset")));
@@ -45,11 +46,11 @@ final class Field {
             if(name==null||!(BuiltInRegistries.ITEM.get(name) instanceof BlockItem b))continue;
             left++;
             l.sendParticles(p,ParticleTypes.END_ROD,false,pos.getX()+.5,pos.getY()+.5,pos.getZ()+.5,1,.1,.1,.1,0);
-            if(!placed&&p.isShiftKeyDown()&&p.getMainHandItem().is(b)&&n.getInt("reserve")>=30){
+            if(!placed&&p.isShiftKeyDown()&&p.getMainHandItem().is(b)&&n.getInt(fuel)>=30){
                 var impact=new BlockHitResult(pos.getCenter(),Direction.UP,pos,false);
                 var ctx=new BlockPlaceContext(p,InteractionHand.MAIN_HAND,p.getMainHandItem(),impact);
                 if(ctx.getClickedPos().equals(pos)&&p.mayUseItemAt(pos,Direction.UP,p.getMainHandItem())&&p.getMainHandItem().useOn(ctx).consumesAction()){
-                    n.putInt("reserve",n.getInt("reserve")-30);placed=true;
+                    n.putInt(fuel,n.getInt(fuel)-30);placed=true;
                 }
             }
         }

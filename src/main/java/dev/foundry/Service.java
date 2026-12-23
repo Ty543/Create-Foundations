@@ -113,7 +113,7 @@ final class Service extends Item {
             if(p instanceof ServerPlayer sp){
                 switch(role){
                     case "beacon" -> {
-                        if(Suit.worn(p).getItem() instanceof Suit){Control.apply(sp,56);Suit.message(p,"Home set at "+p.blockPosition().toShortString());}
+                        if(Suit.worn(p).getItem() instanceof Suit){Control.apply(sp,56);}
                         else Suit.message(p,"Wear a navigation helmet");
                     }
                     case "charging_pad" -> Control.apply(sp,57);

@@ -1,0 +1,127 @@
+# Create: Foundry
+
+**Development build 0.1.0-dev for Minecraft Java 1.21.1. Use a disposable instance.** This build exercises the manufacturing and deployment loop. It does not meet the requested complete-release acceptance criteria. See [the matrix](docs/requirements.csv) for missing features, evidence and known gaps.
+
+## Install in a copy
+
+1. Duplicate your launcher profile and back up saves separately. Start a fresh world. For a standalone profile select Java 21, Minecraft 1.21.1 and NeoForge 21.1.268.
+2. Install the official NeoForge Create 6.0.10 release (Modrinth version UjX6dr61). It includes the matching Ponder, Flywheel and Registrate libraries. Avoid installing duplicate copies.
+3. Place the provided create_foundry development JAR in the copied profile's mods directory. For LAN or dedicated play install matching versions on each side. Dedicated two-person gameplay has not been validated.
+4. The test profile in [the report](docs/TESTING.md) is provisional. Compare your actual exported manifest before enabling additional mods. Never downgrade an existing world to match these versions.
+
+## First build
+
+In creative, search the **Create: Foundry** tab. In survival, find the gantry recipe in JEI. Hold W over the controller or a frame to open Ponder. Search JEI for the part names in the recipe chart below.
+
+Build along the world axes. Use F3 to read coordinates. The controller is origin (0,0,0). Each character below represents a block at controller height. North is up.
+
+```text
+          B        component bin
+        — G —      shaft / gantry / shaft
+        P S P      frame posts / platform
+```
+
+* Place the bin one north and the platform one south. Stack three posts high on each side of the platform, starting at its height. Cap each column with an assembly arm. For legendary production install the upgrade between the arms.
+* Connect Create rotation on either east or west face. The controller has an impact of 8 SU per RPM. A 16 RPM motor needs about 38 seconds per job when the structure and supply are valid. Insert into the controller via automation or its nine input slots. The decorative bin is a required structure block. The actual storage lives in the controller.
+* The first pilot opening the controller claims it. Select a design with the arrows. Research consumes one specialty module and one circuit, or four circuits for a legendary design. Research all 22 regular designs to unlock the Omni-Suit. Creative pilots can use Prototype to skip materials.
+* Supply the displayed quantities and press **Build**. Inputs are checked again before consumption at completion. Missing inputs and stopped rotation pause progress. Cancel resets the job. Repeat or a redstone signal queues another job when the output clears. Export grants automated output extraction and peripheral start permission.
+* **Equip** requires an empty chest slot, rotation and standing on the platform. Alternatively take the output, place it in clear space, right-click to open the rear, then walk straight in from behind within ten seconds. Sneak-interact to take the frame back. **Dock** deposits a worn frame in the controller. Rotation charges the output and consumes spare plates for repairs. **Salvage** dismantles it immediately for partial base materials.
+
+## Controls and equipment
+
+| Default | Action |
+|---|---|
+| Hold G | Command wheel. Point at an icon and release, or click. Tab changes the Omni page. |
+| J | Editor, diagnostics, toggles, rescue and exit. Drag to turn the preview. Scroll to zoom. |
+| Semicolon | Toggle the drive. Rebind under Controls → Create: Foundry. |
+| Shift | Controlled descent with flight, or release wall grip. |
+| F5 | Minecraft camera cycle. |
+
+The 22 forms start at Arachnid at twelve o'clock, proceeding clockwise in the order of the chart below. Each change spends 100 energy. Use the Omni item in air with an empty chest slot to deploy it. A worn core can call one linked outer shell. Put the shell in a completed upgraded gantry, wear the core, and choose **Link shell**. Keep the controller chunk loaded and the same dimension accessible. Clear a 3×4×3 area before summoning. Open the Shells tab and select a stored shell. **Return** requires the output to be empty. Keep the assigned controller intact while a shell is out.
+
+* Hold a donor frame in the offhand and choose **Exchange** to swap the selected section. Part identity affects geometry, mass and damage reduction. The drive belongs to the base chassis. Paint cycles tints. Store and Recall apply paint and selected toggles for the current form.
+* **Adapt** switches an Omni-Suit to Manta in water. **Set home** records one destination. **Autopilot** steers a powered flight form toward that destination and stops at obstacles. Wraith camo toggles a separate tinted mode. Server settings control full cloak and drain.
+* **Rescue** offers transport to the closest visible player. The recipient accepts by sneaking and interacting with the inviting pilot within 15 seconds. Test locally before multiplayer use.
+* Use a case while wearing a traditional frame to stow it, then use it on clear ground to place the frame. Sneak-use an empty case on a controller to link or unlink it. In air a linked case transfers gear between the owner and an idle powered gantry.
+* Sneak-use a blueprint or firmware card in air to save paint or movement toggles. Use normally to restore. Sneak-use a blueprint against a block to scan nearby solid building materials. For Architect, put it in the offhand, look at the target, activate and hold matching material in the main hand. Sneak to place.
+* Portable Foundry opens a crafting grid. Sneak-use it with a plate to service the worn frame. Activate Atlas to access cargo. Use the Cell action with a crafted cell in inventory to charge. A charging pad beside a powered owned controller supplies energy while standing on it.
+* Place a Create seat next to the hangar block before assembling a moving contraption. The moving-hangar handler attempts to seat a suited pilot. Moving physics remain unverified.
+* CC: Tweaked can wrap a controller as `foundry_gantry`. Methods are `getRPM()`, `getProgress()`, `getDesign()`, `getFault()` and `start()`. The latter requires explicit export permission.
+
+## Production chart
+
+Press an iron sheet into plating. Deploy a brass sheet onto the result for reinforced plating. Make joints and circuits, and take joints through two cycles of cogwheel, copper sheet, electron tube and pressing for servos. Combine a copper backtank with cells, circuits and brass sheets to craft a core. Mechanically craft frames with plating, joints, a brass casing and reinforced plates. Mix brass, amethyst, netherite scrap, redstone and zinc under heat for nano-alloy. Endgame modules combine nano-alloy, reinforced plates, servos, circuits, precision mechanisms, cores and a specialty material via mechanical crafting.
+
+The exact grids are in the generated [recipe files](src/main/resources/data/create_foundry/recipe). The following default bills exclude research and server multipliers. Columns give counts for frames, cores, servos, reinforced plates, specialty modules, cooling and nano-alloy, in that order.
+
+
+| Design | Module | Specialty material | Bill |
+|---|---|---|---|
+| ARACHNID | leg assembly | spider eye | 1 / 1 / 2 / 3 / 4 / 1 / 0 |
+| COLOSSUS | impact ram | iron block | 1 / 1 / 2 / 5 / 1 / 1 / 0 |
+| STRIDER | hock joint | rabbit foot | 1 / 1 / 2 / 2 / 1 / 1 / 0 |
+| WRAITH | optical array | tinted glass | 1 / 1 / 2 / 2 / 2 / 1 / 0 |
+| MANTA | pump | prismarine shard | 1 / 1 / 2 / 2 / 1 / 1 / 0 |
+| FALCON | wing | phantom membrane | 1 / 1 / 2 / 2 / 2 / 1 / 0 |
+| MOLE | drill | diamond | 1 / 1 / 2 / 4 / 1 / 1 / 0 |
+| ATLAS | cargo rack | barrel | 1 / 1 / 2 / 4 / 1 / 1 / 0 |
+| GECKO | grip pad | slime ball | 1 / 1 / 2 / 2 / 1 / 1 / 0 |
+| ENGINEER | manipulator | piston | 1 / 1 / 2 / 3 / 1 / 1 / 0 |
+| INFERNO | heat shield | magma cream | 1 / 1 / 2 / 3 / 1 / 1 / 0 |
+| GLACIER | skate | packed ice | 1 / 1 / 2 / 2 / 1 / 1 / 0 |
+| TETHER | cable reel | chain | 1 / 1 / 2 / 2 / 1 / 1 / 0 |
+| RAILRUNNER | roller | powered rail | 1 / 1 / 2 / 2 / 1 / 1 / 0 |
+| SENTINEL | emitter | shield | 1 / 1 / 2 / 4 / 1 / 1 / 0 |
+| HARVESTER | reaper | iron hoe | 1 / 1 / 2 / 3 / 1 / 1 / 0 |
+| SPECTER | phase coil | ender pearl | 1 / 1 / 2 / 2 / 1 / 1 / 0 |
+| NIMBUS | lift chamber | breeze rod | 1 / 1 / 2 / 2 / 1 / 1 / 0 |
+| PATHFINDER | surveyor | compass | 1 / 1 / 2 / 2 / 1 / 1 / 0 |
+| RELAY | conduit | lightning rod | 1 / 1 / 2 / 3 / 1 / 1 / 0 |
+| SALVAGER | retriever | hopper | 1 / 1 / 2 / 3 / 1 / 1 / 0 |
+| TITAN | walker drive | heavy core | 1 / 1 / 2 / 6 / 1 / 1 / 0 |
+| OMNI | nano core | netherite ingot | 2 / 2 / 4 / 2 / 1 / 2 / 4 |
+| ARCHITECT | projector | scaffolding | 4 / 4 / 8 / 6 / 6 / 4 / 8 |
+| LEVIATHAN | ballast | heart of the sea | 4 / 4 / 8 / 7 / 6 / 4 / 8 |
+| CELESTIAL | ion wing | elytra | 4 / 4 / 8 / 5 / 6 / 4 / 8 |
+| VOIDWALKER | portal drive | ender eye | 4 / 4 / 8 / 5 / 6 / 4 / 8 |
+| FABRICATOR | micro factory | crafter | 4 / 4 / 8 / 6 / 6 / 4 / 8 |
+| OVERSEER | uplink | observer | 4 / 4 / 8 / 5 / 6 / 4 / 8 |
+| AEGIS | bulwark | nether star | 4 / 4 / 8 / 8 / 6 / 4 / 8 |
+
+## Navigation and recovery
+
+In the editor choose **Map**. North is up. Use the plus and minus buttons to change the survey width from 40 to 320 blocks. Blue indicates surface fluid, darker teal marks lower elevations, and blank cells are outside the loaded area. Numbered marks appear for saved destinations in view. Select Home or WP 1–7 and record the current position. Recording replaces the old point and selects the new one. **Navigate** selects an existing point. **Erase** removes a point and disables guidance if it targeted that point. A beacon sets Home. The steering system needs a powered flight form and clear line of travel within the same dimension. It does not route around obstacles. Voidwalker uses the selected point on activation, subject to loaded destination, clearance and reserve checks. Same-world travel costs 1,000 FE and a dimension change costs 5,000 FE. Dimension travel needs independent validation.
+
+While a shell is active, **Eject** releases it to an empty inventory slot. Use **Return** to move the shell to its original dock. The core and outer shell store separate armor condition and paint. On death the vault attempts to recover owned, serialized frames from player drops. Respawning and logging in try retrieval automatically. With a full inventory, free space and interact with a Foundry workbench. This does not protect arbitrary nested items, dropped cases, or interrupted disk writes.
+
+With a scanned plan in the offhand, Engineer can also place blocks using its own charge and Leviathan can assist underwater. Activate with the blueprint already held. The placement check runs against the hand item and reachable, empty cells. The preview uses particles. Block entities and orientation are outside the scanner's current format.
+
+## Settings and input
+
+Use Mods → Create: Foundry → Config for the NeoForge configuration screen. The client options include reduced motion, visor rain, visibility, panel offsets as percentages, opacity, scale and the distance for simplified models. The HUD button also toggles visibility during the session. On a slower computer try reduced motion and 16 blocks of detail. Arrow keys cycle through the radial menu, Enter confirms and Tab switches pages. The editor’s Wheel button avoids holding a key. Menu clicks and direct actions are subject to server cooldowns during assembly.
+
+Server options in the generated `create_foundry-server.toml` control energyMultiplier (0–20), cooling (1–100), componentMultiplier (1–8), unlimitedCloak, allowCloak and allowAutomatedMining. Multipliers affect continuous usage or the gantry bill. The JEI notes and chart use base costs. Reserve a disposable world for balance experiments. A frame must be active for most movement and environmental effects.
+
+## Build and test
+
+Use a JDK 21 installation and the included Gradle 9.2.1 wrapper. Initial dependency resolution and client asset downloads require network access. On Windows use gradlew.bat. Generated art and data are already tracked.
+
+```sh
+./gradlew build
+python3 tools/audit.py build/libs/create_foundry-1.21.1-0.1.0-dev.jar
+./gradlew runGameTestServer
+./gradlew runGameTestServer -PwithTools -PwithFlight
+./gradlew runClient -PwithTools -PwithFlight
+```
+
+Omit both properties for a Create-only runtime. The client uses the project’s `run` directory. Use separate project copies when switching a client world between profiles. The build writes the mod to `build/libs`. Run the GameTest tasks explicitly because the default build has no JUnit suite.
+
+In a disposable world, player operators with permission level 2 can issue `/foundry research` to grant research. In creative mode use `/foundry prototype omni` or another lowercase catalog ID with an empty inventory slot. For an equipped frame, `/foundry energy 500`, `/foundry heat 95`, `/foundry integrity 50` and `/foundry form 3` exercise depletion, heat, hull and transformation. Valid ranges are 0–64,000 energy capped by the base frame, 0–100 heat or integrity, and 0–21 for Omni forms. Do not use these commands to measure survival costs.
+
+### Troubleshooting
+
+* If the gantry is idle, check the axis, post heights, number of inputs, available stress and output slot. Only the owner may change its controls. For a shell, check the crown upgrade.
+* If the wheel fails to open, check for key conflicts in Controls and confirm a frame is in the chest slot. Wait for deployment to finish. Close container screens before toggling systems.
+* If a return fails, visit the original dimension, load the controller and clear its output. Eject is available if the station was removed.
+* If a third-party add-on fails at startup, keep the test save separate and reproduce against the baseline profile first. See [test evidence and limitations](docs/TESTING.md), [architecture and extension points](docs/ARCHITECTURE.md) and [asset credits](CREDITS.md).
+

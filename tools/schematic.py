@@ -21,3 +21,7 @@ place(0,1,2,'create:cogwheel',axis='x')
 dest=Path('src/main/resources/assets/create_foundry/ponder/bay.nbt')
 dest.parent.mkdir(parents=True,exist_ok=True)
 File({'size':List[Int]([5,5,5]),'palette':List[Compound](states),'blocks':List[Compound](blocks),'entities':List[Compound]([]),'DataVersion':Int(3955)},gzipped=True).save(dest)
+
+test=Path('src/main/resources/data/create_foundry/structure/bay.nbt')
+test.parent.mkdir(parents=True,exist_ok=True)
+test.write_bytes(dest.read_bytes())

@@ -10,7 +10,7 @@ import java.util.*;
 final class Dashboard extends Screen {
     static boolean hud=true;
     boolean radial;
-    int page,part,hover=-1,x,y,zoom=48;
+    int page,part,hover=-1,x,y,zoom=48,keyboard=-1;
     float rotation;
     Dashboard(boolean radial){super(Component.literal("Foundry"));this.radial=radial;}
     @Override public boolean isPauseScreen(){return false;}
@@ -27,8 +27,9 @@ final class Dashboard extends Screen {
             return;
         }
         button("<",8,175,19,"Previous part",()->part=(part+7)%8);button(">",124,175,19,"Next part",()->part=(part+1)%8);
-        button("Front",8,195,41,"Reset view",()->rotation=0);button("Side",55,195,41,"Side view",()->rotation=4.5f);button("Back",102,195,41,"Rear view",()->rotation=9);
-        act("Drive",155,65,0,"Activate or deactivate");act("Exit",226,65,1,"Disengage suit");
+        button("Front",8,195,32,"Reset view",()->rotation=0);button("Side",42,195,32,"Side view",()->rotation=4.5f);button("Back",76,195,32,"Rear view",()->rotation=9);
+        button("Map",110,195,33,"Survey and manage waypoints",()->minecraft.setScreen(new Survey()));
+        act("Drive",155,65,0,"Activate or deactivate");act(Suit.read(stack).contains("shell")?"Eject":"Exit",226,65,1,"Exit frame or recover outer shell into inventory");
         act("Cell",155,82,57,"Install a power cell");act("Economy",226,82,51,"Toggle reduced power use");
         act("Visor",155,99,53,"Night vision while powered");act("Camo",226,99,52,"Toggle Wraith camouflage mode");
         act("Set home",155,116,56,"Record this block");act("Autopilot",226,116,54,"Guide flight toward home");
@@ -47,10 +48,18 @@ final class Dashboard extends Screen {
         return super.keyReleased(code,scan,mods);
     }
     @Override public boolean keyPressed(int code,int scan,int mod){
-        if(radial&&code==258){page=1-page;return true;}
+        if(radial&&code==258){page=1-page;keyboard=-1;hover=-1;return true;}
+        if(radial&&code>=262&&code<=265){
+            boolean omni=Suit.worn(minecraft.player).is(Foundry.item("omni"));
+            int length=omni?page==0?22:7:4;
+            keyboard=keyboard<0?0:Math.floorMod(keyboard+((code==262||code==264)?1:-1),length);
+            hover=omni?(page==0?10:40)+keyboard:new int[]{0,1,57,51}[keyboard];
+            return true;
+        }
         if(radial&&code==257&&hover>=0){Client.send(hover);onClose();return true;}
         return super.keyPressed(code,scan,mod);
     }
+    @Override public void mouseMoved(double mx,double my){keyboard=-1;super.mouseMoved(mx,my);}
     @Override public boolean mouseClicked(double mx,double my,int button){
         if(radial){
             boolean omni=Suit.worn(minecraft.player).is(Foundry.item("omni"));
@@ -68,7 +77,7 @@ final class Dashboard extends Screen {
         if(!radial&&mx<x+150){rotation+=dx*.08f;return true;}return super.mouseDragged(mx,my,button,dx,dy);
     }
     @Override public boolean mouseScrolled(double mx,double my,double dx,double dy){
-        if(radial)page=1-page;else zoom=Math.clamp(zoom+(int)dy*5,24,95);return true;
+        if(radial){keyboard=-1;hover=-1;page=1-page;}else zoom=Math.clamp(zoom+(int)dy*5,24,95);return true;
     }
     void label(GuiGraphics g,String s,int u,int v,int c){g.drawString(font,s,x+u,y+v,c);}
     @Override public void renderBackground(GuiGraphics g,int mx,int my,float pt){}
@@ -85,7 +94,7 @@ final class Dashboard extends Screen {
                 double angle=2*Math.PI*i/length-Math.PI/2;
                 int dx=cx+(int)(Math.cos(angle)*93),dy=cy+(int)(Math.sin(angle)*93);
                 var choice=omni?Catalog.get(i+(page==0?0:23)):f;
-                boolean over=Math.abs(mx-dx)<12&&Math.abs(my-dy)<12;
+                boolean over=keyboard>=0?i==keyboard:Math.abs(mx-dx)<12&&Math.abs(my-dy)<12;
                 int id=omni?(page==0?10:40)+i:new int[]{0,1,57,51}[i];
                 if(over){hover=id;desc=omni?choice.id():new String[]{"Drive","Exit","Cell","Economy"}[i];}
                 g.fill(dx-12,dy-12,dx+12,dy+12,over?0xffffdc98:choice==f?c:0xff566069);
@@ -94,13 +103,16 @@ final class Dashboard extends Screen {
                 if(omni&&page==1&&!n.contains("dock"+(i+23)))g.drawString(font,"-",dx+6,dy+2,0xffff5342);
             }
             g.drawCenteredString(font,desc.toUpperCase(Locale.ROOT),cx,cy-14,c);
-            g.drawCenteredString(font,n.getInt("energy")+" FE",cx,cy,white);
+            long wait=Math.max(n.getLong("ready"),n.getLong("next"))-p.level().getGameTime();
+            String status=wait>0?"WAIT "+((wait+19)/20)+" s":omni&&page==0?"100 FE / CHANGE":n.getBoolean("on")?"LIVE":"IDLE";
+            g.drawCenteredString(font,status,cx,cy+29,wait>0?0xffffae76:0xff90a8b2);
+            g.drawCenteredString(font,n.getInt(n.contains("shell")?"reserve":"energy")+" FE",cx,cy,white);
             g.drawCenteredString(font,omni?page==0?"FORM  /  TAB":"SHELL  /  TAB":"EQUIPMENT",cx,cy+15,0xff90a8b2);
         }else{
             Keycap.panel(g,x,y,302,222);label(g,"FOUNDRY / "+f.id().toUpperCase(Locale.ROOT),10,10,c);
             g.fill(x+8,y+24,x+144,y+170,0xff101b24);
             for(int a=0;a<8;a++)g.fill(x+8,y+27+a*19,x+144,y+28+a*19,0xff1e2b35);
-            InventoryScreen.renderEntityInInventoryFollowsAngle(g,x+8,y+24,x+144,y+170,f.shell()?zoom*2/3:zoom,.03f,rotation,0,p);
+            InventoryScreen.renderEntityInInventoryFollowsAngle(g,x+8,y+24,x+144,y+170,f.shell()||f.index()==21?zoom*2/3:zoom,.03f,rotation,0,p);
             g.drawCenteredString(font,Catalog.PARTS.get(part).toUpperCase(Locale.ROOT),x+75,y+178,c);
             label(g,f.mass()+" kg     "+f.armor()+" DEF",155,13,white);
             label(g,"Power  "+n.getInt(n.contains("shell")?"reserve":"energy")+" FE",155,26,white);

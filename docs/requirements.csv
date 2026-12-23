@@ -1,0 +1,458 @@
+ID,Acceptance target,Status,Relevant source or assets,Evidence (relative to evidence/ unless noted),Limitations
+FORM-arachnid,Scale walls and spring forward on four articulated legs.,Partial,"Catalog, Operations, Control, Field",evidence/forms/0.png (selection or dispatch only),Spring and wall assist. No foot contact solver
+model-arachnid,Inspect original model at full detail and distance,Partial,design/models/arachnid.geo.json,tools/audit.py; evidence/forms/0.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+texture-arachnid,Inspect original texture at full detail and distance,Partial,textures/suit/arachnid.png,tools/audit.py; evidence/forms/0.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+rig-arachnid,Inspect original rig at full detail and distance,Partial,rigs/arachnid.json,tools/audit.py; evidence/forms/0.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+icon-arachnid,Inspect original icon at full detail and distance,Partial,textures/item/arachnid.png,tools/audit.py; evidence/forms/0.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+recipe-arachnid,Survival production with leg_assembly,Partial,recipe/leg_assembly.json; Works,evidence/gametest-addons.log,Catalog loading and references tested. Full survival playthrough pending
+ponder-arachnid,Demonstrate arachnid abilities with correct timing and callouts,Unverified,Tutorial; ponder/bay.nbt,No runtime evidence,Shared assembly lesson. Unique ability demonstrations pending
+FORM-colossus,Brace against impacts and absorb heavy blows.,Partial,"Catalog, Operations, Control, Field",evidence/forms/1.png (selection or dispatch only),Resistance and knockback code
+model-colossus,Inspect original model at full detail and distance,Partial,design/models/colossus.geo.json,tools/audit.py; evidence/forms/1.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+texture-colossus,Inspect original texture at full detail and distance,Partial,textures/suit/colossus.png,tools/audit.py; evidence/forms/1.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+rig-colossus,Inspect original rig at full detail and distance,Partial,rigs/colossus.json,tools/audit.py; evidence/forms/1.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+icon-colossus,Inspect original icon at full detail and distance,Partial,textures/item/colossus.png,tools/audit.py; evidence/forms/1.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+recipe-colossus,Survival production with impact_ram,Partial,recipe/impact_ram.json; Works,evidence/gametest-addons.log,Catalog loading and references tested. Full survival playthrough pending
+ponder-colossus,Demonstrate colossus abilities with correct timing and callouts,Unverified,Tutorial; ponder/bay.nbt,No runtime evidence,Shared assembly lesson. Unique ability demonstrations pending
+FORM-strider,Sprint and leap with reverse-jointed power legs.,Partial,"Catalog, Operations, Control, Field",evidence/forms/2.png (selection or dispatch only),Boost effects and launch
+model-strider,Inspect original model at full detail and distance,Partial,design/models/strider.geo.json,tools/audit.py; evidence/forms/2.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+texture-strider,Inspect original texture at full detail and distance,Partial,textures/suit/strider.png,tools/audit.py; evidence/forms/2.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+rig-strider,Inspect original rig at full detail and distance,Partial,rigs/strider.json,tools/audit.py; evidence/forms/2.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+icon-strider,Inspect original icon at full detail and distance,Partial,textures/item/strider.png,tools/audit.py; evidence/forms/2.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+recipe-strider,Survival production with hock_joint,Partial,recipe/hock_joint.json; Works,evidence/gametest-addons.log,Catalog loading and references tested. Full survival playthrough pending
+ponder-strider,Demonstrate strider abilities with correct timing and callouts,Unverified,Tutorial; ponder/bay.nbt,No runtime evidence,Shared assembly lesson. Unique ability demonstrations pending
+FORM-wraith,Cloak the entire frame or blend with terrain.,Partial,"Catalog, Operations, Control, Field",evidence/forms/3.png (selection or dispatch only),"Cloak and tint. Multiplayer stealth, edge cases and fading pending"
+model-wraith,Inspect original model at full detail and distance,Partial,design/models/wraith.geo.json,tools/audit.py; evidence/forms/3.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+texture-wraith,Inspect original texture at full detail and distance,Partial,textures/suit/wraith.png,tools/audit.py; evidence/forms/3.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+rig-wraith,Inspect original rig at full detail and distance,Partial,rigs/wraith.json,tools/audit.py; evidence/forms/3.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+icon-wraith,Inspect original icon at full detail and distance,Partial,textures/item/wraith.png,tools/audit.py; evidence/forms/3.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+recipe-wraith,Survival production with optical_array,Partial,recipe/optical_array.json; Works,evidence/gametest-addons.log,Catalog loading and references tested. Full survival playthrough pending
+ponder-wraith,Demonstrate wraith abilities with correct timing and callouts,Unverified,Tutorial; ponder/bay.nbt,No runtime evidence,Shared assembly lesson. Unique ability demonstrations pending
+FORM-manta,Drive submerged turbines and replenish air.,Partial,"Catalog, Operations, Control, Field",evidence/forms/4.png (selection or dispatch only),"Air, conduit and thrust. No dynamic light"
+model-manta,Inspect original model at full detail and distance,Partial,design/models/manta.geo.json,tools/audit.py; evidence/forms/4.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+texture-manta,Inspect original texture at full detail and distance,Partial,textures/suit/manta.png,tools/audit.py; evidence/forms/4.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+rig-manta,Inspect original rig at full detail and distance,Partial,rigs/manta.json,tools/audit.py; evidence/forms/4.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+icon-manta,Inspect original icon at full detail and distance,Partial,textures/item/manta.png,tools/audit.py; evidence/forms/4.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+recipe-manta,Survival production with pump,Partial,recipe/pump.json; Works,evidence/gametest-addons.log,Catalog loading and references tested. Full survival playthrough pending
+ponder-manta,Demonstrate manta abilities with correct timing and callouts,Unverified,Tutorial; ponder/bay.nbt,No runtime evidence,Shared assembly lesson. Unique ability demonstrations pending
+FORM-falcon,Spread wings for thrust and controlled gliding.,Partial,"Catalog, Operations, Control, Field",evidence/forms/5.png (selection or dispatch only),"Thrust, inertia and descent. Rolls and free glide pending"
+model-falcon,Inspect original model at full detail and distance,Partial,design/models/falcon.geo.json,tools/audit.py; evidence/forms/5.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+texture-falcon,Inspect original texture at full detail and distance,Partial,textures/suit/falcon.png,tools/audit.py; evidence/forms/5.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+rig-falcon,Inspect original rig at full detail and distance,Partial,rigs/falcon.json,tools/audit.py; evidence/forms/5.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+icon-falcon,Inspect original icon at full detail and distance,Partial,textures/item/falcon.png,tools/audit.py; evidence/forms/5.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+recipe-falcon,Survival production with wing,Partial,recipe/wing.json; Works,evidence/gametest-addons.log,Catalog loading and references tested. Full survival playthrough pending
+ponder-falcon,Demonstrate falcon abilities with correct timing and callouts,Unverified,Tutorial; ponder/bay.nbt,No runtime evidence,Shared assembly lesson. Unique ability demonstrations pending
+FORM-mole,Cut a passage through stone and detect exposed ore.,Partial,"Catalog, Operations, Control, Field",evidence/forms/6.png (selection or dispatch only),Tunnel and ore polling. No automated tool selection
+model-mole,Inspect original model at full detail and distance,Partial,design/models/mole.geo.json,tools/audit.py; evidence/forms/6.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+texture-mole,Inspect original texture at full detail and distance,Partial,textures/suit/mole.png,tools/audit.py; evidence/forms/6.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+rig-mole,Inspect original rig at full detail and distance,Partial,rigs/mole.json,tools/audit.py; evidence/forms/6.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+icon-mole,Inspect original icon at full detail and distance,Partial,textures/item/mole.png,tools/audit.py; evidence/forms/6.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+recipe-mole,Survival production with drill,Partial,recipe/drill.json; Works,evidence/gametest-addons.log,Catalog loading and references tested. Full survival playthrough pending
+ponder-mole,Demonstrate mole abilities with correct timing and callouts,Unverified,Tutorial; ponder/bay.nbt,No runtime evidence,Shared assembly lesson. Unique ability demonstrations pending
+FORM-atlas,Carry extra supplies in an expandable rack.,Partial,"Catalog, Operations, Control, Field",evidence/forms/7.png (selection or dispatch only),Three-row storage. Expansion pending
+model-atlas,Inspect original model at full detail and distance,Partial,design/models/atlas.geo.json,tools/audit.py; evidence/forms/7.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+texture-atlas,Inspect original texture at full detail and distance,Partial,textures/suit/atlas.png,tools/audit.py; evidence/forms/7.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+rig-atlas,Inspect original rig at full detail and distance,Partial,rigs/atlas.json,tools/audit.py; evidence/forms/7.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+icon-atlas,Inspect original icon at full detail and distance,Partial,textures/item/atlas.png,tools/audit.py; evidence/forms/7.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+recipe-atlas,Survival production with cargo_rack,Partial,recipe/cargo_rack.json; Works,evidence/gametest-addons.log,Catalog loading and references tested. Full survival playthrough pending
+ponder-atlas,Demonstrate atlas abilities with correct timing and callouts,Unverified,Tutorial; ponder/bay.nbt,No runtime evidence,Shared assembly lesson. Unique ability demonstrations pending
+FORM-gecko,Adhere to walls and ceilings.,Partial,"Catalog, Operations, Control, Field",evidence/forms/8.png (selection or dispatch only),Collision adhesion. Orientation pending
+model-gecko,Inspect original model at full detail and distance,Partial,design/models/gecko.geo.json,tools/audit.py; evidence/forms/8.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+texture-gecko,Inspect original texture at full detail and distance,Partial,textures/suit/gecko.png,tools/audit.py; evidence/forms/8.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+rig-gecko,Inspect original rig at full detail and distance,Partial,rigs/gecko.json,tools/audit.py; evidence/forms/8.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+icon-gecko,Inspect original icon at full detail and distance,Partial,textures/item/gecko.png,tools/audit.py; evidence/forms/8.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+recipe-gecko,Survival production with grip_pad,Partial,recipe/grip_pad.json; Works,evidence/gametest-addons.log,Catalog loading and references tested. Full survival playthrough pending
+ponder-gecko,Demonstrate gecko abilities with correct timing and callouts,Unverified,Tutorial; ponder/bay.nbt,No runtime evidence,Shared assembly lesson. Unique ability demonstrations pending
+FORM-engineer,Deploy powered construction tools.,Partial,"Catalog, Operations, Control, Field",evidence/forms/9.png (selection or dispatch only),Haste and plan placement. Contraption repair pending
+model-engineer,Inspect original model at full detail and distance,Partial,design/models/engineer.geo.json,tools/audit.py; evidence/forms/9.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+texture-engineer,Inspect original texture at full detail and distance,Partial,textures/suit/engineer.png,tools/audit.py; evidence/forms/9.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+rig-engineer,Inspect original rig at full detail and distance,Partial,rigs/engineer.json,tools/audit.py; evidence/forms/9.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+icon-engineer,Inspect original icon at full detail and distance,Partial,textures/item/engineer.png,tools/audit.py; evidence/forms/9.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+recipe-engineer,Survival production with manipulator,Partial,recipe/manipulator.json; Works,evidence/gametest-addons.log,Catalog loading and references tested. Full survival playthrough pending
+ponder-engineer,Demonstrate engineer abilities with correct timing and callouts,Unverified,Tutorial; ponder/bay.nbt,No runtime evidence,Shared assembly lesson. Unique ability demonstrations pending
+FORM-inferno,Operate in fire and lava.,Partial,"Catalog, Operations, Control, Field",evidence/forms/10.png (selection or dispatch only),Fire resistance
+model-inferno,Inspect original model at full detail and distance,Partial,design/models/inferno.geo.json,tools/audit.py; evidence/forms/10.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+texture-inferno,Inspect original texture at full detail and distance,Partial,textures/suit/inferno.png,tools/audit.py; evidence/forms/10.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+rig-inferno,Inspect original rig at full detail and distance,Partial,rigs/inferno.json,tools/audit.py; evidence/forms/10.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+icon-inferno,Inspect original icon at full detail and distance,Partial,textures/item/inferno.png,tools/audit.py; evidence/forms/10.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+recipe-inferno,Survival production with heat_shield,Partial,recipe/heat_shield.json; Works,evidence/gametest-addons.log,Catalog loading and references tested. Full survival playthrough pending
+ponder-inferno,Demonstrate inferno abilities with correct timing and callouts,Unverified,Tutorial; ponder/bay.nbt,No runtime evidence,Shared assembly lesson. Unique ability demonstrations pending
+FORM-glacier,Skate on frozen terrain and resist freezing.,Partial,"Catalog, Operations, Control, Field",evidence/forms/11.png (selection or dispatch only),Ice boost and freeze clearing
+model-glacier,Inspect original model at full detail and distance,Partial,design/models/glacier.geo.json,tools/audit.py; evidence/forms/11.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+texture-glacier,Inspect original texture at full detail and distance,Partial,textures/suit/glacier.png,tools/audit.py; evidence/forms/11.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+rig-glacier,Inspect original rig at full detail and distance,Partial,rigs/glacier.json,tools/audit.py; evidence/forms/11.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+icon-glacier,Inspect original icon at full detail and distance,Partial,textures/item/glacier.png,tools/audit.py; evidence/forms/11.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+recipe-glacier,Survival production with skate,Partial,recipe/skate.json; Works,evidence/gametest-addons.log,Catalog loading and references tested. Full survival playthrough pending
+ponder-glacier,Demonstrate glacier abilities with correct timing and callouts,Unverified,Tutorial; ponder/bay.nbt,No runtime evidence,Shared assembly lesson. Unique ability demonstrations pending
+FORM-tether,Anchor a cable and swing toward the target.,Partial,"Catalog, Operations, Control, Field",evidence/forms/12.png (selection or dispatch only),Anchor pull. Cable visuals pending
+model-tether,Inspect original model at full detail and distance,Partial,design/models/tether.geo.json,tools/audit.py; evidence/forms/12.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+texture-tether,Inspect original texture at full detail and distance,Partial,textures/suit/tether.png,tools/audit.py; evidence/forms/12.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+rig-tether,Inspect original rig at full detail and distance,Partial,rigs/tether.json,tools/audit.py; evidence/forms/12.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+icon-tether,Inspect original icon at full detail and distance,Partial,textures/item/tether.png,tools/audit.py; evidence/forms/12.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+recipe-tether,Survival production with cable_reel,Partial,recipe/cable_reel.json; Works,evidence/gametest-addons.log,Catalog loading and references tested. Full survival playthrough pending
+ponder-tether,Demonstrate tether abilities with correct timing and callouts,Unverified,Tutorial; ponder/bay.nbt,No runtime evidence,Shared assembly lesson. Unique ability demonstrations pending
+FORM-railrunner,Accelerate on tracks and paved roads.,Partial,"Catalog, Operations, Control, Field",evidence/forms/13.png (selection or dispatch only),Rail and path boost
+model-railrunner,Inspect original model at full detail and distance,Partial,design/models/railrunner.geo.json,tools/audit.py; evidence/forms/13.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+texture-railrunner,Inspect original texture at full detail and distance,Partial,textures/suit/railrunner.png,tools/audit.py; evidence/forms/13.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+rig-railrunner,Inspect original rig at full detail and distance,Partial,rigs/railrunner.json,tools/audit.py; evidence/forms/13.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+icon-railrunner,Inspect original icon at full detail and distance,Partial,textures/item/railrunner.png,tools/audit.py; evidence/forms/13.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+recipe-railrunner,Survival production with roller,Partial,recipe/roller.json; Works,evidence/gametest-addons.log,Catalog loading and references tested. Full survival playthrough pending
+ponder-railrunner,Demonstrate railrunner abilities with correct timing and callouts,Unverified,Tutorial; ponder/bay.nbt,No runtime evidence,Shared assembly lesson. Unique ability demonstrations pending
+FORM-sentinel,Project a defensive field around nearby allies.,Partial,"Catalog, Operations, Control, Field",evidence/forms/14.png (selection or dispatch only),Resistance aura. No barrier geometry
+model-sentinel,Inspect original model at full detail and distance,Partial,design/models/sentinel.geo.json,tools/audit.py; evidence/forms/14.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+texture-sentinel,Inspect original texture at full detail and distance,Partial,textures/suit/sentinel.png,tools/audit.py; evidence/forms/14.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+rig-sentinel,Inspect original rig at full detail and distance,Partial,rigs/sentinel.json,tools/audit.py; evidence/forms/14.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+icon-sentinel,Inspect original icon at full detail and distance,Partial,textures/item/sentinel.png,tools/audit.py; evidence/forms/14.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+recipe-sentinel,Survival production with emitter,Partial,recipe/emitter.json; Works,evidence/gametest-addons.log,Catalog loading and references tested. Full survival playthrough pending
+ponder-sentinel,Demonstrate sentinel abilities with correct timing and callouts,Unverified,Tutorial; ponder/bay.nbt,No runtime evidence,Shared assembly lesson. Unique ability demonstrations pending
+FORM-harvester,Reap mature crops and replant seeds.,Partial,"Catalog, Operations, Control, Field",evidence/forms/15.png (selection or dispatch only),Crop breaking and replanting. Planting empty farmland pending
+model-harvester,Inspect original model at full detail and distance,Partial,design/models/harvester.geo.json,tools/audit.py; evidence/forms/15.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+texture-harvester,Inspect original texture at full detail and distance,Partial,textures/suit/harvester.png,tools/audit.py; evidence/forms/15.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+rig-harvester,Inspect original rig at full detail and distance,Partial,rigs/harvester.json,tools/audit.py; evidence/forms/15.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+icon-harvester,Inspect original icon at full detail and distance,Partial,textures/item/harvester.png,tools/audit.py; evidence/forms/15.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+recipe-harvester,Survival production with reaper,Partial,recipe/reaper.json; Works,evidence/gametest-addons.log,Catalog loading and references tested. Full survival playthrough pending
+ponder-harvester,Demonstrate harvester abilities with correct timing and callouts,Unverified,Tutorial; ponder/bay.nbt,No runtime evidence,Shared assembly lesson. Unique ability demonstrations pending
+FORM-specter,Shift to a clear point within sight.,Partial,"Catalog, Operations, Control, Field",evidence/forms/16.png (selection or dispatch only),Raycast and short shift
+model-specter,Inspect original model at full detail and distance,Partial,design/models/specter.geo.json,tools/audit.py; evidence/forms/16.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+texture-specter,Inspect original texture at full detail and distance,Partial,textures/suit/specter.png,tools/audit.py; evidence/forms/16.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+rig-specter,Inspect original rig at full detail and distance,Partial,rigs/specter.json,tools/audit.py; evidence/forms/16.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+icon-specter,Inspect original icon at full detail and distance,Partial,textures/item/specter.png,tools/audit.py; evidence/forms/16.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+recipe-specter,Survival production with phase_coil,Partial,recipe/phase_coil.json; Works,evidence/gametest-addons.log,Catalog loading and references tested. Full survival playthrough pending
+ponder-specter,Demonstrate specter abilities with correct timing and callouts,Unverified,Tutorial; ponder/bay.nbt,No runtime evidence,Shared assembly lesson. Unique ability demonstrations pending
+FORM-nimbus,Maintain altitude with lift chambers.,Partial,"Catalog, Operations, Control, Field",evidence/forms/17.png (selection or dispatch only),Pitch-controlled lift
+model-nimbus,Inspect original model at full detail and distance,Partial,design/models/nimbus.geo.json,tools/audit.py; evidence/forms/17.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+texture-nimbus,Inspect original texture at full detail and distance,Partial,textures/suit/nimbus.png,tools/audit.py; evidence/forms/17.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+rig-nimbus,Inspect original rig at full detail and distance,Partial,rigs/nimbus.json,tools/audit.py; evidence/forms/17.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+icon-nimbus,Inspect original icon at full detail and distance,Partial,textures/item/nimbus.png,tools/audit.py; evidence/forms/17.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+recipe-nimbus,Survival production with lift_chamber,Partial,recipe/lift_chamber.json; Works,evidence/gametest-addons.log,Catalog loading and references tested. Full survival playthrough pending
+ponder-nimbus,Demonstrate nimbus abilities with correct timing and callouts,Unverified,Tutorial; ponder/bay.nbt,No runtime evidence,Shared assembly lesson. Unique ability demonstrations pending
+FORM-pathfinder,Scan local terrain and record a route.,Partial,"Catalog, Operations, Control, Field",evidence/forms/18.png (selection or dispatch only),Local depth report only
+model-pathfinder,Inspect original model at full detail and distance,Partial,design/models/pathfinder.geo.json,tools/audit.py; evidence/forms/18.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+texture-pathfinder,Inspect original texture at full detail and distance,Partial,textures/suit/pathfinder.png,tools/audit.py; evidence/forms/18.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+rig-pathfinder,Inspect original rig at full detail and distance,Partial,rigs/pathfinder.json,tools/audit.py; evidence/forms/18.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+icon-pathfinder,Inspect original icon at full detail and distance,Partial,textures/item/pathfinder.png,tools/audit.py; evidence/forms/18.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+recipe-pathfinder,Survival production with surveyor,Partial,recipe/surveyor.json; Works,evidence/gametest-addons.log,Catalog loading and references tested. Full survival playthrough pending
+ponder-pathfinder,Demonstrate pathfinder abilities with correct timing and callouts,Unverified,Tutorial; ponder/bay.nbt,No runtime evidence,Shared assembly lesson. Unique ability demonstrations pending
+FORM-relay,Send energy to nearby suits.,Partial,"Catalog, Operations, Control, Field",evidence/forms/19.png (selection or dispatch only),Proximity transfer for suits
+model-relay,Inspect original model at full detail and distance,Partial,design/models/relay.geo.json,tools/audit.py; evidence/forms/19.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+texture-relay,Inspect original texture at full detail and distance,Partial,textures/suit/relay.png,tools/audit.py; evidence/forms/19.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+rig-relay,Inspect original rig at full detail and distance,Partial,rigs/relay.json,tools/audit.py; evidence/forms/19.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+icon-relay,Inspect original icon at full detail and distance,Partial,textures/item/relay.png,tools/audit.py; evidence/forms/19.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+recipe-relay,Survival production with conduit,Partial,recipe/conduit.json; Works,evidence/gametest-addons.log,Catalog loading and references tested. Full survival playthrough pending
+ponder-relay,Demonstrate relay abilities with correct timing and callouts,Unverified,Tutorial; ponder/bay.nbt,No runtime evidence,Shared assembly lesson. Unique ability demonstrations pending
+FORM-salvager,Pull loose cargo into reach.,Partial,"Catalog, Operations, Control, Field",evidence/forms/20.png (selection or dispatch only),Loose item attraction
+model-salvager,Inspect original model at full detail and distance,Partial,design/models/salvager.geo.json,tools/audit.py; evidence/forms/20.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+texture-salvager,Inspect original texture at full detail and distance,Partial,textures/suit/salvager.png,tools/audit.py; evidence/forms/20.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+rig-salvager,Inspect original rig at full detail and distance,Partial,rigs/salvager.json,tools/audit.py; evidence/forms/20.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+icon-salvager,Inspect original icon at full detail and distance,Partial,textures/item/salvager.png,tools/audit.py; evidence/forms/20.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+recipe-salvager,Survival production with retriever,Partial,recipe/retriever.json; Works,evidence/gametest-addons.log,Catalog loading and references tested. Full survival playthrough pending
+ponder-salvager,Demonstrate salvager abilities with correct timing and callouts,Unverified,Tutorial; ponder/bay.nbt,No runtime evidence,Shared assembly lesson. Unique ability demonstrations pending
+FORM-titan,Pilot a reinforced walking frame.,Partial,"Catalog, Operations, Control, Field",evidence/forms/21.png (selection or dispatch only),Scaled armor and combat buffs. Vehicle physics pending
+model-titan,Inspect original model at full detail and distance,Partial,design/models/titan.geo.json,tools/audit.py; evidence/forms/21.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+texture-titan,Inspect original texture at full detail and distance,Partial,textures/suit/titan.png,tools/audit.py; evidence/forms/21.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+rig-titan,Inspect original rig at full detail and distance,Partial,rigs/titan.json,tools/audit.py; evidence/forms/21.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+icon-titan,Inspect original icon at full detail and distance,Partial,textures/item/titan.png,tools/audit.py; evidence/forms/21.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+recipe-titan,Survival production with walker_drive,Partial,recipe/walker_drive.json; Works,evidence/gametest-addons.log,Catalog loading and references tested. Full survival playthrough pending
+ponder-titan,Demonstrate titan abilities with correct timing and callouts,Unverified,Tutorial; ponder/bay.nbt,No runtime evidence,Shared assembly lesson. Unique ability demonstrations pending
+FORM-omni,Reconfigure a single core into researched frames.,Partial,"Catalog, Operations, Control, Field",evidence/gametest-addons.log (selection or dispatch only),"Direct forms, preset subset and adaptation. No detachable pieces"
+model-omni,Inspect original model at full detail and distance,Partial,design/models/omni.geo.json,tools/audit.py; evidence/gametest-addons.log,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+texture-omni,Inspect original texture at full detail and distance,Partial,textures/suit/omni.png,tools/audit.py; evidence/gametest-addons.log,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+rig-omni,Inspect original rig at full detail and distance,Partial,rigs/omni.json,tools/audit.py; evidence/gametest-addons.log,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+icon-omni,Inspect original icon at full detail and distance,Partial,textures/item/omni.png,tools/audit.py; evidence/gametest-addons.log,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+recipe-omni,Survival production with nano_core,Partial,recipe/nano_core.json; Works,evidence/gametest-addons.log,Catalog loading and references tested. Full survival playthrough pending
+ponder-omni,Demonstrate omni abilities with correct timing and callouts,Unverified,Tutorial; ponder/bay.nbt,No runtime evidence,Shared assembly lesson. Unique ability demonstrations pending
+FORM-architect,Project construction plans.,Partial,"Catalog, Operations, Control, Field",evidence/gametest-addons.log (selection or dispatch only),3x3x3 scan and projected placement subset
+model-architect,Inspect original model at full detail and distance,Partial,design/models/architect.geo.json,tools/audit.py; evidence/gametest-addons.log,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+texture-architect,Inspect original texture at full detail and distance,Partial,textures/suit/architect.png,tools/audit.py; evidence/gametest-addons.log,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+rig-architect,Inspect original rig at full detail and distance,Partial,rigs/architect.json,tools/audit.py; evidence/gametest-addons.log,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+icon-architect,Inspect original icon at full detail and distance,Partial,textures/item/architect.png,tools/audit.py; evidence/gametest-addons.log,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+recipe-architect,Survival production with projector,Partial,recipe/projector.json; Works,evidence/gametest-addons.log,Catalog loading and references tested. Full survival playthrough pending
+ponder-architect,Demonstrate architect abilities with correct timing and callouts,Unverified,Tutorial; ponder/bay.nbt,No runtime evidence,Shared assembly lesson. Unique ability demonstrations pending
+FORM-leviathan,Operate a submerged recovery platform.,Partial,"Catalog, Operations, Control, Field",evidence/gametest-addons.log (selection or dispatch only),Cargo and propulsion. Underwater plan placement unverified
+model-leviathan,Inspect original model at full detail and distance,Partial,design/models/leviathan.geo.json,tools/audit.py; evidence/gametest-addons.log,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+texture-leviathan,Inspect original texture at full detail and distance,Partial,textures/suit/leviathan.png,tools/audit.py; evidence/gametest-addons.log,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+rig-leviathan,Inspect original rig at full detail and distance,Partial,rigs/leviathan.json,tools/audit.py; evidence/gametest-addons.log,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+icon-leviathan,Inspect original icon at full detail and distance,Partial,textures/item/leviathan.png,tools/audit.py; evidence/gametest-addons.log,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+recipe-leviathan,Survival production with ballast,Partial,recipe/ballast.json; Works,evidence/gametest-addons.log,Catalog loading and references tested. Full survival playthrough pending
+ponder-leviathan,Demonstrate leviathan abilities with correct timing and callouts,Unverified,Tutorial; ponder/bay.nbt,No runtime evidence,Shared assembly lesson. Unique ability demonstrations pending
+FORM-celestial,Cruise and hover with long-range wings.,Partial,"Catalog, Operations, Control, Field",evidence/gametest-addons.log (selection or dispatch only),"Flight, inertia and navigation. Hover tuning pending"
+model-celestial,Inspect original model at full detail and distance,Partial,design/models/celestial.geo.json,tools/audit.py; evidence/gametest-addons.log,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+texture-celestial,Inspect original texture at full detail and distance,Partial,textures/suit/celestial.png,tools/audit.py; evidence/gametest-addons.log,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+rig-celestial,Inspect original rig at full detail and distance,Partial,rigs/celestial.json,tools/audit.py; evidence/gametest-addons.log,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+icon-celestial,Inspect original icon at full detail and distance,Partial,textures/item/celestial.png,tools/audit.py; evidence/gametest-addons.log,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+recipe-celestial,Survival production with ion_wing,Partial,recipe/ion_wing.json; Works,evidence/gametest-addons.log,Catalog loading and references tested. Full survival playthrough pending
+ponder-celestial,Demonstrate celestial abilities with correct timing and callouts,Unverified,Tutorial; ponder/bay.nbt,No runtime evidence,Shared assembly lesson. Unique ability demonstrations pending
+FORM-voidwalker,Traverse linked beacons.,Partial,"Catalog, Operations, Control, Field",evidence/gametest-addons.log (selection or dispatch only),Loaded waypoint travel. Dimension transit unverified
+model-voidwalker,Inspect original model at full detail and distance,Partial,design/models/voidwalker.geo.json,tools/audit.py; evidence/gametest-addons.log,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+texture-voidwalker,Inspect original texture at full detail and distance,Partial,textures/suit/voidwalker.png,tools/audit.py; evidence/gametest-addons.log,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+rig-voidwalker,Inspect original rig at full detail and distance,Partial,rigs/voidwalker.json,tools/audit.py; evidence/gametest-addons.log,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+icon-voidwalker,Inspect original icon at full detail and distance,Partial,textures/item/voidwalker.png,tools/audit.py; evidence/gametest-addons.log,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+recipe-voidwalker,Survival production with portal_drive,Partial,recipe/portal_drive.json; Works,evidence/gametest-addons.log,Catalog loading and references tested. Full survival playthrough pending
+ponder-voidwalker,Demonstrate voidwalker abilities with correct timing and callouts,Unverified,Tutorial; ponder/bay.nbt,No runtime evidence,Shared assembly lesson. Unique ability demonstrations pending
+FORM-fabricator,Operate a mobile fabrication bench.,Partial,"Catalog, Operations, Control, Field",evidence/gametest-addons.log (selection or dispatch only),Portable crafting. Field factory production pending
+model-fabricator,Inspect original model at full detail and distance,Partial,design/models/fabricator.geo.json,tools/audit.py; evidence/gametest-addons.log,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+texture-fabricator,Inspect original texture at full detail and distance,Partial,textures/suit/fabricator.png,tools/audit.py; evidence/gametest-addons.log,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+rig-fabricator,Inspect original rig at full detail and distance,Partial,rigs/fabricator.json,tools/audit.py; evidence/gametest-addons.log,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+icon-fabricator,Inspect original icon at full detail and distance,Partial,textures/item/fabricator.png,tools/audit.py; evidence/gametest-addons.log,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+recipe-fabricator,Survival production with micro_factory,Partial,recipe/micro_factory.json; Works,evidence/gametest-addons.log,Catalog loading and references tested. Full survival playthrough pending
+ponder-fabricator,Demonstrate fabricator abilities with correct timing and callouts,Unverified,Tutorial; ponder/bay.nbt,No runtime evidence,Shared assembly lesson. Unique ability demonstrations pending
+FORM-overseer,Coordinate utility drones.,Partial,"Catalog, Operations, Control, Field",evidence/gametest-addons.log (selection or dispatch only),Display drones seek loose items. Assignments pending
+model-overseer,Inspect original model at full detail and distance,Partial,design/models/overseer.geo.json,tools/audit.py; evidence/gametest-addons.log,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+texture-overseer,Inspect original texture at full detail and distance,Partial,textures/suit/overseer.png,tools/audit.py; evidence/gametest-addons.log,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+rig-overseer,Inspect original rig at full detail and distance,Partial,rigs/overseer.json,tools/audit.py; evidence/gametest-addons.log,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+icon-overseer,Inspect original icon at full detail and distance,Partial,textures/item/overseer.png,tools/audit.py; evidence/gametest-addons.log,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+recipe-overseer,Survival production with uplink,Partial,recipe/uplink.json; Works,evidence/gametest-addons.log,Catalog loading and references tested. Full survival playthrough pending
+ponder-overseer,Demonstrate overseer abilities with correct timing and callouts,Unverified,Tutorial; ponder/bay.nbt,No runtime evidence,Shared assembly lesson. Unique ability demonstrations pending
+FORM-aegis,Shield nearby allies and distribute power.,Partial,"Catalog, Operations, Control, Field",evidence/gametest-addons.log (selection or dispatch only),Resistance and reserve sharing. Barrier geometry pending
+model-aegis,Inspect original model at full detail and distance,Partial,design/models/aegis.geo.json,tools/audit.py; evidence/gametest-addons.log,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+texture-aegis,Inspect original texture at full detail and distance,Partial,textures/suit/aegis.png,tools/audit.py; evidence/gametest-addons.log,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+rig-aegis,Inspect original rig at full detail and distance,Partial,rigs/aegis.json,tools/audit.py; evidence/gametest-addons.log,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+icon-aegis,Inspect original icon at full detail and distance,Partial,textures/item/aegis.png,tools/audit.py; evidence/gametest-addons.log,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+recipe-aegis,Survival production with bulwark,Partial,recipe/bulwark.json; Works,evidence/gametest-addons.log,Catalog loading and references tested. Full survival playthrough pending
+ponder-aegis,Demonstrate aegis abilities with correct timing and callouts,Partial,Tutorial; ponder/bay.nbt,evidence/ponder.png,Shared assembly lesson. Unique ability demonstrations pending
+EXTRA-01,"Display, charge and repair in a hangar",Partial,Works Service,gantry.png,Service split across hangar and gantry
+EXTRA-02,Animate remote deployment,Unverified,Dispatch Service,No runtime evidence,Full requested behavior requires implementation and acceptance testing
+EXTRA-03,Show helmet telemetry,Partial,Client,pilot.png,Additional alignment and scale tests pending
+EXTRA-04,Autopilot to waypoints and base,Partial,Operations Control Survey,gametest-base.log,Eight stored locations. Steering not flight-tested
+EXTRA-05,Save and share suit plans,Unverified,Service,No runtime evidence,Paint only
+EXTRA-06,Emergency glide on power loss,Unverified,Operations,No runtime evidence,Slow-fall effect
+EXTRA-07,Indefinite cloak and adaptation,Unverified,Operations Client Rig,No runtime evidence,Fade and multiplayer verification pending
+EXTRA-08,Interchangeable core statistics,Open,—,No runtime evidence,Full requested behavior requires implementation and acceptance testing
+EXTRA-09,Damage and restore individual sections,Unverified,Operations Works Rig,No runtime evidence,Damage region selected randomly
+EXTRA-10,Automate component production,Partial,tools/assets.py Works,assembly.png,Full automated belt line pending
+EXTRA-11,Testing chamber and four configurable courses,Open,—,No runtime evidence,Full requested behavior requires implementation and acceptance testing
+EXTRA-12,Status and low power warnings,Unverified,Operations Client,No runtime evidence,No spoken status
+EXTRA-13,First-person visor and entry,Partial,Client,pilot.png,Edge overlay and transition
+EXTRA-14,Research prerequisites for every tier,Partial,Works Control,gantry.png,Mask-based research. Full tree pending
+EXTRA-15,Paint finish and emissive controls,Unverified,Control Dashboard Rig,No runtime evidence,Per-part tint cycle
+EXTRA-16,Automatic charging and repair pads,Unverified,Works Operations Service,No runtime evidence,Kinetic charging and controller maintenance
+EXTRA-17,Dock on moving contraptions and airships,Unverified,MovingDock,No runtime evidence,Requires adjacent Create seat. Sable coordinate integration pending
+EXTRA-18,Swap modular backpacks,Unverified,Control Rig,No runtime evidence,Exchange geometry on donor suit
+EXTRA-19,Environmental modules for four hazards,Unverified,Operations,No runtime evidence,Form effects only
+EXTRA-20,Holographic structure map,Partial,Survey,map.png,Loaded terrain only. Structure detection pending
+EXTRA-21,Recall to assigned storage,Partial,Dispatch Control,returned.png,Shell return observed. Case transfer covered by remote GameTest
+EXTRA-22,Diagnostics for individual parts,Partial,Dashboard,forms/0.png,No consumption graph
+EXTRA-23,"Stabilized flight, cruise, hover and rolls",Unverified,Operations,No runtime evidence,Roll and full stabilization pending
+EXTRA-24,Distinct movement and deployment audio,Unverified,tools/assets.py Operations,No runtime evidence,Shared synthesized sounds with pitch variation
+EXTRA-25,Portable refitting and field repair,Unverified,Service Control,No runtime evidence,Field plate repair and donor exchange
+EXTRA-26,Rescue after explicit consent,Unverified,Dispatch Operations,No runtime evidence,Chat invitation and sneak interaction
+EXTRA-27,Third-party chassis and attachment API,Unverified,FoundryApi,No runtime evidence,Base-derived mechanics and offhand callback only
+EXTRA-28,Automatic swimming and saved presets,Unverified,Control Operations,No runtime evidence,Movement and paint subset
+EXTRA-29,Reduce power use while idle,Unverified,Operations,No runtime evidence,Economy halves drive cost
+EXTRA-30,"Visor, follow and cinematic cameras",Unverified,Client,No runtime evidence,Vanilla third person. No cinematic camera
+EXTRA-31,Program firmware presets,Unverified,Service,No runtime evidence,Four toggles
+EXTRA-32,Scan existing suits onto reusable plans,Unverified,Service,No runtime evidence,Copies paint
+EXTRA-33,Store complete configurations in lockers,Open,—,No runtime evidence,Full requested behavior requires implementation and acceptance testing
+EXTRA-34,"Parallel production, diagnostics and arm upgrades",Unverified,Works,No runtime evidence,Single job and repeat control
+EXTRA-35,Deploy repair and supply drones,Unverified,Field,No runtime evidence,Item recovery only
+EXTRA-36,Weight impacts energy and mobility,Unverified,Operations,No runtime evidence,Per-part combined mass
+EXTRA-37,Creative prototyping in isolation,Partial,Works DebugCommands,dispatch.png,Separate test instance. Prototype items are transferable
+EXTRA-38,Redstone and CC peripherals,Unverified,Works Peripheral,No runtime evidence,Startup tested. Lua and signal tests pending
+EXTRA-39,Milestone advancements,Partial,tools/assets.py,addons-client.log,Acquisition triggers only
+EXTRA-40,"Helmet optics, zoom and block data",Partial,Operations Jade,jade.png,Night vision and machine overlays. Zoom missing
+EXTRA-41,Nano recovery with visible reforming,Unverified,Operations Rig,No runtime evidence,Gradual repair and damage coloring
+EXTRA-42,"Maintenance, cleaning, repaint, refit",Unverified,Works Dashboard,No runtime evidence,No cleaning bay
+EXTRA-43,Heat and cooling cycle,Unverified,Operations Works,No runtime evidence,Cooling item used for manufacture
+EXTRA-44,Exchange power cells,Unverified,Control Dashboard,No runtime evidence,Full requested behavior requires implementation and acceptance testing
+EXTRA-45,Prevent unauthorized use,Partial,Works Suit Dispatch,gametest-addons.log,Owner check tested with two fake players
+EXTRA-46,Deploy traditional suit cases,Unverified,Service,No runtime evidence,Creative duplication edge cases pending
+EXTRA-47,Arcade and advanced flight inertia,Unverified,Operations Control,No runtime evidence,Full requested behavior requires implementation and acceptance testing
+EXTRA-48,Underground scans,Unverified,Field Operations,No runtime evidence,Bounded depth and ore probes
+EXTRA-49,Navigate from expedition beacons,Unverified,Service,No runtime evidence,Local home marking
+EXTRA-50,Wireless charging zones,Open,—,No runtime evidence,Full requested behavior requires implementation and acceptance testing
+EXTRA-51,Transfer energy between suits,Unverified,Operations,No runtime evidence,Full requested behavior requires implementation and acceptance testing
+EXTRA-52,Pose and light display stands,Partial,Operations Rig,hatch.png,Rear entry stand. No pose manager
+EXTRA-53,"Per-piece names, logos and decals",Open,—,No runtime evidence,Full requested behavior requires implementation and acceptance testing
+EXTRA-54,Construction ghost previews,Unverified,Field,No runtime evidence,Particles only
+EXTRA-55,Transfer cargo with nearby storage,Unverified,Service Operations,No runtime evidence,Backpack and loose pickup only
+EXTRA-56,Accessible visor weather effects,Unverified,Client,No runtime evidence,Optional rain overlay. Untested
+EXTRA-57,JEI recipes and Jade status,Partial,Journal Jade,jei.png jade.png,Base costs shown. Config overrides require review
+EXTRA-58,"Persist full identity, inventory and session",Partial,Suit Works Recovery,gametest-addons.log,No universal location journal
+EXTRA-59,"Survive death, logout, crash and duplication attempts",Partial,Recovery Works,gametest-addons.log,Vault deduplication and machine reload tested. No crash-safe transaction log
+EXTRA-60,Gameplay and visual configuration,Unverified,Foundry Client,No runtime evidence,Server and client TOML options
+EXTRA-61,"Synchronize rendering, movement and permissions",Partial,Control Operations,gametest-addons.log,Live two-client session pending
+EXTRA-62,Performance and accessibility presets,Unverified,Client Rig,No runtime evidence,Distance cutoff and reduced movement only
+EXTRA-63,Verify exact Gears & Footsteps pack,Partial,build.gradle,addons-client.log,No supplied pack. Provisional profile smoke tested
+GUI-1,"Workbench and advanced editor — keyboard, mouse, scaling, validation and multiplayer",Partial,Service Dashboard,forms/0.png,Check dedicated screen coverage and all interactions against section 8
+GUI-2,"Assembly controller — keyboard, mouse, scaling, validation and multiplayer",Partial,Workshop Console,assembly.png,Check dedicated screen coverage and all interactions against section 8
+GUI-3,"Legendary controller — keyboard, mouse, scaling, validation and multiplayer",Partial,Workshop Console,returned.png,Check dedicated screen coverage and all interactions against section 8
+GUI-4,"Ability wheel — keyboard, mouse, scaling, validation and multiplayer",Partial,Dashboard,wheel.png,Check dedicated screen coverage and all interactions against section 8
+GUI-5,"Nano form management — keyboard, mouse, scaling, validation and multiplayer",Partial,Dashboard Control,forms/5.png,Check dedicated screen coverage and all interactions against section 8
+GUI-6,"Legendary dispatch — keyboard, mouse, scaling, validation and multiplayer",Partial,Dashboard Control,dispatch.png,Check dedicated screen coverage and all interactions against section 8
+GUI-7,"HUD layout editor — keyboard, mouse, scaling, validation and multiplayer",Unverified,Client,No runtime evidence,Check dedicated screen coverage and all interactions against section 8
+GUI-8,"First person HUD — keyboard, mouse, scaling, validation and multiplayer",Partial,Client,pilot.png,Check dedicated screen coverage and all interactions against section 8
+GUI-9,"Hangar and stand manager — keyboard, mouse, scaling, validation and multiplayer",Open,—,No runtime evidence,Check dedicated screen coverage and all interactions against section 8
+GUI-10,"Power station and cell controller — keyboard, mouse, scaling, validation and multiplayer",Open,—,No runtime evidence,Check dedicated screen coverage and all interactions against section 8
+GUI-11,"Research tree — keyboard, mouse, scaling, validation and multiplayer",Partial,Workshop,gantry.png,Check dedicated screen coverage and all interactions against section 8
+GUI-12,"Recipe and component manufacture — keyboard, mouse, scaling, validation and multiplayer",Partial,Journal,jei.png,Check dedicated screen coverage and all interactions against section 8
+GUI-13,"Portable foundry — keyboard, mouse, scaling, validation and multiplayer",Unverified,Service,No runtime evidence,Check dedicated screen coverage and all interactions against section 8
+GUI-14,"Maintenance bay — keyboard, mouse, scaling, validation and multiplayer",Open,—,No runtime evidence,Check dedicated screen coverage and all interactions against section 8
+GUI-15,"Paint shop — keyboard, mouse, scaling, validation and multiplayer",Unverified,Dashboard,No runtime evidence,Check dedicated screen coverage and all interactions against section 8
+GUI-16,"Advanced assembly — keyboard, mouse, scaling, validation and multiplayer",Unverified,Workshop,No runtime evidence,Check dedicated screen coverage and all interactions against section 8
+GUI-17,"Storage transfers — keyboard, mouse, scaling, validation and multiplayer",Unverified,Service,No runtime evidence,Check dedicated screen coverage and all interactions against section 8
+GUI-18,"Production upgrades — keyboard, mouse, scaling, validation and multiplayer",Open,—,No runtime evidence,Check dedicated screen coverage and all interactions against section 8
+GUI-19,"Blueprint scanner and editor — keyboard, mouse, scaling, validation and multiplayer",Unverified,Service,No runtime evidence,Check dedicated screen coverage and all interactions against section 8
+GUI-20,"Firmware card editor — keyboard, mouse, scaling, validation and multiplayer",Unverified,Service,No runtime evidence,Check dedicated screen coverage and all interactions against section 8
+GUI-21,"Diagnostics — keyboard, mouse, scaling, validation and multiplayer",Partial,Dashboard,forms/2.png,Check dedicated screen coverage and all interactions against section 8
+GUI-22,"Holographic map — keyboard, mouse, scaling, validation and multiplayer",Partial,Survey,map.png,Check dedicated screen coverage and all interactions against section 8
+GUI-23,"Beacon and waypoint manager — keyboard, mouse, scaling, validation and multiplayer",Partial,Service Dashboard Survey,map.png,Check dedicated screen coverage and all interactions against section 8
+GUI-24,"Flight and autopilot — keyboard, mouse, scaling, validation and multiplayer",Unverified,Dashboard,No runtime evidence,Check dedicated screen coverage and all interactions against section 8
+GUI-25,"Emergency recovery — keyboard, mouse, scaling, validation and multiplayer",Open,—,No runtime evidence,Check dedicated screen coverage and all interactions against section 8
+GUI-26,"Drone control — keyboard, mouse, scaling, validation and multiplayer",Open,—,No runtime evidence,Check dedicated screen coverage and all interactions against section 8
+GUI-27,"Suit case — keyboard, mouse, scaling, validation and multiplayer",Unverified,Service,No runtime evidence,Check dedicated screen coverage and all interactions against section 8
+GUI-28,"Locker — keyboard, mouse, scaling, validation and multiplayer",Open,—,No runtime evidence,Check dedicated screen coverage and all interactions against section 8
+GUI-29,"Cargo inventory — keyboard, mouse, scaling, validation and multiplayer",Unverified,Service,No runtime evidence,Check dedicated screen coverage and all interactions against section 8
+GUI-30,"Environmental controls — keyboard, mouse, scaling, validation and multiplayer",Unverified,Dashboard,No runtime evidence,Check dedicated screen coverage and all interactions against section 8
+GUI-31,"Power sharing and rescue consent — keyboard, mouse, scaling, validation and multiplayer",Unverified,Dispatch Dashboard,No runtime evidence,Check dedicated screen coverage and all interactions against section 8
+GUI-32,"Gameplay and rendering configuration — keyboard, mouse, scaling, validation and multiplayer",Unverified,Client Foundry,No runtime evidence,Check dedicated screen coverage and all interactions against section 8
+GUI-33,"Creative test suite — keyboard, mouse, scaling, validation and multiplayer",Partial,Workshop DebugCommands,gantry.png,Check dedicated screen coverage and all interactions against section 8
+ASSET-sounds-alarm,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/sounds/alarm.ogg,tools/audit.py,Runtime inspection of each asset pending
+ASSET-sounds-click,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/sounds/click.ogg,tools/audit.py,Runtime inspection of each asset pending
+ASSET-sounds-seal,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/sounds/seal.ogg,tools/audit.py,Runtime inspection of each asset pending
+ASSET-sounds-servo,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/sounds/servo.ogg,tools/audit.py,Runtime inspection of each asset pending
+ASSET-sounds-step,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/sounds/step.ogg,tools/audit.py,Runtime inspection of each asset pending
+ASSET-sounds-thrust,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/sounds/thrust.ogg,tools/audit.py,Runtime inspection of each asset pending
+ASSET-block-arm,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/block/arm.png,tools/audit.py,Runtime inspection of each asset pending
+ASSET-block-beacon,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/block/beacon.png,tools/audit.py,Runtime inspection of each asset pending
+ASSET-block-charging_pad,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/block/charging_pad.png,tools/audit.py,Runtime inspection of each asset pending
+ASSET-block-component_bin,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/block/component_bin.png,tools/audit.py,Runtime inspection of each asset pending
+ASSET-block-frame_post,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/block/frame_post.png,tools/audit.py,Runtime inspection of each asset pending
+ASSET-block-gantry,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/block/gantry.png,tools/audit.py,Runtime inspection of each asset pending
+ASSET-block-hangar,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/block/hangar.png,tools/audit.py,Runtime inspection of each asset pending
+ASSET-block-platform,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/block/platform.png,tools/audit.py,Runtime inspection of each asset pending
+ASSET-block-upgrade,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/block/upgrade.png,tools/audit.py,Runtime inspection of each asset pending
+ASSET-block-workbench,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/block/workbench.png,tools/audit.py,Runtime inspection of each asset pending
+ASSET-item-aegis,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/aegis.png,tools/audit.py,Runtime inspection of each asset pending
+ASSET-item-arachnid,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/arachnid.png,tools/audit.py,Runtime inspection of each asset pending
+ASSET-item-architect,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/architect.png,tools/audit.py,Runtime inspection of each asset pending
+ASSET-item-atlas,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/atlas.png,tools/audit.py,Runtime inspection of each asset pending
+ASSET-item-ballast,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/ballast.png,tools/audit.py,Runtime inspection of each asset pending
+ASSET-item-blueprint,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/blueprint.png,tools/audit.py,Runtime inspection of each asset pending
+ASSET-item-bulwark,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/bulwark.png,tools/audit.py,Runtime inspection of each asset pending
+ASSET-item-cable_reel,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/cable_reel.png,tools/audit.py,Runtime inspection of each asset pending
+ASSET-item-cargo_rack,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/cargo_rack.png,tools/audit.py,Runtime inspection of each asset pending
+ASSET-item-celestial,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/celestial.png,tools/audit.py,Runtime inspection of each asset pending
+ASSET-item-cell,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/cell.png,tools/audit.py,Runtime inspection of each asset pending
+ASSET-item-circuit,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/circuit.png,tools/audit.py,Runtime inspection of each asset pending
+ASSET-item-colossus,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/colossus.png,tools/audit.py,Runtime inspection of each asset pending
+ASSET-item-conduit,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/conduit.png,tools/audit.py,Runtime inspection of each asset pending
+ASSET-item-cooling,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/cooling.png,tools/audit.py,Runtime inspection of each asset pending
+ASSET-item-core,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/core.png,tools/audit.py,Runtime inspection of each asset pending
+ASSET-item-drill,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/drill.png,tools/audit.py,Runtime inspection of each asset pending
+ASSET-item-emitter,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/emitter.png,tools/audit.py,Runtime inspection of each asset pending
+ASSET-item-engineer,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/engineer.png,tools/audit.py,Runtime inspection of each asset pending
+ASSET-item-fabricator,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/fabricator.png,tools/audit.py,Runtime inspection of each asset pending
+ASSET-item-falcon,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/falcon.png,tools/audit.py,Runtime inspection of each asset pending
+ASSET-item-firmware,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/firmware.png,tools/audit.py,Runtime inspection of each asset pending
+ASSET-item-frame,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/frame.png,tools/audit.py,Runtime inspection of each asset pending
+ASSET-item-gecko,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/gecko.png,tools/audit.py,Runtime inspection of each asset pending
+ASSET-item-glacier,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/glacier.png,tools/audit.py,Runtime inspection of each asset pending
+ASSET-item-grip_pad,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/grip_pad.png,tools/audit.py,Runtime inspection of each asset pending
+ASSET-item-harvester,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/harvester.png,tools/audit.py,Runtime inspection of each asset pending
+ASSET-item-heat_shield,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/heat_shield.png,tools/audit.py,Runtime inspection of each asset pending
+ASSET-item-hock_joint,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/hock_joint.png,tools/audit.py,Runtime inspection of each asset pending
+ASSET-item-impact_ram,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/impact_ram.png,tools/audit.py,Runtime inspection of each asset pending
+ASSET-item-inferno,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/inferno.png,tools/audit.py,Runtime inspection of each asset pending
+ASSET-item-ion_wing,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/ion_wing.png,tools/audit.py,Runtime inspection of each asset pending
+ASSET-item-joint,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/joint.png,tools/audit.py,Runtime inspection of each asset pending
+ASSET-item-leg_assembly,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/leg_assembly.png,tools/audit.py,Runtime inspection of each asset pending
+ASSET-item-leviathan,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/leviathan.png,tools/audit.py,Runtime inspection of each asset pending
+ASSET-item-lift_chamber,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/lift_chamber.png,tools/audit.py,Runtime inspection of each asset pending
+ASSET-item-manipulator,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/manipulator.png,tools/audit.py,Runtime inspection of each asset pending
+ASSET-item-manta,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/manta.png,tools/audit.py,Runtime inspection of each asset pending
+ASSET-item-micro_factory,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/micro_factory.png,tools/audit.py,Runtime inspection of each asset pending
+ASSET-item-mole,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/mole.png,tools/audit.py,Runtime inspection of each asset pending
+ASSET-item-nano_alloy,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/nano_alloy.png,tools/audit.py,Runtime inspection of each asset pending
+ASSET-item-nano_core,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/nano_core.png,tools/audit.py,Runtime inspection of each asset pending
+ASSET-item-nimbus,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/nimbus.png,tools/audit.py,Runtime inspection of each asset pending
+ASSET-item-omni,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/omni.png,tools/audit.py,Runtime inspection of each asset pending
+ASSET-item-optical_array,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/optical_array.png,tools/audit.py,Runtime inspection of each asset pending
+ASSET-item-overseer,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/overseer.png,tools/audit.py,Runtime inspection of each asset pending
+ASSET-item-pathfinder,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/pathfinder.png,tools/audit.py,Runtime inspection of each asset pending
+ASSET-item-phase_coil,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/phase_coil.png,tools/audit.py,Runtime inspection of each asset pending
+ASSET-item-plate,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/plate.png,tools/audit.py,Runtime inspection of each asset pending
+ASSET-item-portable_foundry,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/portable_foundry.png,tools/audit.py,Runtime inspection of each asset pending
+ASSET-item-portal_drive,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/portal_drive.png,tools/audit.py,Runtime inspection of each asset pending
+ASSET-item-projector,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/projector.png,tools/audit.py,Runtime inspection of each asset pending
+ASSET-item-pump,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/pump.png,tools/audit.py,Runtime inspection of each asset pending
+ASSET-item-railrunner,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/railrunner.png,tools/audit.py,Runtime inspection of each asset pending
+ASSET-item-reaper,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/reaper.png,tools/audit.py,Runtime inspection of each asset pending
+ASSET-item-reinforced_plate,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/reinforced_plate.png,tools/audit.py,Runtime inspection of each asset pending
+ASSET-item-relay,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/relay.png,tools/audit.py,Runtime inspection of each asset pending
+ASSET-item-retriever,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/retriever.png,tools/audit.py,Runtime inspection of each asset pending
+ASSET-item-roller,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/roller.png,tools/audit.py,Runtime inspection of each asset pending
+ASSET-item-salvager,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/salvager.png,tools/audit.py,Runtime inspection of each asset pending
+ASSET-item-sentinel,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/sentinel.png,tools/audit.py,Runtime inspection of each asset pending
+ASSET-item-servo,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/servo.png,tools/audit.py,Runtime inspection of each asset pending
+ASSET-item-skate,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/skate.png,tools/audit.py,Runtime inspection of each asset pending
+ASSET-item-specter,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/specter.png,tools/audit.py,Runtime inspection of each asset pending
+ASSET-item-strider,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/strider.png,tools/audit.py,Runtime inspection of each asset pending
+ASSET-item-suitcase,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/suitcase.png,tools/audit.py,Runtime inspection of each asset pending
+ASSET-item-surveyor,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/surveyor.png,tools/audit.py,Runtime inspection of each asset pending
+ASSET-item-tether,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/tether.png,tools/audit.py,Runtime inspection of each asset pending
+ASSET-item-titan,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/titan.png,tools/audit.py,Runtime inspection of each asset pending
+ASSET-item-unfinished_servo,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/unfinished_servo.png,tools/audit.py,Runtime inspection of each asset pending
+ASSET-item-uplink,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/uplink.png,tools/audit.py,Runtime inspection of each asset pending
+ASSET-item-voidwalker,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/voidwalker.png,tools/audit.py,Runtime inspection of each asset pending
+ASSET-item-walker_drive,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/walker_drive.png,tools/audit.py,Runtime inspection of each asset pending
+ASSET-item-wing,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/wing.png,tools/audit.py,Runtime inspection of each asset pending
+ASSET-item-wraith,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/wraith.png,tools/audit.py,Runtime inspection of each asset pending
+MOTION-idle,Verify idle motion in first and third person,Open,—,No runtime evidence,"Review keyframes, timing and clipping. Some movement inherits player animation"
+MOTION-walk,Verify walk motion in first and third person,Unverified,"Rig, Client",No runtime evidence,"Review keyframes, timing and clipping. Some movement inherits player animation"
+MOTION-run,Verify run motion in first and third person,Unverified,"Rig, Client",No runtime evidence,"Review keyframes, timing and clipping. Some movement inherits player animation"
+MOTION-jump,Verify jump motion in first and third person,Open,—,No runtime evidence,"Review keyframes, timing and clipping. Some movement inherits player animation"
+MOTION-fall,Verify fall motion in first and third person,Open,—,No runtime evidence,"Review keyframes, timing and clipping. Some movement inherits player animation"
+MOTION-landing,Verify landing motion in first and third person,Open,—,No runtime evidence,"Review keyframes, timing and clipping. Some movement inherits player animation"
+MOTION-crouch,Verify crouch motion in first and third person,Unverified,"Rig, Client",No runtime evidence,"Review keyframes, timing and clipping. Some movement inherits player animation"
+MOTION-swim,Verify swim motion in first and third person,Unverified,"Rig, Client",No runtime evidence,"Review keyframes, timing and clipping. Some movement inherits player animation"
+MOTION-hover,Verify hover motion in first and third person,Open,—,No runtime evidence,"Review keyframes, timing and clipping. Some movement inherits player animation"
+MOTION-flight,Verify flight motion in first and third person,Open,—,No runtime evidence,"Review keyframes, timing and clipping. Some movement inherits player animation"
+MOTION-roll,Verify roll motion in first and third person,Open,—,No runtime evidence,"Review keyframes, timing and clipping. Some movement inherits player animation"
+MOTION-grapple,Verify grapple motion in first and third person,Open,—,No runtime evidence,"Review keyframes, timing and clipping. Some movement inherits player animation"
+MOTION-climb,Verify climb motion in first and third person,Open,—,No runtime evidence,"Review keyframes, timing and clipping. Some movement inherits player animation"
+MOTION-assembly,Verify assembly motion in first and third person,Unverified,"Rig, Client",No runtime evidence,"Review keyframes, timing and clipping. Some movement inherits player animation"
+MOTION-handoff,Verify handoff motion in first and third person,Open,—,No runtime evidence,"Review keyframes, timing and clipping. Some movement inherits player animation"
+MOTION-rear-entry,Verify rear-entry motion in first and third person,Unverified,"Rig, Client",No runtime evidence,"Review keyframes, timing and clipping. Some movement inherits player animation"
+MOTION-exit,Verify exit motion in first and third person,Open,—,No runtime evidence,"Review keyframes, timing and clipping. Some movement inherits player animation"
+MOTION-sealing,Verify sealing motion in first and third person,Unverified,"Rig, Client",No runtime evidence,"Review keyframes, timing and clipping. Some movement inherits player animation"
+MOTION-dispatch,Verify dispatch motion in first and third person,Partial,"Rig, Client",dispatch.png,"Review keyframes, timing and clipping. Some movement inherits player animation"
+MOTION-case,Verify case motion in first and third person,Open,—,No runtime evidence,"Review keyframes, timing and clipping. Some movement inherits player animation"
+MOTION-docking,Verify docking motion in first and third person,Open,—,No runtime evidence,"Review keyframes, timing and clipping. Some movement inherits player animation"
+MOTION-charging,Verify charging motion in first and third person,Open,—,No runtime evidence,"Review keyframes, timing and clipping. Some movement inherits player animation"
+MOTION-repair,Verify repair motion in first and third person,Open,—,No runtime evidence,"Review keyframes, timing and clipping. Some movement inherits player animation"
+MOTION-refit,Verify refit motion in first and third person,Open,—,No runtime evidence,"Review keyframes, timing and clipping. Some movement inherits player animation"
+MOTION-legs,Verify legs motion in first and third person,Unverified,"Rig, Client",No runtime evidence,"Review keyframes, timing and clipping. Some movement inherits player animation"
+MOTION-wings,Verify wings motion in first and third person,Unverified,"Rig, Client",No runtime evidence,"Review keyframes, timing and clipping. Some movement inherits player animation"
+MOTION-fins,Verify fins motion in first and third person,Open,—,No runtime evidence,"Review keyframes, timing and clipping. Some movement inherits player animation"
+MOTION-drill,Verify drill motion in first and third person,Unverified,"Rig, Client",No runtime evidence,"Review keyframes, timing and clipping. Some movement inherits player animation"
+MOTION-arms,Verify arms motion in first and third person,Unverified,"Rig, Client",No runtime evidence,"Review keyframes, timing and clipping. Some movement inherits player animation"
+MOTION-cargo,Verify cargo motion in first and third person,Open,—,No runtime evidence,"Review keyframes, timing and clipping. Some movement inherits player animation"
+MOTION-rollers,Verify rollers motion in first and third person,Open,—,No runtime evidence,"Review keyframes, timing and clipping. Some movement inherits player animation"
+MOTION-nano-deploy,Verify nano-deploy motion in first and third person,Unverified,"Rig, Client",No runtime evidence,"Review keyframes, timing and clipping. Some movement inherits player animation"
+MOTION-nano-retract,Verify nano-retract motion in first and third person,Open,—,No runtime evidence,"Review keyframes, timing and clipping. Some movement inherits player animation"
+MOTION-transformation,Verify transformation motion in first and third person,Unverified,"Rig, Client",No runtime evidence,"Review keyframes, timing and clipping. Some movement inherits player animation"
+MOTION-reform,Verify reform motion in first and third person,Open,—,No runtime evidence,"Review keyframes, timing and clipping. Some movement inherits player animation"
+MOTION-ejection,Verify ejection motion in first and third person,Open,—,No runtime evidence,"Review keyframes, timing and clipping. Some movement inherits player animation"
+MOTION-cloak,Verify cloak motion in first and third person,Open,—,No runtime evidence,"Review keyframes, timing and clipping. Some movement inherits player animation"
+MOTION-camouflage,Verify camouflage motion in first and third person,Unverified,"Rig, Client",No runtime evidence,"Review keyframes, timing and clipping. Some movement inherits player animation"
+MOTION-heat,Verify heat motion in first and third person,Open,—,No runtime evidence,"Review keyframes, timing and clipping. Some movement inherits player animation"
+MOTION-paint,Verify paint motion in first and third person,Unverified,"Rig, Client",No runtime evidence,"Review keyframes, timing and clipping. Some movement inherits player animation"
+MOTION-visor,Verify visor motion in first and third person,Unverified,"Rig, Client",No runtime evidence,"Review keyframes, timing and clipping. Some movement inherits player animation"
+LESSON-assembly,Demonstrate assembly via Ponder,Unverified,Tutorial,No runtime evidence,Full requested behavior requires implementation and acceptance testing
+LESSON-automation,Demonstrate automation via Ponder,Open,—,No runtime evidence,Full requested behavior requires implementation and acceptance testing
+LESSON-routing,Demonstrate routing via Ponder,Unverified,Tutorial,No runtime evidence,Full requested behavior requires implementation and acceptance testing
+LESSON-manufacture,Demonstrate manufacture via Ponder,Unverified,Tutorial,No runtime evidence,Full requested behavior requires implementation and acceptance testing
+LESSON-rear-entry,Demonstrate rear-entry via Ponder,Unverified,Tutorial,No runtime evidence,Full requested behavior requires implementation and acceptance testing
+LESSON-gantry-equip,Demonstrate gantry-equip via Ponder,Open,—,No runtime evidence,Full requested behavior requires implementation and acceptance testing
+LESSON-wheel,Demonstrate wheel via Ponder,Unverified,Tutorial,No runtime evidence,Full requested behavior requires implementation and acceptance testing
+LESSON-paint,Demonstrate paint via Ponder,Open,—,No runtime evidence,Full requested behavior requires implementation and acceptance testing
+LESSON-modules,Demonstrate modules via Ponder,Open,—,No runtime evidence,Full requested behavior requires implementation and acceptance testing
+LESSON-charging,Demonstrate charging via Ponder,Open,—,No runtime evidence,Full requested behavior requires implementation and acceptance testing
+LESSON-damage,Demonstrate damage via Ponder,Open,—,No runtime evidence,Full requested behavior requires implementation and acceptance testing
+LESSON-maintenance,Demonstrate maintenance via Ponder,Open,—,No runtime evidence,Full requested behavior requires implementation and acceptance testing
+LESSON-docking,Demonstrate docking via Ponder,Open,—,No runtime evidence,Full requested behavior requires implementation and acceptance testing
+LESSON-contraptions,Demonstrate contraptions via Ponder,Open,—,No runtime evidence,Full requested behavior requires implementation and acceptance testing
+LESSON-blueprints,Demonstrate blueprints via Ponder,Open,—,No runtime evidence,Full requested behavior requires implementation and acceptance testing
+LESSON-firmware,Demonstrate firmware via Ponder,Open,—,No runtime evidence,Full requested behavior requires implementation and acceptance testing
+LESSON-transformations,Demonstrate transformations via Ponder,Open,—,No runtime evidence,Full requested behavior requires implementation and acceptance testing
+LESSON-legendary-manufacture,Demonstrate legendary-manufacture via Ponder,Unverified,Tutorial,No runtime evidence,Full requested behavior requires implementation and acceptance testing
+LESSON-summoning,Demonstrate summoning via Ponder,Partial,Tutorial,ponder.png,Full requested behavior requires implementation and acceptance testing

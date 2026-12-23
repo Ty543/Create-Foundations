@@ -290,6 +290,6 @@ for j,(i,*_) in enumerate(forms):advancement(i,i.upper(),'Acquire the '+i+' desi
 
 
 lang['create_foundry.configuration.title']='Foundry controls'
-for k,title in {'energyMultiplier':'Energy consumption multiplier','cooling':'Cooling per half second','componentMultiplier':'Assembly cost multiplier','unlimitedCloak':'Unlimited cloaking energy','allowCloak':'Allow optical cloaking','allowAutomatedMining':'Allow powered tunnelling','reducedMotion':'Reduce animated motion','showHud':'Show helmet diagnostics','detailDistance':'Full detail range in blocks','hudScale':'Helmet display scale'}.items():
+for k,title in {'hudLeftPercent': 'HUD horizontal offset (%)', 'hudTopPercent': 'HUD vertical offset (%)', 'hudPanelOpacity': 'HUD panel opacity (%)', 'visorRain': 'Draw rain on the visor','energyMultiplier':'Energy consumption multiplier','cooling':'Cooling per half second','componentMultiplier':'Assembly cost multiplier','unlimitedCloak':'Unlimited cloaking energy','allowCloak':'Allow optical cloaking','allowAutomatedMining':'Allow powered tunnelling','reducedMotion':'Reduce animated motion','showHud':'Show helmet diagnostics','detailDistance':'Full detail range in blocks','hudScale':'Helmet display scale'}.items():
     lang['create_foundry.configuration.'+k]=title
 put(A/'lang/en_us.json',lang)

@@ -20,7 +20,8 @@ public record Control(int action) implements CustomPacketPayload {
     static void apply(ServerPlayer p,int k){
         var stack=Suit.worn(p);
         var level=p.serverLevel();var now=level.getGameTime();
-        if(!(stack.getItem() instanceof Suit a)||!Suit.allowed(stack,p)||p.containerMenu!=p.inventoryMenu)return;
+        if(!(stack.getItem() instanceof Suit a)||!Suit.allowed(stack,p))return;
+        if(p.containerMenu instanceof net.minecraft.world.inventory.ChestMenu)return;
         var n=Suit.read(stack);
         if(now<n.getLong("ready")||now<n.getLong("next"))return;
         boolean omni=a.form.index()==22;
@@ -33,7 +34,16 @@ public record Control(int action) implements CustomPacketPayload {
             n.putBoolean("on",!n.getBoolean("on"));
             if(n.getBoolean("on"))Operations.trigger(p,n,f);
         }else if(k==1){
-            if(n.contains("shell")){Suit.message(p,"Return outer shell first");return;}
+            if(n.contains("shell")){
+                int slot=p.getInventory().getFreeSlot();
+                if(slot<0){Suit.message(p,"Free one inventory slot for the shell");return;}
+                var shell=eject(p,n);
+                if(shell.isEmpty())return;
+                transition(n,now,30);Suit.save(stack,n);
+                p.getInventory().setItem(slot,shell);
+                Suit.message(p,"Emergency release. Shell recovered into inventory");
+                return;
+            }
             if(omni){
                 if(p.getInventory().getFreeSlot()<0){Suit.message(p,"Free one inventory slot");return;}
                 p.setItemSlot(EquipmentSlot.CHEST,ItemStack.EMPTY);p.getInventory().add(stack);
@@ -60,23 +70,42 @@ public record Control(int action) implements CustomPacketPayload {
             var slot=w.inventory.getStackInSlot(9);
             if(returning){
                 if(!slot.isEmpty()||w.job>=0){Suit.message(p,"Clear the hangar output");return;}
-                var shell=ItemStack.parseOptional(level.registryAccess(),n.getCompound("outer"));
+                var shell=eject(p,n);
                 if(shell.isEmpty())return;
-                var state=Suit.read(shell);state.putInt("energy",n.getInt("reserve"));Suit.save(shell,state);
-                w.inventory.setStackInSlot(9,shell);n.remove("shell");n.remove("outer");n.remove("reserve");
+                w.inventory.setStackInSlot(9,shell);
             }else{
                 if(!p.isCreative()&&(p.getPersistentData().getInt("foundry_shells")&(1<<(id-23)))==0){Suit.message(p,"Research this shell first");return;}
                 if(!slot.is(Foundry.item(Catalog.get(id).id()))||!Suit.allowed(slot,p)||!w.structure(id).isEmpty()){Suit.message(p,"Shell unavailable");return;}
                 if(!level.noCollision(p,p.getBoundingBox().inflate(.8,0,.8).expandTowards(0,1.8,0))){Suit.message(p,"Clear 3 x 4 x 3 deployment area");return;}
+                Suit.init(slot,p);
+                var inner=new CompoundTag();
+                moveHull(n,inner);n.put("inner",inner);moveHull(Suit.read(slot),n);
                 n.put("outer",slot.save(level.registryAccess()));n.putInt("shell",id);n.putInt("reserve",Suit.read(slot).getInt("energy"));
                 w.inventory.setStackInSlot(9,ItemStack.EMPTY);
             }
             w.sendData();transition(n,now,60);
         }else if(k>=50&&k<=55){
             String key=new String[]{"adapt","eco","camo","visor","auto","advanced"}[k-50];
+            if(k==54&&!n.getBoolean("auto")&&(!n.contains("base")||!level.dimension().location().toString().equals(n.getString("dimension")))){
+                Suit.message(p,"Select a destination in this dimension");return;
+            }
             n.putBoolean(key,!n.getBoolean(key));
-        }else if(k==56){
-            n.putLong("base",p.blockPosition().asLong());n.putString("dimension",level.dimension().location().toString());
+        }else if(k==56||k>=90&&k<=97){
+            int index=k==56?0:k-90;
+            var point=p.blockPosition();
+            String dimension=level.dimension().location().toString();
+            n.putLong("waypoint"+index,point.asLong());n.putString("world"+index,dimension);
+            n.putInt("destination",index);n.putLong("base",point.asLong());n.putString("dimension",dimension);
+            n.putBoolean("auto",false);Suit.message(p,"Navigation "+index+" saved at "+point.toShortString());
+        }else if(k>=100&&k<=107){
+            int index=k-100;
+            if(!n.contains("waypoint"+index)){Suit.message(p,"Record this waypoint first");return;}
+            n.putInt("destination",index);n.putLong("base",n.getLong("waypoint"+index));
+            n.putString("dimension",n.getString("world"+index));n.putBoolean("auto",false);
+        }else if(k>=110&&k<=117){
+            int index=k-110;
+            n.remove("waypoint"+index);n.remove("world"+index);
+            if(n.getInt("destination")==index){n.remove("base");n.remove("dimension");n.putBoolean("auto",false);}
         }else if(k==57){
             var cell=p.getInventory().findSlotMatchingItem(new ItemStack(Foundry.item("cell")));
             if(cell<0){Suit.message(p,"Power cell missing");return;}
@@ -104,6 +133,30 @@ public record Control(int action) implements CustomPacketPayload {
         }else return;
         n.putLong("next",now+3);
         Suit.save(stack,n);level.playSound(null,p.blockPosition(),Foundry.sound("click"),p.getSoundSource(),.5f,1f);
+    }
+    // The active hull occupies the top-level fields used by damage, paint and repair.
+    static void moveHull(CompoundTag from,CompoundTag to){
+        move(from,to,"integrity");
+        for(int i=0;i<8;i++){
+            move(from,to,Catalog.PARTS.get(i));move(from,to,"color"+i);
+        }
+    }
+    static void move(CompoundTag from,CompoundTag to,String key){
+        var value=from.get(key);if(value==null)to.remove(key);else to.put(key,value.copy());
+        from.remove(key);
+    }
+    static ItemStack eject(ServerPlayer p,CompoundTag n){
+        var shell=ItemStack.parseOptional(p.registryAccess(),n.getCompound("outer"));
+        if(!(shell.getItem() instanceof Suit item)||!item.form.shell()||item.form.index()!=n.getInt("shell")||!Suit.allowed(shell,p)){
+            Suit.message(p,"Shell record invalid. Preserve the core for recovery");return ItemStack.EMPTY;
+        }
+        var state=Suit.read(shell);state.putInt("energy",n.getInt("reserve"));
+        if(n.contains("inner")){
+            moveHull(n,state);moveHull(n.getCompound("inner"),n);n.remove("inner");
+        }
+        Suit.save(shell,state);
+        n.remove("shell");n.remove("outer");n.remove("reserve");
+        return shell;
     }
     static void transition(CompoundTag n,long now,int duration){
         n.putLong("ready",now+duration);n.putInt("duration",duration);n.putBoolean("on",false);
