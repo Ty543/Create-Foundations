@@ -62,7 +62,18 @@ public final class Client {
     static void send(int action){PacketDistributor.sendToServer(new Control(action));}
     static boolean hidden(Player p){
         if(p==null||!(Suit.worn(p).getItem() instanceof Suit)||Suit.active(Suit.worn(p)).index()!=3)return false;
-        var n=Suit.read(Suit.worn(p));return n.getBoolean("on")&&!n.getBoolean("camo");
+        var n=Suit.read(Suit.worn(p));
+        if(!n.getBoolean("on")||n.getBoolean("camo"))return false;
+        return Motion.memory(p).cloak>=(LIMITED.get()?.55f:.98f);
+    }
+    static Motion.Cue cue(Player p){
+        if(p==null)return Motion.NONE;
+        var stack=Suit.worn(p);
+        if(stack.getItem() instanceof Suit)
+            return Motion.observe(p,Suit.active(stack),Suit.read(stack),p.walkAnimation.position(),p.walkAnimation.speed(),p.tickCount,0,LIMITED.get());
+        var mem=Motion.memory(p);
+        if(mem.exit+mem.packed+mem.retract+mem.eject<=0)return Motion.NONE;
+        return Motion.observe(p,Catalog.get(mem.form),new net.minecraft.nbt.CompoundTag(),0,0,p.tickCount,0,LIMITED.get());
     }
     @EventBusSubscriber(modid=Foundry.ID,value=Dist.CLIENT)
     public static class Events {
@@ -121,7 +132,10 @@ public final class Client {
         }
         @SubscribeEvent public static void tick(ClientTickEvent.Post e){
             var mc=Minecraft.getInstance();
-            if(mc.player==null||mc.screen!=null||!(Suit.worn(mc.player).getItem() instanceof Suit))return;
+            if(mc.player==null)return;
+            if(Suit.worn(mc.player).getItem() instanceof Suit)cue(mc.player);
+            else if(Motion.memory(mc.player).worn)Motion.observe(mc.player,Catalog.get(Motion.memory(mc.player).form),new net.minecraft.nbt.CompoundTag(),0,0,mc.player.tickCount,0,LIMITED.get());
+            if(mc.screen!=null||!(Suit.worn(mc.player).getItem() instanceof Suit))return;
             if(DRIVE.consumeClick())send(0);
             if(FLIGHT.consumeClick())send(84);
             if(ROLL.consumeClick())send(85);
@@ -130,14 +144,41 @@ public final class Client {
         }
         @SubscribeEvent public static void hud(RenderGuiEvent.Post e){
             var mc=Minecraft.getInstance();var p=mc.player;
-            if(p==null||mc.options.hideGui||mc.screen!=null||!(Suit.worn(p).getItem() instanceof Suit a)||!Dashboard.hud||!VISOR.get())return;
-            var stack=Suit.worn(p);var n=Suit.read(stack);var f=Suit.active(stack);
+            if(p==null||mc.options.hideGui||mc.screen!=null||!Dashboard.hud||!VISOR.get())return;
+            var stack=Suit.worn(p);boolean worn=stack.getItem() instanceof Suit;
+            var residual=cue(p);
+            if(!worn&&residual.exit()+residual.packed()+residual.retract()+residual.eject()<=0)return;
+            if(!worn){
+                var g=e.getGuiGraphics();int w=g.guiWidth(),h=g.guiHeight();
+                int d=4+(int)((residual.exit()+residual.packed()+residual.retract()+residual.eject())*h*.18);
+                g.fill(0,0,w,d,0xe0111a22);g.fill(0,h-d,w,h,0xe0111a22);
+                return;
+            }
+            var n=Suit.read(stack);var f=Suit.active(stack);var a=(Suit)stack.getItem();
             var g=e.getGuiGraphics();float zoom=ZOOM.get().floatValue();g.pose().pushPose();g.pose().scale(zoom,zoom,1);int w=(int)(g.guiWidth()/zoom),h=(int)(g.guiHeight()/zoom);int c=0xff000000|f.color();
             float phase=Mth.clamp((n.getLong("ready")-p.level().getGameTime())/(float)Math.max(1,n.getInt("duration")),0,1);
+            var motion=cue(p);
             if(mc.options.getCameraType().isFirstPerson()){
-                int d=4+(LIMITED.get()?0:(int)(phase*h*.48));
-                g.fill(0,0,w,d,0xe0111a22);g.fill(0,h-d,w,h,0xe0111a22);
+                int bob=LIMITED.get()?0:(int)(motion.bodyY()*180+motion.land()*6-motion.jump()*4+motion.hover()*3);
+                int d=4+(LIMITED.get()?0:(int)(phase*h*.48))+Math.max(0,bob);
+                int shade=0xe0111a22;
+                if(motion.cloak()>0)shade=0xe0000000|((int)(motion.cloak()*40)<<16);
+                if(motion.heat()>0)shade=0xe0000000|((int)(40+motion.heat()*80)<<16)|((int)(18+motion.heat()*20)<<8);
+                g.fill(0,0,w,d,shade);g.fill(0,h-d,w,h,shade);
                 g.fill(0,d,65,d+1,c);g.fill(w-65,d,w,d+1,c);
+                if(motion.visor()>0&&!LIMITED.get()){
+                    int edge=2+(int)(motion.visor()*5);
+                    int cueColor=motion.charge()>0?0xaa4fd2ff:motion.repair()>0||motion.reform()>0?0xaa7dffa0:motion.heat()>0?0xaaff7a3a:c;
+                    g.fill(0,d,edge,h-d,cueColor);g.fill(w-edge,d,w,h-d,cueColor);
+                    if(motion.flight()>0||motion.hover()>0){
+                        int mid=h/2+bob;
+                        g.fill(w/2-18,mid,w/2+18,mid+1,cueColor);
+                    }
+                    if(motion.climb()>0){g.fill(8,h/2-10,12,h/2+10,cueColor);g.fill(w-12,h/2-10,w-8,h/2+10,cueColor);}
+                    if(motion.fins()>0||motion.rollers()>0||motion.cargo()>0)g.fill(w/2-24,h-d-6,w/2+24,h-d-4,cueColor);
+                    if(motion.exit()>0||motion.packed()>0||motion.retract()>0||motion.eject()>0||motion.dock()>0)
+                        g.fill(w/2-30,d+6,w/2+30,d+8,cueColor);
+                }
                 if(RAIN.get()&&!LIMITED.get()&&p.level().isRainingAt(p.blockPosition().above())){
                     int time=p.tickCount%4096;
                     for(int i=0;i<18;i++){
