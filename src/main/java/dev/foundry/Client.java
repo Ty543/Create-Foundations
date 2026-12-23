@@ -1,0 +1,90 @@
+package dev.foundry;
+import com.mojang.blaze3d.platform.InputConstants;
+import net.minecraft.client.*;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.entity.*;
+import net.minecraft.client.renderer.entity.player.PlayerRenderer;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.util.Mth;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.neoforge.client.event.*;
+import net.neoforged.neoforge.network.PacketDistributor;
+import org.lwjgl.glfw.GLFW;
+import java.util.Locale;
+
+@EventBusSubscriber(modid=Foundry.ID,value=Dist.CLIENT)
+public final class Client {
+    static KeyMapping key(String s,int k){return new KeyMapping("key.create_foundry."+s,InputConstants.Type.KEYSYM,k,"key.categories.create_foundry");}
+    @SubscribeEvent public static void ponder(FMLClientSetupEvent e){e.enqueueWork(()->net.createmod.ponder.foundation.PonderIndex.addPlugin(new Tutorial()));}
+    static final KeyMapping WHEEL=key("wheel",GLFW.GLFW_KEY_G),DRIVE=key("power",GLFW.GLFW_KEY_H),EDITOR=key("editor",GLFW.GLFW_KEY_J);
+    @SubscribeEvent public static void keys(RegisterKeyMappingsEvent e){e.register(WHEEL);e.register(DRIVE);e.register(EDITOR);}
+    @SubscribeEvent public static void menus(RegisterMenuScreensEvent e){e.register(Foundry.CONSOLE.get(),Workshop::new);}
+    @SubscribeEvent public static void add(EntityRenderersEvent.AddLayers e){
+        Rig.parts.clear();
+        for(var skin:e.getSkins()){
+            PlayerRenderer renderer=e.getSkin(skin);
+            if(renderer!=null)renderer.addLayer(new Rig<>(renderer));
+        }
+        ArmorStandRenderer stands=e.getRenderer(EntityType.ARMOR_STAND);
+        if(stands!=null)stands.addLayer(new Rig<>(stands));
+    }
+    @SubscribeEvent public static void machinery(EntityRenderersEvent.RegisterRenderers e){
+        e.registerBlockEntityRenderer(Foundry.WORKS.get(),ctx->(w,pt,pose,buf,light,overlay)->{
+            var s=w.inventory.getStackInSlot(9);
+            if(!(s.getItem() instanceof Suit)&&w.job<0)return;
+            var form=w.job>=0?Catalog.get(w.job):Suit.active(s);
+            float frac=w.job>=0?w.progress/(float)Works.FINISH:1;
+            pose.pushPose();pose.translate(.5,2.11,1.5);pose.scale(.74f,-.74f,-.74f);
+            Rig.draw(pose,buf,light,null,form,Suit.read(s),0,0,0,frac,false);pose.popPose();
+            if(w.job>=0)for(int side:new int[]{-1,1}){
+                pose.pushPose();pose.translate(.5+side*.42,3.1,1.5);
+                pose.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(side*(12+15*Mth.sin(frac*38))));
+                pose.scale(.21f,.6f+(1-frac)*1.28f,.21f);pose.translate(-.5,-1,-.5);
+                ctx.getBlockRenderDispatcher().renderSingleBlock(Foundry.block("arm").defaultBlockState(),pose,buf,light,overlay);pose.popPose();
+            }
+        });
+    }
+    static void send(int action){PacketDistributor.sendToServer(new Control(action));}
+    static boolean hidden(Player p){
+        if(p==null||!(Suit.worn(p).getItem() instanceof Suit)||Suit.active(Suit.worn(p)).index()!=3)return false;
+        var n=Suit.read(Suit.worn(p));return n.getBoolean("on")&&!n.getBoolean("camo");
+    }
+    @EventBusSubscriber(modid=Foundry.ID,value=Dist.CLIENT)
+    public static class Events {
+        @SubscribeEvent public static void hide(RenderPlayerEvent.Pre e){if(hidden(e.getEntity())&&!(Minecraft.getInstance().screen instanceof Dashboard))e.setCanceled(true);}
+        @SubscribeEvent public static void hands(RenderHandEvent e){if(hidden(Minecraft.getInstance().player))e.setCanceled(true);}
+        @SubscribeEvent public static void tick(ClientTickEvent.Post e){
+            var mc=Minecraft.getInstance();
+            if(mc.player==null||mc.screen!=null||!(Suit.worn(mc.player).getItem() instanceof Suit))return;
+            if(DRIVE.consumeClick())send(0);
+            if(WHEEL.consumeClick())mc.setScreen(new Dashboard(true));
+            else if(EDITOR.consumeClick())mc.setScreen(new Dashboard(false));
+        }
+        @SubscribeEvent public static void hud(RenderGuiEvent.Post e){
+            var mc=Minecraft.getInstance();var p=mc.player;
+            if(p==null||mc.options.hideGui||mc.screen!=null||!(Suit.worn(p).getItem() instanceof Suit a)||!Dashboard.hud)return;
+            var stack=Suit.worn(p);var n=Suit.read(stack);var f=Suit.active(stack);
+            var g=e.getGuiGraphics();int w=g.guiWidth(),h=g.guiHeight();int c=0xff000000|f.color();
+            float phase=Mth.clamp((n.getLong("ready")-p.level().getGameTime())/(float)Math.max(1,n.getInt("duration")),0,1);
+            if(mc.options.getCameraType().isFirstPerson()){
+                int d=4+(int)(phase*h*.48);
+                g.fill(0,0,w,d,0xe0111a22);g.fill(0,h-d,w,h,0xe0111a22);
+                g.fill(0,d,65,d+1,c);g.fill(w-65,d,w,d+1,c);
+            }
+            g.fill(7,10,134,61,0xb4111b23);g.fill(7,10,9,61,c);
+            g.drawString(mc.font,f.id().toUpperCase(Locale.ROOT)+(n.getBoolean("on")?"  /  LIVE":"  /  IDLE"),14,15,c);
+            int energy=n.getInt(n.contains("shell")?"reserve":"energy"),cap=n.contains("shell")?f.capacity():a.form.capacity();
+            g.fill(14,27,126,30,0xff48535c);g.fill(14,27,14+112*energy/cap,30,c);
+            g.drawString(mc.font,energy+" FE   "+n.getInt("heat")+" C",14,34,0xfff0f0ee);
+            g.drawString(mc.font,"Hull "+n.getInt("integrity")+"%  "+p.getDirection().getName().toUpperCase(Locale.ROOT),14,46,0xffbdd1cf);
+            String pos=p.blockPosition().toShortString()+"  /  "+String.format(Locale.ROOT,"%.1f m/s",20*p.getDeltaMovement().length());
+            g.drawString(mc.font,pos,w-10-mc.font.width(pos),14,0xfff9f1dc);
+            if(n.contains("base"))g.drawString(mc.font,"Home  "+(int)p.position().distanceTo(net.minecraft.core.BlockPos.of(n.getLong("base")).getCenter())+" m",w-95,27,c);
+        }
+    }
+}

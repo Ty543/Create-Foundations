@@ -12,9 +12,9 @@ repositories {
 neoForge {
     version = '21.1.268'
     runs {
-        client { client() }
+        client { client(); if(project.hasProperty("demoWorld")) { programArguments.addAll("--quickPlaySingleplayer", "New World") } }
         server { server(); programArgument '--nogui' }
-        gameTestServer { type = 'gameTestServer' }
+        gameTestServer { type = 'gameTestServer'; systemProperty 'neoforge.enabledGameTestNamespaces','create_foundry'; gameDirectory = file('build/test-world') }
     }
     mods { create_foundry { sourceSet(sourceSets.main) } }
 }
@@ -26,3 +26,21 @@ dependencies {
     runtimeOnly('dev.engine-room.flywheel:flywheel-neoforge-1.21.1:1.0.6'){transitive=false}
 }
 processResources { from('design/forms.tsv') }
+repositories {
+    maven { url='https://api.modrinth.com/maven'; content { includeGroup 'maven.modrinth' } }
+    maven { url='https://cursemaven.com'; content { includeGroup 'curse.maven' } }
+}
+dependencies {
+    ['jade:j3kLnyzH','jei:TxS03dKM','cc-tweaked:2jhB1Ii4'].each { entry ->
+        compileOnly("maven.modrinth:$entry") { transitive = false }
+        if (project.hasProperty("withTools")) runtimeOnly("maven.modrinth:$entry") { transitive = false }
+    }
+    if (project.hasProperty("withFlight")) {
+        ['sable:fg9dTRz9','dashpanels:aH1Oe6Kk','create-aeronautics:demX2roU','copycats:zLlVJXf0'].each { entry ->
+            runtimeOnly("maven.modrinth:$entry") { transitive = false }
+        }
+        runtimeOnly('curse.maven:skin-deep-1833944:10117428')
+        runtimeOnly('curse.maven:let-it-walk-1780503:9867986')
+        runtimeOnly('curse.maven:let-it-create-1872029:10272193')
+    }
+}

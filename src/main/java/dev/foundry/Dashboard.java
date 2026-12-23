@@ -1,0 +1,102 @@
+package dev.foundry;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.util.Mth;
+import java.util.*;
+
+final class Dashboard extends Screen {
+    static boolean hud=true;
+    boolean radial;
+    int page,part,hover=-1,x,y,zoom=48;
+    float rotation;
+    Dashboard(boolean radial){super(Component.literal("Foundry"));this.radial=radial;}
+    @Override public boolean isPauseScreen(){return false;}
+    void button(String text,int dx,int dy,int width,String help,Runnable go){addRenderableWidget(new Keycap(text,x+dx,y+dy,width,help,go));}
+    void act(String text,int dx,int dy,int action,String help){button(text,dx,dy,67,help,()->Client.send(action));}
+    @Override protected void init(){
+        x=(width-302)/2;y=(height-222)/2;
+        var stack=Suit.worn(minecraft.player);
+        boolean omni=stack.is(Foundry.item("omni"));
+        if(radial){
+            if(omni){button("Forms",6,8,52,"Select a frame",()->page=0);button("Shells",6,26,52,"Call a linked shell",()->page=1);}
+            button("Drive",244,8,52,"Toggle ability",()->{Client.send(0);onClose();});
+            button("Inspect",244,26,52,"Open suit controls",()->{radial=false;rebuildWidgets();});
+            return;
+        }
+        button("<",8,175,19,"Previous part",()->part=(part+7)%8);button(">",124,175,19,"Next part",()->part=(part+1)%8);
+        button("Front",8,195,41,"Reset view",()->rotation=0);button("Side",55,195,41,"Side view",()->rotation=4.5f);button("Back",102,195,41,"Rear view",()->rotation=9);
+        act("Drive",155,65,0,"Activate or deactivate");act("Exit",226,65,1,"Disengage suit");
+        act("Cell",155,82,57,"Install a power cell");act("Economy",226,82,51,"Toggle reduced power use");
+        act("Visor",155,99,53,"Night vision while powered");act("Camo",226,99,52,"Toggle Wraith camouflage mode");
+        act("Set home",155,116,56,"Record this block");act("Autopilot",226,116,54,"Guide flight toward home");
+        button("Paint",155,133,67,"Next finish on selected part",()->Client.send(60+part));
+        button("Exchange",226,133,67,"Swap this part with offhand frame",()->Client.send(70+part));
+        act("Store",155,150,80,"Save current form colors and controls");act("Recall",226,150,81,"Restore form settings");
+        act("Inertia",155,167,55,"Adjust flight response");
+        button("HUD",226,167,67,"Toggle helmet display",()->hud=!hud);
+        if(omni){act("Adapt",155,184,50,"Automatic underwater form");act("Return",226,184,47,"Return outer shell to dock");}
+        button("Wheel",155,201,138,"Open command wheel",()->{radial=true;rebuildWidgets();});
+    }
+    @Override public void tick(){if(!(Suit.worn(minecraft.player).getItem() instanceof Suit))onClose();}
+    @Override public boolean keyReleased(int code,int scan,int mods){
+        if(radial&&Client.WHEEL.matches(code,scan)){if(hover>=0)Client.send(hover);onClose();return true;}
+        return super.keyReleased(code,scan,mods);
+    }
+    @Override public boolean keyPressed(int code,int scan,int mod){
+        if(radial&&code==258){page=1-page;return true;}
+        if(radial&&code==257&&hover>=0){Client.send(hover);onClose();return true;}
+        return super.keyPressed(code,scan,mod);
+    }
+    @Override public boolean mouseClicked(double mx,double my,int button){
+        if(radial&&hover>=0){Client.send(hover);onClose();return true;}
+        return super.mouseClicked(mx,my,button);
+    }
+    @Override public boolean mouseDragged(double mx,double my,int button,double dx,double dy){
+        if(!radial&&mx<x+150){rotation+=dx*.08f;return true;}return super.mouseDragged(mx,my,button,dx,dy);
+    }
+    @Override public boolean mouseScrolled(double mx,double my,double dx,double dy){
+        if(radial)page=1-page;else zoom=Math.clamp(zoom+(int)dy*5,24,95);return true;
+    }
+    void label(GuiGraphics g,String s,int u,int v,int c){g.drawString(font,s,x+u,y+v,c);}
+    @Override public void renderBackground(GuiGraphics g,int mx,int my,float pt){}
+    @Override public void render(GuiGraphics g,int mx,int my,float pt){
+        super.renderBackground(g,mx,my,pt);
+        var p=minecraft.player;var stack=Suit.worn(p);var n=Suit.read(stack);var f=Suit.active(stack);
+        int c=0xff000000|f.color(),white=0xffefe9dc;
+        if(radial){
+            int cx=width/2,cy=height/2;hover=-1;
+            boolean omni=stack.is(Foundry.item("omni"));
+            int length=omni?page==0?22:7:4;
+            String desc=f.id();
+            for(int i=0;i<length;i++){
+                double angle=2*Math.PI*i/length-Math.PI/2;
+                int dx=cx+(int)(Math.cos(angle)*93),dy=cy+(int)(Math.sin(angle)*93);
+                var choice=omni?Catalog.get(i+(page==0?0:23)):f;
+                boolean over=Math.abs(mx-dx)<12&&Math.abs(my-dy)<12;
+                int id=omni?(page==0?10:40)+i:new int[]{0,1,57,51}[i];
+                if(over){hover=id;desc=omni?choice.id():new String[]{"Drive","Exit","Cell","Economy"}[i];}
+                g.fill(dx-12,dy-12,dx+12,dy+12,over?0xffffdc98:choice==f?c:0xff566069);
+                g.fill(dx-11,dy-11,dx+11,dy+11,0xf0142029);
+                g.renderItem(new ItemStack(Foundry.item(omni?choice.id():new String[]{f.id(),"suitcase","cell","core"}[i])),dx-8,dy-8);
+                if(omni&&page==1&&!n.contains("dock"+(i+23)))g.drawString(font,"-",dx+6,dy+2,0xffff5342);
+            }
+            g.drawCenteredString(font,desc.toUpperCase(Locale.ROOT),cx,cy-14,c);
+            g.drawCenteredString(font,n.getInt("energy")+" FE",cx,cy,white);
+            g.drawCenteredString(font,omni?page==0?"FORM  /  TAB":"SHELL  /  TAB":"EQUIPMENT",cx,cy+15,0xff90a8b2);
+        }else{
+            Keycap.panel(g,x,y,302,222);label(g,"F O U N D R Y   /   "+f.id().toUpperCase(Locale.ROOT),10,10,c);
+            g.fill(x+8,y+24,x+144,y+170,0xff101b24);
+            for(int a=0;a<8;a++)g.fill(x+8,y+27+a*19,x+144,y+28+a*19,0xff1e2b35);
+            InventoryScreen.renderEntityInInventoryFollowsAngle(g,x+8,y+24,x+144,y+170,f.shell()?zoom*2/3:zoom,.03f,rotation,0,p);
+            g.drawCenteredString(font,Catalog.PARTS.get(part).toUpperCase(Locale.ROOT),x+75,y+178,c);
+            label(g,f.mass()+" kg     "+f.armor()+" DEF",155,13,white);
+            label(g,"Power  "+n.getInt(n.contains("shell")?"reserve":"energy")+" FE",155,26,white);
+            label(g,"Heat "+n.getInt("heat")+" C   Hull "+n.getInt("integrity")+"%",155,38,white);
+            label(g,"Part "+(100-n.getInt(Catalog.PARTS.get(part)))+"%   "+(n.getBoolean("on")?"LIVE":"IDLE"),155,50,c);
+        }
+        super.render(g,mx,my,pt);
+    }
+}
