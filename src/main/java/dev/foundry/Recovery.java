@@ -36,6 +36,7 @@ public final class Recovery extends SavedData {
         return stacks;
     }
     int retrieve(ServerPlayer p){
+        retrieveRefunds(p);
         var records=vault.getCompound(p.getStringUUID());int found=0;
         for(String id:List.copyOf(records.getAllKeys())){
             if(p.getInventory().getFreeSlot()<0)break;
@@ -44,6 +45,32 @@ public final class Recovery extends SavedData {
         if(found>0)Suit.message(p,"Recovered "+found+" frame(s) from the Foundry vault");
         if(!records.isEmpty())Suit.message(p,"Free an inventory slot, then use the Foundry workbench to recover gear");
         return found;
+    }
+    String refundKey(ServerPlayer p){return p.getStringUUID()+"/refunds";}
+    void storeRefunds(ServerPlayer p,List<ItemStack> stacks){
+        if(stacks==null||stacks.isEmpty())return;
+        var list=vault.getList(refundKey(p),Tag.TAG_COMPOUND);
+        for(var stack:stacks){
+            if(stack==null||stack.isEmpty())continue;
+            list.add(stack.save(p.registryAccess()));
+        }
+        vault.put(refundKey(p),list);setDirty();
+    }
+    void retrieveRefunds(ServerPlayer p){
+        var list=vault.getList(refundKey(p),Tag.TAG_COMPOUND);
+        if(list.isEmpty())return;
+        var remain=new ListTag();
+        for(int i=0;i<list.size();i++){
+            var stack=ItemStack.parseOptional(p.registryAccess(),list.getCompound(i));
+            if(stack.isEmpty())continue;
+            var give=stack.copy();
+            if(!dev.foundry.Factory.give(p,give)){
+                if(!give.isEmpty())remain.add(give.save(p.registryAccess()));
+            }
+        }
+        if(remain.isEmpty())vault.remove(refundKey(p));
+        else vault.put(refundKey(p),remain);
+        setDirty();
     }
     boolean retrieveSerial(ServerPlayer p,String serial){
         if(serial==null||serial.isEmpty()||p.getInventory().getFreeSlot()<0)return false;
@@ -65,15 +92,17 @@ public final class Recovery extends SavedData {
     @SubscribeEvent(priority=EventPriority.LOWEST)
     public static void death(LivingDropsEvent e){
         if(!(e.getEntity() instanceof ServerPlayer p))return;
-        Pieces.recover(p);
+        var refunds=new ArrayList<ItemStack>();
+        Pieces.recover(p,refunds);
         Iterator<ItemEntity> iter=e.getDrops().iterator();
         while(iter.hasNext()){
             var drop=iter.next();var s=drop.getItem();
             if(s.getItem() instanceof Suit&&Suit.allowed(s,p)&&Suit.read(s).hasUUID("serial")){
-                Pieces.recoverStack(p,s);
+                Pieces.recoverStack(p,s,refunds);
                 get(p).store(p,s);iter.remove();
             }
         }
+        get(p).storeRefunds(p,refunds);
         Ledger.get(p).reconcile(p);
     }
     @SubscribeEvent public static void respawn(PlayerEvent.PlayerRespawnEvent e){if(e.getEntity() instanceof ServerPlayer p){get(p).retrieve(p);Pieces.recover(p);Ledger.get(p).reconcile(p);}}

@@ -13,6 +13,8 @@ import net.minecraft.world.inventory.MenuType;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
+import org.slf4j.Logger;
+import com.mojang.logging.LogUtils;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.common.*;
 import net.neoforged.neoforge.registries.*;
@@ -24,6 +26,7 @@ import com.simibubi.create.api.stress.BlockStressValues;
 @Mod(Foundry.ID)
 public final class Foundry {
     public static final String ID="create_foundry";
+    public static final Logger LOG=LogUtils.getLogger();
     public static ResourceLocation id(String path){return ResourceLocation.fromNamespaceAndPath(ID,path);}
     static final DeferredRegister.Items ITEMS=DeferredRegister.createItems(ID);
     static final DeferredRegister.Blocks BLOCKS=DeferredRegister.createBlocks(ID);

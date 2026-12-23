@@ -1012,5 +1012,174 @@ public class FoundryTests {
         h.assertTrue(p.getInventory().countItem(Items.IRON_INGOT)==9,"Death refund count "+p.getInventory().countItem(Items.IRON_INGOT));
         p.setItemSlot(EquipmentSlot.CHEST,ItemStack.EMPTY);h.succeed();
     }
+    static int ironCount(net.minecraft.server.level.ServerPlayer p){
+        return p.getInventory().countItem(Items.IRON_INGOT);
+    }
+    static int groundIron(GameTestHelper h,net.minecraft.world.phys.AABB box){
+        int n=0;
+        for(var drop:h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,box))
+            if(drop.getItem().is(Items.IRON_INGOT))n+=drop.getItem().getCount();
+        return n;
+    }
+    static int serialCopies(GameTestHelper h,net.minecraft.server.level.ServerPlayer p,Works w,java.util.UUID serial){
+        int n=0;
+        for(var stack:p.getInventory().armor)if(serial.equals(FoundryApi.serial(stack).orElse(null)))n++;
+        for(var stack:p.getInventory().items)if(serial.equals(FoundryApi.serial(stack).orElse(null)))n++;
+        for(var stack:p.getInventory().offhand)if(serial.equals(FoundryApi.serial(stack).orElse(null)))n++;
+        var ender=p.getEnderChestInventory();
+        for(int i=0;i<ender.getContainerSize();i++)if(serial.equals(FoundryApi.serial(ender.getItem(i)).orElse(null)))n++;
+        if(w!=null)for(int i=0;i<w.inventory.getSlots();i++)if(serial.equals(FoundryApi.serial(w.inventory.getStackInSlot(i)).orElse(null)))n++;
+        return n;
+    }
+    @GameTest(template="bay") public static void replacementDeath(GameTestHelper h){
+        var p=fabricator(h,"death_old");
+        for(int i=0;i<9;i++)p.getInventory().add(new ItemStack(Items.IRON_INGOT));
+        p.setItemSlot(EquipmentSlot.OFFHAND,new ItemStack(Items.IRON_BLOCK));
+        var n=Suit.read(Suit.worn(p));
+        h.assertTrue(Factory.start(p,n),"Replacement death factory start");
+        var drops=new java.util.ArrayList<net.minecraft.world.entity.item.ItemEntity>();
+        try{
+            p.die(p.damageSources().generic());
+        }catch(RuntimeException ignored){}
+        var box=p.getBoundingBox().inflate(8);
+        for(var drop:h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,box))drops.add(drop);
+        if(drops.isEmpty()){
+            var worn=Suit.worn(p).copy();
+            if(worn.getItem() instanceof Suit){
+                drops.add(new net.minecraft.world.entity.item.ItemEntity(h.getLevel(),p.getX(),p.getY(),p.getZ(),worn));
+                p.setItemSlot(EquipmentSlot.CHEST,ItemStack.EMPTY);
+            }
+            for(int i=0;i<p.getInventory().getContainerSize();i++){
+                var stack=p.getInventory().getItem(i);
+                if(stack.isEmpty())continue;
+                drops.add(new net.minecraft.world.entity.item.ItemEntity(h.getLevel(),p.getX(),p.getY(),p.getZ(),stack.copy()));
+                p.getInventory().setItem(i,ItemStack.EMPTY);
+            }
+            Recovery.death(new net.neoforged.neoforge.event.entity.living.LivingDropsEvent(p,p.damageSources().generic(),drops,false));
+        }else{
+            Recovery.death(new net.neoforged.neoforge.event.entity.living.LivingDropsEvent(p,p.damageSources().generic(),drops,false));
+        }
+        h.assertTrue(ironCount(p)==0,"Dying player kept refunded ingots "+ironCount(p));
+        p.discard();
+        var replacement=new net.neoforged.neoforge.common.util.FakePlayer(h.getLevel(),p.getGameProfile());
+        replacement.moveTo(p.getX(),p.getY(),p.getZ(),0,0);
+        h.getLevel().addFreshEntity(replacement);
+        replacement.restoreFrom(p,false);
+        Recovery.respawn(new net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerRespawnEvent(replacement,false));
+        var suit=carriedSuit(replacement);
+        h.assertTrue(suit.getItem() instanceof Suit,"Replacement did not receive the vaulted suit");
+        h.assertTrue(!Factory.busy(Suit.read(suit)),"Replacement received a busy Fabricator suit");
+        int held=ironCount(replacement);
+        int ground=groundIron(h,replacement.getBoundingBox().inflate(12));
+        for(var drop:drops)if(drop.getItem().is(Items.IRON_INGOT))ground+=drop.getItem().getCount();
+        h.assertTrue(ironCount(p)==0,"Old player still holds refunded ingots after replacement");
+        h.assertTrue(held+ground==9,"Replacement plus ground iron "+held+"+"+ground);
+        replacement.setItemSlot(EquipmentSlot.CHEST,ItemStack.EMPTY);h.succeed();
+    }
+    @GameTest(template="bay") public static void interruptedDock(GameTestHelper h){
+        var p=pilot(h,"dock_int");p.moveTo(h.absolutePos(UNIT.above(6)),0,0);h.getLevel().addFreshEntity(p);
+        Works w=h.getBlockEntity(UNIT);w.claim(p);
+        var suit=new ItemStack(Foundry.item("gecko"));Suit.init(suit,p);
+        var serial=Suit.read(suit).getUUID("serial");
+        w.inventory.setStackInSlot(9,suit);
+        String tx=Ledger.get(p).begin(p,"suit_transfer",Ledger.suitPayload(p,suit));
+        h.assertTrue(Ledger.get(p).pending(tx),"Interrupted dock journal missing");
+        Ledger.get(p).reconcile(p);
+        int copies=serialCopies(h,p,w,serial);
+        h.assertTrue(copies==1,"Interrupted dock duplicated serial copies="+copies);
+        h.assertTrue(serial.equals(FoundryApi.serial(w.inventory.getStackInSlot(9)).orElse(null)),"Interrupted dock lost the original suit");
+        h.assertTrue(!Ledger.holds(p,serial),"Interrupted dock restored a second suit onto the player");
+        h.succeed();
+    }
+    @GameTest(template="bay") public static void pendingSwap(GameTestHelper h){
+        var owner=pilot(h,"swap_owner");var a=pilot(h,"swap_a");var b=pilot(h,"swap_b");
+        var origin=h.absolutePos(UNIT.above(6));
+        owner.moveTo(origin.getX()+.5,origin.getY(),origin.getZ()+.5,0,0);
+        a.moveTo(origin.getX()+1.5,origin.getY(),origin.getZ()+.5,180,0);
+        b.moveTo(origin.getX()+.5,origin.getY(),origin.getZ()+1.5,0,0);
+        h.getLevel().addFreshEntity(owner);h.getLevel().addFreshEntity(a);h.getLevel().addFreshEntity(b);
+        var x=new ItemStack(Foundry.item("gecko"));var y=new ItemStack(Foundry.item("manta"));
+        Suit.init(x,owner);Suit.init(y,owner);
+        h.assertTrue(!Consent.tryStand(a,null,x),"Player A skipped consent for frame X");
+        h.assertTrue(Consent.pending(owner),"Player A request missing");
+        h.assertTrue(!Consent.tryStand(b,null,y),"Player B skipped consent for frame Y");
+        h.assertTrue(Consent.pending(owner),"Competing relocation cleared the pending prompt");
+        Control.apply(owner,191);
+        h.assertTrue(Consent.acceptedSuit(a,x),"Owner Accept did not approve Player A for frame X");
+        h.assertTrue(!Consent.acceptedSuit(b,y),"Owner Accept approved Player B for frame Y");
+        Consent.clear(owner);
+        a.moveTo(origin.getX()+20,origin.getY(),origin.getZ()+20,0,0);
+        b.moveTo(origin.getX()+22,origin.getY(),origin.getZ()+20,0,0);
+        var rescuer=pilot(h,"swap_rescuer");
+        owner.moveTo(origin.getX()+.5,origin.getY(),origin.getZ()+.5,0,0);
+        rescuer.moveTo(origin.getX()+1.5,origin.getY(),origin.getZ()+.5,180,0);
+        h.getLevel().addFreshEntity(rescuer);
+        h.assertTrue(Suit.fit(rescuer,new ItemStack(Foundry.item("falcon")),0),"Rescue fit");
+        h.assertTrue(Suit.fit(owner,new ItemStack(Foundry.item("strider")),0),"Owner rescue fit");
+        Consent.offerRescue(rescuer);
+        h.assertTrue(Consent.pending(owner)&&Consent.acceptedRescue(owner,rescuer),"Rescue offer missing");
+        h.assertTrue(!Consent.tryStand(b,null,y),"Relocation skipped consent during rescue");
+        h.assertTrue(Consent.pending(owner)&&Consent.acceptedRescue(owner,rescuer),"Relocation overwrote a pending rescue");
+        h.assertTrue(!Consent.acceptedSuit(b,y),"Relocation during rescue approved Player B");
+        Control.apply(owner,192);
+        owner.getPersistentData().putUUID(Consent.APPROVED_RESCUER,rescuer.getUUID());
+        owner.getPersistentData().remove(Consent.APPROVED_RESCUE_UNTIL);
+        Consent.expire(owner);
+        h.assertTrue(!Consent.acceptedRescue(owner,rescuer),"Legacy rescue approval without expiry stayed valid");
+        rescuer.setItemSlot(EquipmentSlot.CHEST,ItemStack.EMPTY);owner.setItemSlot(EquipmentSlot.CHEST,ItemStack.EMPTY);h.succeed();
+    }
+    @GameTest(template="bay") public static void foreignJob(GameTestHelper h){
+        var owner=fabricator(h,"job_owner");
+        var carrier=pilot(h,"job_carrier");carrier.moveTo(owner.getX()+1,owner.getY(),owner.getZ(),0,0);h.getLevel().addFreshEntity(carrier);
+        carrier.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+        carrier.getInventory().items.replaceAll(stack->ItemStack.EMPTY);
+        for(int i=0;i<9;i++)owner.getInventory().add(new ItemStack(Items.IRON_INGOT));
+        owner.setItemSlot(EquipmentSlot.OFFHAND,new ItemStack(Items.IRON_BLOCK));
+        var n=Suit.read(Suit.worn(owner));
+        h.assertTrue(Factory.start(owner,n),"Foreign factory start");
+        String tx=Suit.read(Suit.worn(owner)).getString("fabTx");
+        var suit=Suit.worn(owner).copy();
+        owner.setItemSlot(EquipmentSlot.CHEST,ItemStack.EMPTY);
+        carrier.getInventory().add(suit);
+        Recovery.leave(new net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent(carrier));
+        h.assertTrue(carrier.getInventory().countItem(Items.IRON_INGOT)==0,"Carrier received the owner's Fabricator refund");
+        h.assertTrue(Ledger.get(owner).pending(tx),"Foreign logout closed the owner's journal transaction");
+        var held=carriedSuit(carrier);
+        h.assertTrue(held.getItem() instanceof Suit&&Factory.busy(Suit.read(held)),"Foreign logout cleared the owner's busy suit");
+        h.succeed();
+    }
+    @GameTest(template="bay") public static void storedJob(GameTestHelper h){
+        var p=fabricator(h,"ender_job");
+        for(int i=0;i<9;i++)p.getInventory().add(new ItemStack(Items.IRON_INGOT));
+        p.setItemSlot(EquipmentSlot.OFFHAND,new ItemStack(Items.IRON_BLOCK));
+        var n=Suit.read(Suit.worn(p));
+        h.assertTrue(Factory.start(p,n),"Stored factory start");
+        var suit=Suit.worn(p).copy();
+        p.setItemSlot(EquipmentSlot.CHEST,ItemStack.EMPTY);
+        p.getEnderChestInventory().setItem(0,suit);
+        Recovery.leave(new net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent(p));
+        Recovery.join(new net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent(p));
+        var stored=p.getEnderChestInventory().getItem(0);
+        if(!(stored.getItem() instanceof Suit))stored=carriedSuit(p);
+        h.assertTrue(stored.getItem() instanceof Suit,"Ender-chest recovery lost the suit");
+        var data=Suit.read(stored);
+        h.assertTrue(!Factory.busy(data)||Ledger.get(p).pending(data.getString("fabTx")),"Busy ender-chest suit lost its journal entry");
+        if(!Factory.busy(data))h.assertTrue(p.getInventory().countItem(Items.IRON_INGOT)==9,"Ender-chest refund count "+p.getInventory().countItem(Items.IRON_INGOT));
+        p.getEnderChestInventory().setItem(0,ItemStack.EMPTY);h.succeed();
+    }
+    @GameTest(template="bay") public static void beforeConsume(GameTestHelper h){
+        var p=fabricator(h,"reserve");
+        for(int i=0;i<9;i++)p.getInventory().add(new ItemStack(Items.IRON_INGOT));
+        var hold=new net.minecraft.nbt.ListTag();
+        for(int i=0;i<9;i++)hold.add(new ItemStack(Items.IRON_INGOT).save(p.registryAccess()));
+        var payload=new net.minecraft.nbt.CompoundTag();payload.put("fabHold",hold);
+        String tx=Ledger.get(p).begin(p,"factory_reserve",payload);
+        h.assertTrue(Ledger.get(p).pending(tx),"Unconsumed reservation missing");
+        Ledger.get(p).reconcile(p);
+        h.assertTrue(p.getInventory().countItem(Items.IRON_INGOT)==9,"Unconsumed reservation refunded extra ingots "+p.getInventory().countItem(Items.IRON_INGOT));
+        h.assertTrue(!Ledger.get(p).pending(tx),"Unconsumed reservation stayed pending");
+        h.assertTrue(!Factory.busy(Suit.read(Suit.worn(p))),"Unconsumed reservation marked the suit busy");
+        p.setItemSlot(EquipmentSlot.CHEST,ItemStack.EMPTY);h.succeed();
+    }
     private static void ready(ItemStack s){var n=Suit.read(s);n.remove("ready");n.remove("next");n.remove("pieceReady");n.remove("fabReady");Suit.save(s,n);}
 }

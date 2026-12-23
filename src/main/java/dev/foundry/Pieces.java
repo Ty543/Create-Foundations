@@ -7,6 +7,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
+import java.util.List;
 import java.util.UUID;
 
 /** Server-authoritative Omni detachable piece dispatch, stationing and recall. */
@@ -175,26 +176,38 @@ final class Pieces {
         double radius=part>=6?1.8:1.3;
         return p.position().add(Math.cos(angle)*radius,.35+(part%3)*.25,Math.sin(angle)*radius);
     }
-    static void recover(ServerPlayer p){
+    static void recover(ServerPlayer p){recover(p,null);}
+    static void recover(ServerPlayer p,List<ItemStack> sink){
         var worn=Suit.worn(p);
-        if(worn.getItem() instanceof Suit)recoverWorn(p,worn);
+        if(worn.getItem() instanceof Suit)recoverWorn(p,worn,sink);
         else purge(p);
-        for(var stack:p.getInventory().armor)if(stack!=worn)recoverStack(p,stack);
-        for(var stack:p.getInventory().items)recoverStack(p,stack);
-        for(var stack:p.getInventory().offhand)recoverStack(p,stack);
+        for(var stack:p.getInventory().armor)if(stack!=worn)recoverStack(p,stack,sink);
+        for(var stack:p.getInventory().items)recoverStack(p,stack,sink);
+        for(var stack:p.getInventory().offhand)recoverStack(p,stack,sink);
+        var ender=p.getEnderChestInventory();
+        for(int i=0;i<ender.getContainerSize();i++)recoverStack(p,ender.getItem(i),sink);
     }
-    static void recoverWorn(ServerPlayer p,ItemStack stack){
+    static void recoverWorn(ServerPlayer p,ItemStack stack){recoverWorn(p,stack,null);}
+    static void recoverWorn(ServerPlayer p,ItemStack stack,List<ItemStack> sink){
         if(!(stack.getItem() instanceof Suit))return;
         var n=Suit.read(stack);
         if(deployed(n)>0){recallAll(p,n);Suit.save(stack,n);}
-        if(Factory.busy(n)||n.contains("fabHold")||n.contains("fabTx")){Factory.restore(p,n);Factory.clear(n);Suit.save(stack,n);}
+        recoverFactory(p,stack,n,sink);
     }
-    static void recoverStack(ServerPlayer p,ItemStack stack){
+    static void recoverStack(ServerPlayer p,ItemStack stack){recoverStack(p,stack,null);}
+    static void recoverStack(ServerPlayer p,ItemStack stack,List<ItemStack> sink){
         if(stack==null||!(stack.getItem() instanceof Suit))return;
         var n=Suit.read(stack);
         boolean changed=false;
         for(int i=0;i<8;i++)if(detached(n,i)){restore(n,i,n.getCompound("piece"+i));clear(n,i);changed=true;}
-        if(Factory.busy(n)||n.contains("fabHold")||n.contains("fabTx")){Factory.restore(p,n);Factory.clear(n);changed=true;}
+        if(recoverFactory(p,stack,n,sink))changed=true;
+        else if(changed)Suit.save(stack,n);
         if(changed)Suit.save(stack,n);
+    }
+    static boolean recoverFactory(ServerPlayer p,ItemStack stack,CompoundTag n,List<ItemStack> sink){
+        if(!(Factory.busy(n)||n.contains("fabHold")||n.contains("fabTx")))return false;
+        if(!Factory.ownsJob(p,n,n.contains("fabTx")?n.getString("fabTx"):null))return false;
+        Factory.restore(p,n,sink);Factory.clear(n);Suit.save(stack,n);
+        return true;
     }
 }

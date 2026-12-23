@@ -39,7 +39,7 @@ public final class Operations {
             var n=Suit.read(stack);
             if(p.isShiftKeyDown()){
                 if(p.getInventory().getFreeSlot()<0)return;
-                String tx=Ledger.get(p).begin(p,"suit_transfer",Ledger.suitPayload(p,stack));
+                String tx=Ledger.get(p).begin(p,"suit_transfer",Ledger.suitPayload(p,stack,p.level().dimension().location().toString(),a.blockPosition(),0));
                 a.setItemSlot(EquipmentSlot.CHEST,ItemStack.EMPTY);a.discard();
                 if(!p.getInventory().add(stack)){Recovery.get(p).store(p,stack);Ledger.get(p).rollback(tx);return;}
                 Ledger.get(p).commit(tx);return;

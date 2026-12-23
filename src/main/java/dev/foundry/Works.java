@@ -187,6 +187,10 @@ public class Works extends KineticBlockEntity {
         }
         setChanged();sendData();
     }
+    @Override public void setLevel(net.minecraft.world.level.Level level){super.setLevel(level);SuitStores.track(this);}
+    @Override public void onLoad(){super.onLoad();SuitStores.track(this);}
+    @Override public void invalidate(){SuitStores.untrack(this);super.invalidate();}
+    @Override public void onChunkUnloaded(){SuitStores.untrack(this);super.onChunkUnloaded();}
     @Override public void destroy(){
         if(level!=null&&!level.isClientSide)for(int i=0;i<=OUTPUT;i++)net.minecraft.world.Containers.dropItemStack(level,worldPosition.getX()+.5,worldPosition.getY()+1,worldPosition.getZ()+.5,inventory.extractItem(i,64,false));
         super.destroy();

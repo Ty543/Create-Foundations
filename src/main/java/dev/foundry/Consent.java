@@ -32,12 +32,9 @@ final class Consent {
         if(target==null){Suit.message(rescuer,"No nearby pilot");return;}
         if(target.isPassenger()||rescuer.isVehicle()){Suit.message(rescuer,"Finish the current ride first");return;}
         expire(target);
-        if(pending(target)){
-            UUID current=pendingActor(target.getPersistentData());
-            if(current!=null&&!current.equals(rescuer.getUUID())){
-                Suit.message(rescuer,"That pilot already has a pending request");
-                return;
-            }
+        if(blockedByPending(target,rescuer.getUUID(),"rescue",null)){
+            Suit.message(rescuer,"That pilot already has a pending request");
+            return;
         }
         writePending(target,rescuer.getUUID(),"rescue",null,world.getGameTime()+WINDOW);
         target.sendSystemMessage(Component.literal(rescuer.getScoreboardName()+" offers transport. Accept within 15 seconds, or deny."));
@@ -54,7 +51,13 @@ final class Consent {
             Suit.message(actor,"Suit owner must consent while online");
             return false;
         }
-        writePending(target,actor.getUUID(),kind,n.hasUUID("serial")?n.getUUID("serial"):null,actor.serverLevel().getGameTime()+WINDOW);
+        expire(target);
+        UUID serial=n.hasUUID("serial")?n.getUUID("serial"):null;
+        if(blockedByPending(target,actor.getUUID(),kind,serial)){
+            Suit.message(actor,target.getScoreboardName()+" already has a pending request");
+            return false;
+        }
+        writePending(target,actor.getUUID(),kind,serial,actor.serverLevel().getGameTime()+WINDOW);
         target.sendSystemMessage(Component.literal(actor.getScoreboardName()+" asks to relocate your frame. Accept within 15 seconds, or deny."));
         Suit.message(target,"Relocation request from "+actor.getScoreboardName()+" — Accept or Deny");
         Suit.message(actor,"Waiting for "+target.getScoreboardName()+" to consent");
@@ -172,7 +175,7 @@ final class Consent {
             data.remove("foundry_relocator");data.remove("foundry_relocate_until");
             if(!pending(player))data.remove(SUIT);
         }
-        if(approvedRescueUntil(data)>0&&now>approvedRescueUntil(data)){
+        if(data.hasUUID(APPROVED_RESCUER)&&(approvedRescueUntil(data)<=0||now>approvedRescueUntil(data))){
             data.remove(APPROVED_RESCUER);data.remove(APPROVED_RESCUE_UNTIL);
         }
     }
@@ -184,6 +187,17 @@ final class Consent {
         if(Suit.allowed(stack,actor)||acceptedSuit(actor,stack))return true;
         requestSuit(actor,stack,"suit");
         return false;
+    }
+    static boolean blockedByPending(ServerPlayer owner,UUID actor,String kind,UUID serial){
+        if(owner==null||!pending(owner))return false;
+        var data=owner.getPersistentData();
+        UUID current=pendingActor(data);
+        String pending=pendingKind(data);
+        UUID pendingSuit=data.hasUUID(PENDING_SUIT)?data.getUUID(PENDING_SUIT):null;
+        if(current==null)return false;
+        if(actor!=null&&current.equals(actor)&&pending!=null&&pending.equals(kind)
+            &&((serial==null&&pendingSuit==null)||(serial!=null&&serial.equals(pendingSuit))))return false;
+        return true;
     }
     static void writePending(ServerPlayer target,UUID from,String kind,UUID serial,long until){
         var data=target.getPersistentData();
@@ -256,7 +270,8 @@ final class Consent {
         return null;
     }
     static long approvedRescueUntil(CompoundTag data){
-        if(data.contains(APPROVED_RESCUE_UNTIL))return data.getLong(APPROVED_RESCUE_UNTIL);
-        return data.hasUUID(APPROVED_RESCUER)?Long.MAX_VALUE:0;
+        if(!data.contains(APPROVED_RESCUE_UNTIL))return 0;
+        long until=data.getLong(APPROVED_RESCUE_UNTIL);
+        return until>0?until:0;
     }
 }
