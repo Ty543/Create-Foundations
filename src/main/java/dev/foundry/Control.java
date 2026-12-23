@@ -138,7 +138,8 @@ public record Control(int action) implements CustomPacketPayload {
                 Suit.message(p,new String[]{"Cruise","Hover","Glide"}[mode]);
             }else{
                 String key=n.contains("shell")?"reserve":"energy";
-                if(!n.getBoolean("on")||n.getInt(key)<180||p.onGround()||p.isInWater()||n.getLong("roll")>now-25){
+                long rolled=n.getLong("roll");
+                if(!n.getBoolean("on")||n.getInt(key)<180||p.onGround()||p.isInWater()||(rolled>0&&rolled>now-25)){
                     Suit.message(p,"Roll requires active airborne drive and 180 FE");return;
                 }
                 var side=p.getLookAngle().cross(new Vec3(0,1,0)).normalize();

@@ -245,13 +245,16 @@ public class FoundryTests {
         });
     }
     @GameTest(template="bay") public static void flightModes(GameTestHelper h){
-        var p=pilot(h,"glider");p.moveTo(h.absolutePos(UNIT.above(6)),0,0);
+        var p=pilot(h,"glider");var air=h.absolutePos(UNIT.above(8));
+        p.moveTo(air,0,0);h.getLevel().addFreshEntity(p);p.setOnGround(false);
         var frame=new ItemStack(Foundry.item("falcon"));Suit.fit(p,frame,0);
         ready(frame);Control.apply(p,84);var t=Suit.read(frame);Operations.operate(p,t,5,41);
         h.assertTrue(t.getInt("flight")==1&&Math.abs(p.getDeltaMovement().y)<.01,"Failed to hold altitude");
         ready(frame);Control.apply(p,84);t=Suit.read(frame);Operations.operate(p,t,5,42);
         h.assertTrue(t.getInt("flight")==2&&p.getDeltaMovement().y<0&&p.getDeltaMovement().horizontalDistance()>.1,"No glide");
+        p.moveTo(air,0,0);p.setOnGround(false);p.setDeltaMovement(0,0,0);
         ready(frame);Control.apply(p,0);int charge=Suit.read(frame).getInt("energy");
+        h.assertTrue(!p.onGround()&&Suit.read(frame).getBoolean("on"),"Roll setup lost airborne drive");
         ready(frame);Control.apply(p,85);ready(frame);Control.apply(p,85);
         h.assertTrue(Suit.read(frame).getInt("energy")==charge-180,"Airborne roll cooldown or energy");
         h.succeed();

@@ -19,3 +19,4 @@ This snapshot is incomplete. Review docs/requirements.csv and docs/TESTING.md be
 * Added client motion cues for the remaining MOTION rows, then Sentinel/Aegis barriers, Wraith/Overseer stealth and survival, Architect 5×5×5 placement and Arachnid foot-contact climbing.
 * Added Titan walker physics and safer contraption docking, Fabricator mobile production, and Omni detachable piece dispatch with recall.
 * Added rescue consent, UUID ownership isolation, station contention claims, a crash-safe transaction journal, and optional JEI/CC/Jade/pack guards.
+* Milestone 4 audited packaged resources, repaired tag-based bill export, added the maintenance-bay Ponder lesson, recorded 482 matrix rows with 0 Open, and verified 39 GameTests on the base and `-PwithTools -PwithFlight` packaged profiles.
