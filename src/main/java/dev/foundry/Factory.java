@@ -54,6 +54,7 @@ final class Factory {
         }
         var payload=new CompoundTag();payload.put("fabHold",hold);payload.put("fabOut",out);
         if(!remain.isEmpty())payload.put("fabRemain",remain);
+        if(n.hasUUID("serial"))payload.putUUID("suitSerial",n.getUUID("serial"));
         String tx=Ledger.get(p).begin(p,"factory_reserve",payload);
         if(!consume(p,match.taken)){
             Ledger.get(p).rollback(tx);
