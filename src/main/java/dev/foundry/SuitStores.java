@@ -1,5 +1,6 @@
 package dev.foundry;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
@@ -7,6 +8,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.BundleContents;
+import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.AABB;
 import java.util.Set;
@@ -15,6 +18,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /** Loaded suit-storing block entities used to prevent duplicate restores. */
 final class SuitStores {
+    enum SourceState { FOUND, ABSENT, UNLOADED }
     static final Set<Works> WORKS=ConcurrentHashMap.newKeySet();
     static final Set<Depot> DEPOTS=ConcurrentHashMap.newKeySet();
     static void track(Works works){
@@ -51,24 +55,28 @@ final class SuitStores {
         return false;
     }
     static boolean sourceHolds(MinecraftServer server,String dim,long pos,int slot,UUID serial){
-        if(server==null||serial==null||dim==null||dim.isEmpty())return false;
+        return sourceState(server,dim,pos,slot,serial)==SourceState.FOUND;
+    }
+    static SourceState sourceState(MinecraftServer server,String dim,long pos,int slot,UUID serial){
+        if(server==null||serial==null||dim==null||dim.isEmpty())return SourceState.ABSENT;
         ResourceLocation id=ResourceLocation.tryParse(dim);
-        if(id==null)return false;
+        if(id==null)return SourceState.ABSENT;
         ServerLevel level=server.getLevel(ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION,id));
-        if(level==null)return false;
         BlockPos block=BlockPos.of(pos);
-        if(!level.hasChunkAt(block))return false;
+        if(level==null||!level.hasChunkAt(block))return SourceState.UNLOADED;
         BlockEntity be=level.getBlockEntity(block);
         if(be instanceof Works works){
-            if(slot>=0&&slot<works.inventory.getSlots())return serial.equals(FoundryApi.serial(works.inventory.getStackInSlot(slot)).orElse(null));
-            return handlerHolds(works.inventory,serial);
+            if(slot>=0&&slot<works.inventory.getSlots())
+                return serial.equals(FoundryApi.serial(works.inventory.getStackInSlot(slot)).orElse(null))?SourceState.FOUND:SourceState.ABSENT;
+            return handlerHolds(works.inventory,serial)?SourceState.FOUND:SourceState.ABSENT;
         }
         if(be instanceof Depot depot){
-            if(slot>=0&&slot<depot.rack.getSlots()&&serial.equals(FoundryApi.serial(depot.rack.getStackInSlot(slot)).orElse(null)))return true;
+            if(slot>=0&&slot<depot.rack.getSlots()&&serial.equals(FoundryApi.serial(depot.rack.getStackInSlot(slot)).orElse(null)))return SourceState.FOUND;
             var stand=depot.display();
-            return stand!=null&&serial.equals(FoundryApi.serial(Suit.worn(stand)).orElse(null));
+            if(stand!=null&&serial.equals(FoundryApi.serial(Suit.worn(stand)).orElse(null)))return SourceState.FOUND;
+            return SourceState.ABSENT;
         }
-        return nearbyStandHolds(level,new AABB(block).inflate(2),serial);
+        return nearbyStandHolds(level,new AABB(block).inflate(2),serial)?SourceState.FOUND:SourceState.ABSENT;
     }
     static boolean nearbyStandHolds(ServerLevel level,AABB bounds,UUID serial){
         if(level==null||bounds==null)return false;
@@ -82,7 +90,8 @@ final class SuitStores {
             if(stackHasTx(Suit.worn(stand),txId))return true;
         return false;
     }
-    static boolean busyTxExists(MinecraftServer server,String txId){
+    static boolean busyTxExists(MinecraftServer server,String txId){return txExists(server,txId);}
+    static boolean txExists(MinecraftServer server,String txId){
         if(server==null||txId==null||txId.isEmpty())return false;
         for(var player:server.getPlayerList().getPlayers())if(playerHasTx(player,txId))return true;
         for(var level:server.getAllLevels()){
@@ -106,8 +115,12 @@ final class SuitStores {
     static boolean holdsAnywhere(ServerPlayer player,UUID serial){
         if(player==null||serial==null)return false;
         if(Ledger.holds(player,serial))return true;
+        if(stackHoldsSerial(Suit.worn(player),serial))return true;
+        for(var stack:player.getInventory().armor)if(nestedHoldsSerial(stack,serial))return true;
+        for(var stack:player.getInventory().items)if(nestedHoldsSerial(stack,serial))return true;
+        for(var stack:player.getInventory().offhand)if(nestedHoldsSerial(stack,serial))return true;
         var ender=player.getEnderChestInventory();
-        for(int i=0;i<ender.getContainerSize();i++)if(serial.equals(FoundryApi.serial(ender.getItem(i)).orElse(null)))return true;
+        for(int i=0;i<ender.getContainerSize();i++)if(nestedHoldsSerial(ender.getItem(i),serial))return true;
         return false;
     }
     static boolean playerHasTx(ServerPlayer player,String txId){
@@ -120,15 +133,42 @@ final class SuitStores {
         for(int i=0;i<ender.getContainerSize();i++)if(stackHasTx(ender.getItem(i),txId))return true;
         return false;
     }
+    static boolean stackHoldsSerial(ItemStack stack,UUID serial){
+        if(stack==null||stack.isEmpty()||serial==null)return false;
+        if(serial.equals(FoundryApi.serial(stack).orElse(null)))return true;
+        return nestedHoldsSerial(stack,serial);
+    }
+    static boolean nestedHoldsSerial(ItemStack stack,UUID serial){
+        if(stack==null||stack.isEmpty()||serial==null)return false;
+        ItemContainerContents container=stack.get(DataComponents.CONTAINER);
+        if(container!=null){
+            for(var inner:container.nonEmptyItems())if(stackHoldsSerial(inner,serial))return true;
+        }
+        BundleContents bundle=stack.get(DataComponents.BUNDLE_CONTENTS);
+        if(bundle!=null){
+            for(var inner:bundle.items())if(stackHoldsSerial(inner,serial))return true;
+        }
+        return false;
+    }
     static boolean stackHasTx(ItemStack stack,String txId){
-        if(stack==null||!(stack.getItem() instanceof Suit))return false;
-        var n=Suit.read(stack);
-        if(!Factory.busy(n)&&!n.contains("fabHold")&&!n.contains("fabTx"))return false;
-        return txId.equals(n.getString("fabTx"));
+        if(stack==null||stack.isEmpty()||txId==null||txId.isEmpty())return false;
+        if(stack.getItem() instanceof Suit){
+            var n=Suit.read(stack);
+            if((Factory.busy(n)||n.contains("fabHold")||n.contains("fabTx"))&&txId.equals(n.getString("fabTx")))return true;
+        }
+        ItemContainerContents container=stack.get(DataComponents.CONTAINER);
+        if(container!=null){
+            for(var inner:container.nonEmptyItems())if(stackHasTx(inner,txId))return true;
+        }
+        BundleContents bundle=stack.get(DataComponents.BUNDLE_CONTENTS);
+        if(bundle!=null){
+            for(var inner:bundle.items())if(stackHasTx(inner,txId))return true;
+        }
+        return false;
     }
     static boolean handlerHolds(net.neoforged.neoforge.items.ItemStackHandler handler,UUID serial){
         if(handler==null)return false;
-        for(int i=0;i<handler.getSlots();i++)if(serial.equals(FoundryApi.serial(handler.getStackInSlot(i)).orElse(null)))return true;
+        for(int i=0;i<handler.getSlots();i++)if(stackHoldsSerial(handler.getStackInSlot(i),serial))return true;
         return false;
     }
     static boolean handlerHasTx(net.neoforged.neoforge.items.ItemStackHandler handler,String txId){

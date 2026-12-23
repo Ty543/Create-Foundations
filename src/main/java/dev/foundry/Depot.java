@@ -26,7 +26,18 @@ final class Depot extends BlockEntity {
             return stack.getItem() instanceof Suit && !Suit.read(stack).contains("shell");
         }
         protected void onContentsChanged(int i){setChanged();}
+        @Override public ItemStack extractItem(int slot,int amount,boolean simulate){
+            ItemStack extracted=super.extractItem(slot,amount,simulate);
+            if(!simulate)notifyExtractedSuit(slot,extracted);
+            return extracted;
+        }
     };
+    void notifyExtractedSuit(int slot,ItemStack extracted){
+        if(extracted==null||extracted.isEmpty()||!(extracted.getItem() instanceof Suit))return;
+        var n=Suit.read(extracted);
+        if(!n.hasUUID("serial")||level==null||level.isClientSide||!(level instanceof net.minecraft.server.level.ServerLevel serverLevel))return;
+        Ledger.get(serverLevel.getServer()).cancelSourceTransfer(serverLevel,worldPosition,slot,n.getUUID("serial"));
+    }
     Depot(BlockPos pos,BlockState state){
         super(Foundry.DEPOT.get(),pos,state);kind=TYPES.indexOf(((Unit)state.getBlock()).role);
     }

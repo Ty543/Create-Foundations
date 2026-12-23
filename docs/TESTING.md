@@ -76,6 +76,11 @@ Run the commands in the README from the project root with a JDK 21. GameTest run
 | foreignJob | Log out a carrier holding another pilot's busy Fabricator suit without refunding the carrier or closing the owner's journal |
 | storedJob | Store a busy Fabricator suit in the ender chest, log out and back in, and keep the job refundable or still journaled |
 | beforeConsume | Replay an unconsumed Fabricator reservation and close it without refunding extra ingots |
+| remoteUnload | Leave a source-aware dock transfer pending while the remote gantry chunk unloads, reconcile without duplicating the suit, then reload the chunk |
+| exportedDock | Extract a docked suit through controller automation during a pending transfer and reconcile without restoring a second copy |
+| otherVault | Store a transferred suit in the owner's recovery vault, reconcile the mover, and retrieve exactly one serial for the owner |
+| storedContainers | Keep a busy Fabricator journal pending while the suit sits in a chest, hopper, shulker box, nested container, bundle or offline carrier inventory |
+| legacyForeign | Refuse to clear or refund a foreign legacy Fabricator job when reconciling an empty or genuine reservation |
 
 The suite calls internal actions with fake players and clears cooldowns when testing a sequence. It does not simulate every input, a real player's travel, shell ability behavior, packet latency, or two networked clients. The machine reload test is an in-memory serialization round trip. The active-system smoke test does not validate each environmental effect. The resource audit checks JSON parsing, internal ingredient references and cycles, geometry counts and dimensions, names, file signatures and packaged bytes. It cannot establish survival balance, visual fit, audio quality or that every external ingredient is accessible.
 
@@ -203,5 +208,23 @@ This checkpoint was recorded on 23 December 2026 from `cursor/fix-round3-audit-b
 Archive SHA-256: `ff06fb5b332c7d05d194cd185a541d0f1128f10a87bdb373fc8ce488bf5ff485`. Archive size: 1,354,135 bytes.
 
 The six new GameTests cover replacement-player death refunds, interrupted dock journal replay, competing relocation and rescue prompts, foreign Fabricator carriers, ender-chest Fabricator jobs, and unconsumed reservation replay. Death recovery vaults Fabricator refunds for the replacement player. Interrupted suit transfers restore a copy only when the serial is gone from players, ender chests, loaded docks, lockers and hangars. Consent rejects a second pending prompt. Fabricator refunds stay with the job owner. Busy suits in ender chests or other loaded stores keep their journal entries. Ledger flush failures are logged.
+
+Live client review of consent, two networked clients and the exact Gears & Footsteps pack export remain outstanding.
+
+## Round-4 audit packaged checkpoint
+
+This checkpoint was recorded on 23 December 2026 from `cursor/round4-bugfixes-4412` after the independent Codex CLI re-test of `078d4ec`. Java 21 ran the five required commands. Every required GameTest suite discovered 59 tests and reported `All 59 required tests passed`.
+
+| Command | Result |
+|---|---|
+| `./gradlew build` | BUILD SUCCESSFUL |
+| `python3 tools/audit.py build/libs/create_foundry-1.21.1-0.1.0-dev.jar` | 11 service lessons, 482 acceptance records, packaged resources match, 60 recipes, 30 rigs, 435 localization keys |
+| `./gradlew runGameTestServer` | 59 tests, all passed |
+| `./gradlew runPackagedTests` | 59 tests, all passed. Archive loaded from build/installed-base/mods |
+| `./gradlew runPackagedTests -PwithTools -PwithFlight` | 59 tests, all passed. JEI, Jade, CC: Tweaked and Sable loaded |
+
+Archive SHA-256: `4954d9fda6228f61eeb0ba60d44dfb31e7bc55d3b5f7e0bc3a0e42618ea2c5c7`. Archive size: 1,362,983 bytes.
+
+The five new GameTests cover unloaded remote docks, automated dock export during a pending transfer, another player's recovery vault, busy Fabricator suits stored in unscanned containers, and foreign legacy Fabricator jobs. Unloaded source docks keep transfer journals pending. Automation extraction cancels the matching transfer. Recovery serial scans cover every vault. Active Fabricator reservations stay pending when the suit is stored outside scanned containers. Legacy refunds require job ownership and prefer an exact `fabTx` match. Repeated identical consent requests keep the original expiry. `reconcileAll` no longer applies online players twice.
 
 Live client review of consent, two networked clients and the exact Gears & Footsteps pack export remain outstanding.

@@ -57,13 +57,21 @@ public class Works extends KineticBlockEntity {
     };
     final IItemHandler automation=new RangedWrapper(inventory,0,10){
         @Override public ItemStack extractItem(int i,int amount,boolean simulate){
-            return i==OUTPUT && auto && exportable()?super.extractItem(i,amount,simulate):ItemStack.EMPTY;
+            ItemStack extracted=i==OUTPUT && auto && exportable()?super.extractItem(i,amount,simulate):ItemStack.EMPTY;
+            if(!simulate)notifyExtractedSuit(i,extracted);
+            return extracted;
         }
         @Override public ItemStack insertItem(int i,ItemStack stack,boolean simulate){
             return i==OUTPUT?stack:super.insertItem(i,stack,simulate);
         }
     };
     Works(BlockPos pos,BlockState state){super(Foundry.WORKS.get(),pos,state);}
+    void notifyExtractedSuit(int slot,ItemStack extracted){
+        if(extracted==null||extracted.isEmpty()||!(extracted.getItem() instanceof Suit))return;
+        var n=Suit.read(extracted);
+        if(!n.hasUUID("serial")||level==null||level.isClientSide||!(level instanceof net.minecraft.server.level.ServerLevel serverLevel))return;
+        Ledger.get(serverLevel.getServer()).cancelSourceTransfer(serverLevel,worldPosition,slot,n.getUUID("serial"));
+    }
     boolean claim(Player p){
         if(owner==null){owner=p.getUUID();setChanged();}
         if(p instanceof net.minecraft.server.level.ServerPlayer sp&&Access.heldByOther(this,sp))return false;

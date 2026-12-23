@@ -70,6 +70,7 @@ final class Factory {
         n.putString("fabTx",tx);
         n.putUUID("fabOwner",p.getUUID());
         Suit.save(Suit.worn(p),n);
+        Ledger.get(p).markActive(tx);
         Suit.message(p,"Fabricating "+match.result.getHoverName().getString());
         return true;
     }
@@ -230,7 +231,6 @@ final class Factory {
         if(recipe instanceof net.minecraft.world.item.crafting.ShapedRecipe shaped){
             w=Math.max(1,shaped.getWidth());h=Math.max(1,shaped.getHeight());
         }else if(taken.size()<=4){w=2;h=2;}
-        else if(taken.size()==1){w=1;h=1;}
         var cells=NonNullList.withSize(w*h,ItemStack.EMPTY);
         for(int i=0;i<Math.min(cells.size(),taken.size());i++)cells.set(i,taken.get(i));
         return CraftingInput.of(w,h,cells);
