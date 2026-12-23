@@ -46,13 +46,16 @@ final class Rig<T extends LivingEntity, M extends HumanoidModel<T>> extends Rend
             draw(pose,buf,light,getParentModel(),Catalog.get(n.getInt("form")),inner,walk,amplitude,age,1,true);
         }
         float scale=f.shell()?1.64f:f.index()==21?1.48f:1;
+        var cue=Motion.observe(pilot,f,n,walk,amplitude,age,pt,Client.LIMITED.get());
         pose.pushPose();
         long rolling=n.getLong("roll")-pilot.level().getGameTime();
         if(!Client.LIMITED.get()&&rolling>0&&rolling<=14&&n.getBoolean("on")){
             pose.translate(0,.6,0);pose.mulPose(Axis.ZP.rotationDegrees(360*(14-rolling+pt)/14));pose.translate(0,-.6,0);
         }
-        pose.translate(0,1.5f*(1-scale),0);pose.scale(scale,scale,scale);
-        draw(pose,buf,light,getParentModel(),f,n,walk,amplitude,age,Client.LIMITED.get()?1:deploy,Minecraft.getInstance().player!=null&&pilot.distanceToSqr(Minecraft.getInstance().player)>Client.DETAIL.get()*Client.DETAIL.get());
+        pose.translate(0,1.5f*(1-scale)+cue.bodyY(),0);
+        if(cue.bodyPitch()!=0)pose.mulPose(Axis.XP.rotationDegrees(cue.bodyPitch()));
+        pose.scale(scale,scale*cue.squash(),scale);
+        draw(pose,buf,light,getParentModel(),f,n,walk,amplitude,age,Client.LIMITED.get()?1:deploy,Minecraft.getInstance().player!=null&&pilot.distanceToSqr(Minecraft.getInstance().player)>Client.DETAIL.get()*Client.DETAIL.get(),cue);
         pose.popPose();
     }
     static final String[] MARKS={"","101010010000000","010111010101000","100010001010100","001001010100100",
@@ -69,10 +72,17 @@ final class Rig<T extends LivingEntity, M extends HumanoidModel<T>> extends Rend
     static final float[][] STAMP={{0,-7,-5.22f},{0,8,-3.6f},{1,7,-3.65f},{-1,7,-3.65f},{0,5,-3.3f},{0,10,-4.32f},{2,6,4.5f},{-1,0,-3.65f}};
     static final int[] ORDER={7,3,4,4,1,0,5,6};
     static void draw(PoseStack pose,MultiBufferSource buf,int light,HumanoidModel<?> model,Catalog.Form f,CompoundTag n,float walk,float amount,float age,float progress,boolean low){
+        draw(pose,buf,light,model,f,n,walk,amount,age,progress,low,Motion.NONE);
+    }
+    static void draw(PoseStack pose,MultiBufferSource buf,int light,HumanoidModel<?> model,Catalog.Form f,CompoundTag n,float walk,float amount,float age,float progress,boolean low,Motion.Cue cue){
         boolean active=n.getBoolean("on");
         if(Client.LIMITED.get()){age=0;amount=0;}
+        float deploy=progress;
+        if(cue.retract()>0)deploy=1-cue.retract();
+        if(cue.eject()>0)deploy=1-cue.eject()*.85f;
+        if(cue.packed()>0)deploy=1-cue.packed()*.7f;
         for(int slot=0;slot<8;slot++){
-            float phase=Mth.clamp(progress*9-ORDER[slot],0,1);
+            float phase=Mth.clamp(deploy*9-ORDER[slot],0,1);
             if(phase==0)continue;
             var type=Operations.part(n,f,slot);
             var texture=Foundry.id("textures/suit/"+type.id()+".png");
@@ -80,7 +90,8 @@ final class Rig<T extends LivingEntity, M extends HumanoidModel<T>> extends Rend
             int tint=paint==0?0xffffffff:0xff000000|Catalog.get(paint-1).color();
             if(n.getInt(Catalog.PARTS.get(slot))>50)tint=0xff984f3a;
             if(f.index()==3&&active&&n.getBoolean("camo"))tint=0xff768b67;
-            var buffer=buf.getBuffer(RenderType.entityCutoutNoCull(texture));
+            tint=Motion.tint(tint,cue,age);
+            var buffer=buf.getBuffer(cue.alpha()<0.98f?RenderType.entityTranslucent(texture):RenderType.entityCutoutNoCull(texture));
             for(var b:parts.computeIfAbsent(type.index(),Rig::load)){
                 if(b.slot!=slot||low&&slot==6)continue;
                 pose.pushPose();
@@ -96,37 +107,67 @@ final class Rig<T extends LivingEntity, M extends HumanoidModel<T>> extends Rend
                 float side=b.name.contains("left")?1:-1;
                 float open=1-phase;
                 if(open>0)pose.translate(slot==0?0:side*open*.55f,-open*.45f,open*.4f);
+                if(cue.eject()>0)pose.translate(side*cue.eject()*.42f,cue.eject()*.18f,-cue.eject()*.28f);
+                if(cue.refit()>0)pose.translate(side*cue.refit()*.08f,cue.refit()*.05f,0);
+                if(cue.repair()>0||cue.reform()>0)pose.translate(0,(cue.repair()+cue.reform())*.02f*Mth.sin(age*.4f+slot),0);
+                if(cue.idle()>0&&(b.socket.equals("body")||b.socket.equals("head")))pose.translate(0,Mth.sin(age*.09f)*.008f,0);
+                if(cue.jump()>0&&b.socket.contains("leg"))pose.translate(0,cue.jump()*.04f,0);
+                if(cue.fall()>0&&b.socket.contains("arm"))pose.translate(side*cue.fall()*.05f,0,0);
+                if(cue.land()>0&&b.socket.contains("leg"))pose.translate(0,-cue.land()*.03f,0);
+                if(cue.hover()>0)pose.translate(0,Mth.sin(age*.16f)*.01f,0);
+                if(cue.flight()>0&&b.socket.equals("body"))pose.translate(0,0,-.03f);
+                if(cue.climb()>0&&(b.socket.contains("arm")||b.name.startsWith("claw")))pose.translate(0,cue.climb()*.04f,-cue.climb()*.05f);
+                if(cue.exit()>0&&b.name.startsWith("hatch"))pose.translate(0,0,cue.exit()*.08f);
+                if(cue.dock()>0)pose.translate(0,-cue.dock()*.03f,cue.dock()*.02f);
                 float x=b.point[0]/16,y=b.point[1]/16,z=b.point[2]/16;
                 pose.translate(x,y,z);
                 float rx=b.angles[0],ry=b.angles[1],rz=b.angles[2];
-                if(b.name.startsWith("wing"))rz+=side*(active?Mth.sin(age*.19f)*7:67);
-                if(b.name.startsWith("hatch")&&n.getBoolean("open"))ry+=105*side;
+                if(b.name.startsWith("wing")){
+                    if(cue.fins()>0){ry+=side*(18+Mth.sin(age*.28f)*22*cue.fins());rx+=Mth.cos(age*.22f)*10*cue.fins();}
+                    else rz+=side*(active?Mth.sin(age*.19f)*7:67);
+                    if(cue.flight()>0)rz+=side*(cue.flight()*12+Mth.sin(age*.31f)*9);
+                    if(cue.hover()>0)rz+=side*(8+Mth.sin(age*.2f)*5);
+                }
+                if(b.name.startsWith("hatch")&&(n.getBoolean("open")||cue.exit()>0||cue.dock()>0))ry+=105*side*(n.getBoolean("open")?1:Math.max(cue.exit(),cue.dock()));
                 if(b.name.startsWith("claw")){
                     if(active)pose.translate(side*.15f,0,b.name.endsWith("-1")?-.23f:.19f);
                     float cycle=walk*.75f+(b.name.endsWith("-1")?3.14f:0);
                     ry+=Mth.sin(cycle)*30*amount*side;
                     rz+=side*(active?Mth.cos(cycle)*18*amount:25);
+                    if(cue.climb()>0)rx-=cue.climb()*16;
                 }
                 if(b.name.startsWith("tool")){
                     pose.translate(0,0,active?-.10f:.18f);
                     if(active)rz+=age*18;
                 }
-                if(b.name.startsWith("tank"))pose.translate(side*(active?.07f:0),active?-.06f:0,active?.10f:0);
-                if(b.name.startsWith("vane"))rz+=active?side*(20+Mth.sin(age*.12f)*4):0;
-                if(slot==0&&n.getBoolean("open"))rx-=30;
+                if(b.name.startsWith("tank")){
+                    pose.translate(side*(active?.07f:0),active?-.06f:0,active?.10f:0);
+                    if(cue.cargo()>0)pose.translate(side*cue.cargo()*.08f,0,cue.cargo()*.06f);
+                    if(cue.heat()>0)pose.translate(0,Mth.sin(age*.25f)*cue.heat()*.02f,0);
+                }
+                if(b.name.startsWith("belt")&&cue.cargo()>0)pose.translate(side*cue.cargo()*.05f,-cue.cargo()*.03f,0);
+                if(b.name.startsWith("vane")){
+                    rz+=active?side*(20+Mth.sin(age*.12f)*4):0;
+                    if(cue.rollers()>0)rx+=age*(8+12*cue.rollers());
+                    if(cue.charge()>0)rz+=side*Mth.sin(age*.4f)*8*cue.charge();
+                }
+                if(b.name.startsWith("boot")&&cue.rollers()>0)rx+=age*(10+14*cue.rollers());
+                if(b.name.startsWith("boot")&&cue.land()>0)rx+=cue.land()*12;
+                if(slot==0&&(n.getBoolean("open")||cue.exit()>0))rx-=30*(n.getBoolean("open")?1:cue.exit());
+                if(cue.cloak()>0&&b.socket.equals("head"))ry+=Mth.sin(age*.18f)*4*cue.cloak();
                 pose.mulPose(Axis.YP.rotationDegrees(ry));pose.mulPose(Axis.XP.rotationDegrees(rx));pose.mulPose(Axis.ZP.rotationDegrees(rz));
                 pose.translate(-x,-y,-z);
                 b.shell.render(pose,buffer,light,OverlayTexture.NO_OVERLAY,tint);
-                if(!low)b.glow.render(pose,buffer,LightTexture.FULL_BRIGHT,OverlayTexture.NO_OVERLAY);
+                if(!low)b.glow.render(pose,buffer,LightTexture.FULL_BRIGHT,OverlayTexture.NO_OVERLAY,tint);
                 if(!low&&b.name.equals(FACES[slot])){
                     float[] at=STAMP[slot];int emblem=n.getInt("badge"+slot),digit=n.getInt("number"+slot);
                     pose.translate(at[0]/16,at[1]/16,at[2]/16);
                     if(slot==6)pose.mulPose(Axis.YP.rotationDegrees(180));
                     if(emblem>=1&&emblem<=4){
-                        pose.translate(-.047f,0,0);insignia(emblem).render(pose,buffer,light,OverlayTexture.NO_OVERLAY,0xffe8ad46);pose.translate(.047f,0,0);
+                        pose.translate(-.047f,0,0);insignia(emblem).render(pose,buffer,light,OverlayTexture.NO_OVERLAY,Motion.tint(0xffe8ad46,cue,age));pose.translate(.047f,0,0);
                     }
                     if(digit>0&&digit<=10){
-                        pose.translate(.047f,0,0);insignia(4+digit).render(pose,buffer,light,OverlayTexture.NO_OVERLAY);
+                        pose.translate(.047f,0,0);insignia(4+digit).render(pose,buffer,light,OverlayTexture.NO_OVERLAY,tint);
                     }
                 }
                 pose.popPose();

@@ -351,5 +351,68 @@ public class FoundryTests {
         for(var form:Catalog.FORMS)h.assertTrue(Foundry.item(form.module())!=Items.AIR,"Missing module "+form.module());
         h.succeed();
     }
+    @GameTest(template="bay") public static void motionCues(GameTestHelper h){
+        var idle=Motion.classify(sample(0,false,true,0,0,0,0,0,0,0,0,0,0,0,0,0,0));
+        h.assertTrue(idle.active("idle")&&idle.pose().equals("idle"),"Idle cue");
+        var jump=Motion.classify(air(0,false,.42f));
+        h.assertTrue(jump.active("jump"),"Jump cue");
+        var fall=Motion.classify(air(0,false,-.55f));
+        h.assertTrue(fall.active("fall"),"Fall cue");
+        var land=Motion.classify(sample(0,false,true,0,0,0,1,0,0,0,0,0,0,0,0,0,0));
+        h.assertTrue(land.active("landing"),"Landing cue");
+        var hover=Motion.classify(airborne(5,true,1,0));
+        h.assertTrue(hover.active("hover")&&!hover.active("flight"),"Hover cue");
+        var flight=Motion.classify(airborne(5,true,0,0));
+        h.assertTrue(flight.active("flight"),"Flight cue");
+        var climb=Motion.classify(sample(0,true,true,0,0,0,0,0,0,0,0,0,0,0,0,0,0,true));
+        h.assertTrue(climb.active("climb"),"Climb cue");
+        var exit=Motion.classify(sample(2,false,true,0,0,0,0,1,0,0,0,0,0,0,0,0,0));
+        h.assertTrue(exit.active("exit"),"Exit cue");
+        var packed=Motion.classify(sample(2,false,true,0,0,0,0,0,1,0,0,0,0,0,0,0,0));
+        h.assertTrue(packed.active("case"),"Case cue");
+        var dock=Motion.classify(sample(5,false,true,0,0,0,0,0,0,1,0,0,0,0,0,0,0));
+        h.assertTrue(dock.active("docking"),"Docking cue");
+        var charge=Motion.classify(sample(5,true,true,0,0,40,0,0,0,0,1,0,0,0,0,0,0));
+        h.assertTrue(charge.active("charging"),"Charging cue");
+        var repair=Motion.classify(sample(1,false,true,0,0,70,0,0,0,0,0,1,0,0,0,0,0));
+        h.assertTrue(repair.active("repair"),"Repair cue");
+        var refit=Motion.classify(sample(9,false,true,0,0,0,0,0,0,0,0,0,1,0,0,0,0));
+        h.assertTrue(refit.active("refit"),"Refit cue");
+        var fins=Motion.classify(sample(4,true,true,0,0,0,0,0,0,0,0,0,0,0,0,0,0));
+        h.assertTrue(fins.active("fins"),"Fin cue");
+        var cargo=Motion.classify(sample(7,true,true,0,0,0,0,0,0,0,0,0,0,0,0,0,0));
+        h.assertTrue(cargo.active("cargo"),"Cargo cue");
+        var rollers=Motion.classify(sample(13,true,true,0,.4f,0,0,0,0,0,0,0,0,0,0,0,0));
+        h.assertTrue(rollers.active("rollers"),"Roller cue");
+        var retract=Motion.classify(sample(22,false,true,0,0,0,0,0,0,0,0,0,0,1,0,0,0));
+        h.assertTrue(retract.active("nano-retract"),"Nano retract cue");
+        var reform=Motion.classify(sample(22,false,true,0,0,80,0,0,0,0,0,0,0,0,1,0,0));
+        h.assertTrue(reform.active("reform"),"Reform cue");
+        var eject=Motion.classify(sample(29,false,true,0,0,0,0,0,0,0,0,0,0,0,0,1,0));
+        h.assertTrue(eject.active("ejection"),"Ejection cue");
+        var cloak=Motion.classify(sample(3,true,true,0,0,0,0,0,0,0,0,0,0,0,0,0,1));
+        h.assertTrue(cloak.active("cloak")&&cloak.alpha()<1,"Cloak cue");
+        var heat=Motion.classify(sample(10,true,true,0,0,72,0,0,0,0,0,0,0,0,0,0,0));
+        h.assertTrue(heat.active("heat"),"Heat cue");
+        var limited=Motion.classify(new Motion.Sample(5,true,false,false,false,false,1,0,100,20,false,false,false,false,false,false,false,false,false,false,0,0,10,0,0,0,0,0,0,0,0,0,0,0,0,true));
+        h.assertTrue(limited.hover()==0&&limited.bodyY()==0,"Reduced motion keeps hover pose without travel");
+        var p=pilot(h,"motion");
+        var falcon=new ItemStack(Foundry.item("falcon"));h.assertTrue(Suit.fit(p,falcon,0),"Motion falcon fit");
+        var n=Suit.read(Suit.worn(p));n.putBoolean("on",true);n.putInt("flight",1);Suit.save(Suit.worn(p),n);
+        p.setOnGround(false);p.setDeltaMovement(0,.02,0);
+        var live=Motion.observe(p,Suit.active(Suit.worn(p)),Suit.read(Suit.worn(p)),0,0,p.tickCount,0,false);
+        h.assertTrue(live.pose()!=null&&!live.pose().isEmpty(),"Live falcon observe");
+        h.succeed();
+    }
+    private static Motion.Sample sample(int form,boolean on,boolean ground,float vy,float amount,int heat,float landing,float exit,float packed,float dock,float charge,float repair,float refit,float retract,float reform,float eject,float cloak){
+        return sample(form,on,ground,vy,amount,heat,landing,exit,packed,dock,charge,repair,refit,retract,reform,eject,cloak,false);
+    }
+    private static Motion.Sample sample(int form,boolean on,boolean ground,float vy,float amount,int heat,float landing,float exit,float packed,float dock,float charge,float repair,float refit,float retract,float reform,float eject,float cloak,boolean collide){
+        return new Motion.Sample(form,on,false,false,false,form==7,0,heat,100,20,ground,false,amount>.45f,false,collide,false,false,false,false,false,amount*4,amount,12,vy,landing,cloak,exit,packed,dock,charge,repair,refit,retract,eject,reform,false);
+    }
+    private static Motion.Sample air(int form,boolean on,float vy){return sample(form,on,false,vy,0,0,0,0,0,0,0,0,0,0,0,0,0);}
+    private static Motion.Sample airborne(int form,boolean on,int flight,float vy){
+        return new Motion.Sample(form,on,false,false,false,false,flight,0,100,20,false,false,false,false,false,false,false,false,false,false,0,0,12,vy,0,0,0,0,0,0,0,0,0,0,0,false);
+    }
     private static void ready(ItemStack s){var n=Suit.read(s);n.remove("ready");n.remove("next");Suit.save(s,n);}
 }
