@@ -61,6 +61,10 @@ Run the commands in the README from the project root with a JDK 21. GameTest run
 | crashJournal | Leave recovery, Fabricator and Omni piece transactions pending, then reconcile without loss or duplication |
 | multiplayerSession | Run consent, ownership, contention and journal checks with two distinct fake players |
 | optionalIntegrations | Probe JEI, CC, Jade and Sable without requiring them, and confirm tag-based recipes still load |
+| secondRequest | Approve Player A's relocation, then reject Player B's two retries without a second owner approval |
+| logoutRefund | Start a Fabricator iron-block job, log out, reconcile, and keep exactly nine iron ingots |
+| shapedRecipe | Craft a vanilla bucket from a shaped grid with empty cells and finish the Fabricator cycle |
+| factoryLeftovers | Craft cake and return the three empty buckets from `getRemainingItems` |
 
 The suite calls internal actions with fake players and clears cooldowns when testing a sequence. It does not simulate every input, a real player's travel, shell ability behavior, packet latency, or two networked clients. The machine reload test is an in-memory serialization round trip. The active-system smoke test does not validate each environmental effect. The resource audit checks JSON parsing, internal ingredient references and cycles, geometry counts and dimensions, names, file signatures and packaged bytes. It cannot establish survival balance, visual fit, audio quality or that every external ingredient is accessible.
 
@@ -136,3 +140,21 @@ The matrix now has 482 rows: 0 Verified, 381 Partial, 101 Unverified, 0 Open. No
 Audit repairs in this checkpoint: `tools/bills.py` now reads `c:` tag ingredients, the maintenance bay has a Ponder storyboard, `recipe-maintenance` is in the matrix, and the resource audit checks those keys. A roll cooldown treated an unset timestamp as active during the first 25 world ticks; Control now ignores a zero timestamp so the first airborne roll can spend 180 FE.
 
 The add-on logs still include the historical Sable warning `Unknown block: copycats:copycat_catwalk`, missing wdutils access-transformer metadata and Copycats mixin discards. Those messages did not fail GameTest. Live client flight, Ponder playback, GUI scales, two-client consent and the supplied pack export were not run in this environment.
+
+## Audit-fix packaged checkpoint
+
+This checkpoint was recorded on 23 December 2026 from `grok/fix-codex-audit-bugs` after the independent audit of `634d8c2`. Java 21 ran the five required commands. Every required GameTest suite discovered 43 tests and reported `All 43 required tests passed`.
+
+| Command | Result |
+|---|---|
+| `./gradlew build` | BUILD SUCCESSFUL |
+| `python3 tools/audit.py build/libs/create_foundry-1.21.1-0.1.0-dev.jar` | 11 service lessons, 482 acceptance records, packaged resources match, 60 recipes, 30 rigs, 435 localization keys |
+| `./gradlew runGameTestServer` | 43 tests, all passed. Log: evidence/gametest-base.log |
+| `./gradlew runPackagedTests` | 43 tests, all passed. Archive loaded from build/installed-base/mods. Log: evidence/installed-base.log |
+| `./gradlew runPackagedTests -PwithTools -PwithFlight` | 43 tests, all passed. JEI, Jade, CC: Tweaked and Sable loaded. Log: evidence/installed-addons.log |
+
+The same archive was also exercised with `./gradlew runGameTestServer -PwithTools -PwithFlight` (evidence/gametest-addons.log). It reported 43/43. Archive SHA-256: `1ee2934457736151139328f2cebd1d31ba7dcfcb598dda75b71a5af561428d97`. Archive size: 1,338,174 bytes.
+
+The four new GameTests cover a second relocation request after approval, Fabricator logout refund idempotence, shaped recipes with empty grid cells, and recipe leftover containers. Consent approval is bound to the approved actor UUID. Fabricator cancel, logout and death close the Ledger reservation before reconcile. Empty crafting cells are omitted from `fabHold`. Ledger SavedData is flushed when a critical transaction opens or closes. Unworn owners can accept, deny or override consent from J and the new consent keys. Motion memories are forgotten on disconnect, entity removal and client level unload.
+
+Live client review of the unworn consent screen, two networked clients and the exact Gears & Footsteps pack export remain outstanding.

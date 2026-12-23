@@ -23,7 +23,7 @@ final class Factory {
     }
     static boolean busy(CompoundTag n){return n.contains("fabOut")||n.getInt("fabLeft")>0;}
     static void clear(CompoundTag n){
-        n.remove("fabOut");n.remove("fabLeft");n.remove("fabHold");n.remove("fabReady");n.remove("fabTx");
+        n.remove("fabOut");n.remove("fabLeft");n.remove("fabHold");n.remove("fabRemain");n.remove("fabReady");n.remove("fabTx");
     }
     static boolean start(ServerPlayer p,CompoundTag n){
         if(!fabricator(Suit.active(Suit.worn(p)).index())){Suit.message(p,"Fabricator production needs the mobile factory shell");return false;}
@@ -39,14 +39,28 @@ final class Factory {
         var match=find(p,want);
         if(match==null){Suit.message(p,"No craftable recipe or missing inputs");return false;}
         if(!canFit(p,match.result)){Suit.message(p,"Need inventory space for the result");return false;}
+        ListTag hold,remain;
+        CompoundTag out;
+        try{
+            hold=saveAll(p,match.taken);
+            remain=saveAll(p,match.remaining);
+            var encoded=match.result.save(p.registryAccess());
+            if(!(encoded instanceof CompoundTag tag)||tag.isEmpty()){Suit.message(p,"Factory could not reserve inputs");return false;}
+            out=tag;
+        }catch(RuntimeException e){
+            Suit.message(p,"Factory could not reserve inputs");
+            return false;
+        }
         if(!consume(p,match.taken)){Suit.message(p,"Inputs changed");return false;}
-        n.put("fabOut",match.result.save(p.registryAccess()));
-        n.put("fabHold",saveAll(p,match.taken));
+        n.put("fabOut",out);
+        n.put("fabHold",hold);
+        if(!remain.isEmpty())n.put("fabRemain",remain);else n.remove("fabRemain");
         n.putInt("fabLeft",TIME);
         n.putInt(key,n.getInt(key)-COST);
         n.putInt("heat",Math.min(100,n.getInt("heat")+HEAT));
         n.putLong("fabReady",now+TIME+10);
         var payload=new CompoundTag();payload.put("fabHold",n.get("fabHold"));payload.put("fabOut",n.get("fabOut"));
+        if(n.contains("fabRemain"))payload.put("fabRemain",n.get("fabRemain"));
         n.putString("fabTx",Ledger.get(p).begin(p,"factory_reserve",payload));
         Suit.save(Suit.worn(p),n);
         Suit.message(p,"Fabricating "+match.result.getHoverName().getString());
@@ -63,9 +77,11 @@ final class Factory {
         if(result.isEmpty()){abort(p,n);return;}
         if(!canFit(p,result)){n.putInt("fabLeft",1);return;}
         if(!give(p,result.copy())){n.putInt("fabLeft",1);return;}
+        giveRemain(p,n);
+        closeTx(p,n,true);
         n.remove("fabHold");
-        if(n.contains("fabTx")){Ledger.get(p).commit(n.getString("fabTx"));n.remove("fabTx");}
         clear(n);
+        Suit.save(Suit.worn(p),n);
         Suit.message(p,"Factory cycle complete");
     }
     static void cancel(ServerPlayer p,CompoundTag n){
@@ -75,21 +91,49 @@ final class Factory {
     }
     static void abort(ServerPlayer p,CompoundTag n){
         restore(p,n);
-        if(n.contains("fabTx")){Ledger.get(p).rollback(n.getString("fabTx"));n.remove("fabTx");}
+        closeTx(p,n,false);
         clear(n);
+        persist(p,n);
     }
     static void restore(ServerPlayer p,CompoundTag n){
-        if(!n.contains("fabHold"))return;
-        for(var stack:loadAll(p,n.getList("fabHold",Tag.TAG_COMPOUND))){
+        if(n.contains("fabHold")){
+            for(var stack:loadAll(p,n.getList("fabHold",Tag.TAG_COMPOUND))){
+                if(stack.isEmpty())continue;
+                if(!give(p,stack.copy()))p.drop(stack.copy(),false);
+            }
+            n.remove("fabHold");
+        }
+        n.remove("fabOut");
+        n.remove("fabLeft");
+        n.remove("fabRemain");
+        closeTx(p,n,false);
+        persist(p,n);
+    }
+    static void closeTx(ServerPlayer p,CompoundTag n,boolean commit){
+        if(!n.contains("fabTx"))return;
+        String id=n.getString("fabTx");
+        if(commit)Ledger.get(p).commit(id);else Ledger.get(p).rollback(id);
+        n.remove("fabTx");
+    }
+    static void persist(ServerPlayer p,CompoundTag n){
+        java.util.UUID serial=n.hasUUID("serial")?n.getUUID("serial"):null;
+        var worn=Suit.worn(p);
+        if(worn.getItem() instanceof Suit&&(serial==null||serial.equals(Suit.read(worn).getUUID("serial"))))Suit.save(worn,n);
+        if(serial==null)return;
+        for(var stack:p.getInventory().items)
+            if(stack.getItem() instanceof Suit&&serial.equals(Suit.read(stack).getUUID("serial")))Suit.save(stack,n);
+        for(var stack:p.getInventory().offhand)
+            if(stack.getItem() instanceof Suit&&serial.equals(Suit.read(stack).getUUID("serial")))Suit.save(stack,n);
+    }
+    static void giveRemain(ServerPlayer p,CompoundTag n){
+        if(!n.contains("fabRemain"))return;
+        for(var stack:loadAll(p,n.getList("fabRemain",Tag.TAG_COMPOUND))){
             if(stack.isEmpty())continue;
             if(!give(p,stack.copy()))p.drop(stack.copy(),false);
         }
-        n.remove("fabHold");
-        n.remove("fabOut");
-        n.remove("fabLeft");
-        n.remove("fabTx");
+        n.remove("fabRemain");
     }
-    record Match(ItemStack result,List<ItemStack> taken){}
+    record Match(ItemStack result,List<ItemStack> taken,List<ItemStack> remaining){}
     static Match find(ServerPlayer p,ItemStack want){
         var recipes=p.serverLevel().getRecipeManager().getAllRecipesFor(RecipeType.CRAFTING);
         for(RecipeHolder<CraftingRecipe> holder:recipes){
@@ -102,7 +146,9 @@ final class Factory {
             if(!recipe.matches(grid,p.level()))continue;
             var assembled=recipe.assemble(grid,p.registryAccess());
             if(assembled.isEmpty())continue;
-            return new Match(assembled,taken);
+            var remaining=new ArrayList<ItemStack>();
+            for(var leftover:recipe.getRemainingItems(grid))if(!leftover.isEmpty())remaining.add(leftover.copy());
+            return new Match(assembled,taken,remaining);
         }
         return null;
     }
@@ -184,7 +230,10 @@ final class Factory {
     }
     static ListTag saveAll(ServerPlayer p,List<ItemStack> stacks){
         var list=new ListTag();
-        for(var stack:stacks)list.add(stack.save(p.registryAccess()));
+        for(var stack:stacks){
+            if(stack==null||stack.isEmpty())continue;
+            list.add(stack.save(p.registryAccess()));
+        }
         return list;
     }
     static List<ItemStack> loadAll(ServerPlayer p,ListTag list){

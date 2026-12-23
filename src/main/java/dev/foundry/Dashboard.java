@@ -9,16 +9,24 @@ import java.util.*;
 
 final class Dashboard extends Screen {
     static boolean hud=true;
-    boolean radial,finish;
+    boolean radial,finish,consentOnly;
     int page,part,hover=-1,x,y,zoom=48,keyboard=-1;
     float rotation;
     Dashboard(boolean radial){super(Component.literal("Foundry"));this.radial=radial;}
+    static Dashboard consent(){var screen=new Dashboard(false);screen.consentOnly=true;return screen;}
     @Override public boolean isPauseScreen(){return false;}
     void button(String text,int dx,int dy,int width,String help,Runnable go){addRenderableWidget(new Keycap(text,x+dx,y+dy,width,help,go));}
     void act(String text,int dx,int dy,int action,String help){button(text,dx,dy,67,help,()->Client.send(action));}
     @Override protected void init(){
         x=(width-302)/2;y=(height-222)/2;
         var stack=Suit.worn(minecraft.player);
+        if(consentOnly||!(stack.getItem() instanceof Suit)){
+            consentOnly=true;
+            button("Accept",8,80,67,"Accept a pending rescue or relocation",()->Client.send(191));
+            button("Deny",80,80,67,"Deny a pending rescue or relocation",()->Client.send(192));
+            button("Override",152,80,80,"Owner override: dismount, eject or clear consent",()->Client.send(193));
+            return;
+        }
         boolean omni=stack.is(Foundry.item("omni"));
         if(radial){
             if(omni){button("Forms",6,8,52,"Select a frame",()->page=0);button("Shells",6,26,52,"Call a linked shell",()->page=1);}
@@ -72,7 +80,7 @@ final class Dashboard extends Screen {
         button("Override",110,8,58,"Owner override: dismount, eject or clear consent",()->Client.send(193));
         button("Wheel",155,201,67,"Open command wheel",()->{radial=true;rebuildWidgets();});
     }
-    @Override public void tick(){if(!(Suit.worn(minecraft.player).getItem() instanceof Suit))onClose();}
+    @Override public void tick(){if(!consentOnly&&!(Suit.worn(minecraft.player).getItem() instanceof Suit))onClose();}
     @Override public boolean keyReleased(int code,int scan,int mods){
         if(radial&&Client.WHEEL.matches(code,scan)){if(hover>=0)Client.send(hover);onClose();return true;}
         return super.keyReleased(code,scan,mods);
@@ -113,7 +121,16 @@ final class Dashboard extends Screen {
     @Override public void renderBackground(GuiGraphics g,int mx,int my,float pt){}
     @Override public void render(GuiGraphics g,int mx,int my,float pt){
         super.renderBackground(g,mx,my,pt);
-        var p=minecraft.player;var stack=Suit.worn(p);var n=Suit.read(stack);var f=Suit.active(stack);
+        var p=minecraft.player;var stack=Suit.worn(p);
+        if(consentOnly||!(stack.getItem() instanceof Suit)){
+            Keycap.panel(g,x,y,302,140);
+            g.drawString(font,"FOUNDRY / CONSENT",x+10,y+10,0xffe3b777);
+            g.drawString(font,"Accept, deny or override a pending request",x+10,y+28,0xffefe9dc);
+            g.drawString(font,"Works while your frame is on a stand",x+10,y+42,0xff90a8b2);
+            super.render(g,mx,my,pt);
+            return;
+        }
+        var n=Suit.read(stack);var f=Suit.active(stack);
         int c=0xff000000|f.color(),white=0xffefe9dc;
         if(radial){
             int cx=width/2,cy=height/2;hover=-1;

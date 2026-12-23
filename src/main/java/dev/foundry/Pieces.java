@@ -180,14 +180,14 @@ final class Pieces {
         if(stack.getItem() instanceof Suit){
             var n=Suit.read(stack);
             if(deployed(n)>0){recallAll(p,n);Suit.save(stack,n);}
-            if(Factory.busy(n)){Factory.restore(p,n);Factory.clear(n);Suit.save(stack,n);}
+            if(Factory.busy(n)||n.contains("fabHold")||n.contains("fabTx")){Factory.restore(p,n);Factory.clear(n);Suit.save(stack,n);}
         }else purge(p);
         for(var inv:p.getInventory().items){
             if(!(inv.getItem() instanceof Suit))continue;
             var n=Suit.read(inv);
             boolean changed=false;
             for(int i=0;i<8;i++)if(detached(n,i)){restore(n,i,n.getCompound("piece"+i));clear(n,i);changed=true;}
-            if(Factory.busy(n)){Factory.restore(p,n);Factory.clear(n);changed=true;}
+            if(Factory.busy(n)||n.contains("fabHold")||n.contains("fabTx")){Factory.restore(p,n);Factory.clear(n);changed=true;}
             if(changed)Suit.save(inv,n);
         }
     }

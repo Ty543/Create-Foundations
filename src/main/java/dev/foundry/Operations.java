@@ -54,7 +54,7 @@ public final class Operations {
         if(e.getTarget() instanceof ServerPlayer pilot&&e.getEntity() instanceof ServerPlayer p&&p.isShiftKeyDown()){
             var data=p.getPersistentData();
             Consent.expire(p);
-            if(p.getPersistentData().hasUUID("foundry_rescuer")&&pilot.getUUID().equals(p.getPersistentData().getUUID("foundry_rescuer"))){
+            if(Consent.acceptedRescue(p,pilot)){
                 Dispatch.rescue(p,false);e.setCanceled(true);
             }
         }

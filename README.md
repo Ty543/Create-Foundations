@@ -32,7 +32,7 @@ Build along the world axes. Use F3 to read coordinates. The controller is origin
 | Default | Action |
 |---|---|
 | Hold G | Command wheel. Point at an icon and release, or click. Tab changes the Omni page. |
-| J | Editor, diagnostics, toggles, rescue and exit. Drag to turn the preview. Scroll to zoom. |
+| J | Editor, diagnostics, toggles, rescue and exit. Drag to turn the preview. Scroll to zoom. Without a worn frame, J opens Accept, Deny and Override for a pending consent request. |
 | Semicolon | Toggle the drive. Rebind under Controls → Create: Foundry. |
 | Shift | Controlled descent with flight, or release wall grip. |
 | F5 | Minecraft camera cycle. |
@@ -41,7 +41,7 @@ The 22 forms start at Arachnid at twelve o'clock, proceeding clockwise in the or
 
 * Hold a donor frame in the offhand and choose **Exchange** to swap the selected section. Part identity affects geometry, mass and damage reduction. The drive belongs to the base chassis. Paint cycles tints. Store and Recall apply the finish and selected toggles for the current form.
 * **Adapt** switches an Omni-Suit to Manta in water. **Set home** records one destination. **Autopilot** steers a powered flight form toward that destination and stops at obstacles. Wraith camo toggles a separate tinted mode. Server settings control full cloak and drain.
-* **Rescue** offers transport to the closest visible player. The recipient accepts by sneaking and interacting with the inviting pilot within 15 seconds. Test locally before multiplayer use.
+* **Rescue** offers transport to the closest visible player. The recipient accepts by sneaking and interacting with the inviting pilot within 15 seconds. Relocation approval stays bound to the approved actor. An owner whose frame is on a stand can still Accept, Deny or Override with J or the consent keys. Test locally before multiplayer use.
 * Use a case while wearing a traditional frame to stow it, then use it on clear ground to place the frame. Sneak-use an empty case on a controller to link or unlink it. In air a linked case transfers gear between the owner and an idle powered gantry.
 * Sneak-use a blueprint or firmware card in air to save paint or movement toggles. Use normally to restore. Sneak-use a blueprint against a block to scan nearby solid building materials. Architect scans 5 × 5 × 5; other frames scan 3 × 3 × 3. Put the plan in the offhand, look at the target, activate and supply matching material from the hand or inventory. Sneak to place.
 * Portable Foundry opens a crafting grid. Sneak-use it with a plate to service the worn frame. Activate Atlas to access cargo. Use the Cell action with a crafted cell in inventory to charge. A charging pad beside a powered owned controller supplies energy while standing on it.
@@ -187,7 +187,7 @@ Enable Inspection to withhold automated exports until the item has a valid seria
 
 These targets place the built JAR in a dedicated test mods folder under build/installed-base or build/installed-addons. The launcher uses the NeoForge development runtime and explicitly excludes the Foundry class and resource directories. Check the mod list and the test count in the log. Running these in new project copies prevents unrelated world or mod changes from affecting the test. The source archive includes the existing generated assets. To build a new local development distribution from a clean Git checkout, run the build and tests, then `python3 tools/distribute.py ../distribution`. The packaging tool requires Git history and packages the evidence already committed to that revision. It does not generate new evidence.
 
-Milestone 4 recorded a Java 21 packaged verification of this tree: `./gradlew build`, the resource audit, `./gradlew runGameTestServer`, `./gradlew runPackagedTests` and `./gradlew runPackagedTests -PwithTools -PwithFlight` all succeeded. Each GameTest profile discovered 39 tests and reported `All 39 required tests passed`. The archive SHA-256 was `5fb0e39f64eedf6dbf5fe063dcf4b148473c3adffbf7640b7898effc358e7118`. The matrix contains 482 rows: 381 Partial, 101 Unverified, 0 Open and 0 Verified. Live client review, two-client multiplayer and the exact Gears & Footsteps pack export remain outstanding. See [the validation report](docs/TESTING.md).
+The audit-fix checkpoint recorded a Java 21 packaged verification of this tree: `./gradlew build`, the resource audit, `./gradlew runGameTestServer`, `./gradlew runPackagedTests` and `./gradlew runPackagedTests -PwithTools -PwithFlight` all succeeded. Each GameTest profile discovered 43 tests and reported `All 43 required tests passed`. The archive SHA-256 was `1ee2934457736151139328f2cebd1d31ba7dcfcb598dda75b71a5af561428d97` (1,338,174 bytes). The matrix contains 482 rows: 381 Partial, 101 Unverified, 0 Open and 0 Verified. Live client review, two-client multiplayer and the exact Gears & Footsteps pack export remain outstanding. See [the validation report](docs/TESTING.md).
 
 See [contributing](CONTRIBUTING.md) for parallel development and review. The [assembly recording](evidence/strider-assembly.mp4) and [orders screen](evidence/orders.png) show the development build in Minecraft.
 

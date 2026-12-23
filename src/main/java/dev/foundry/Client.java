@@ -37,7 +37,8 @@ public final class Client {
     static final KeyMapping OPTICS=key("optics",GLFW.GLFW_KEY_UNKNOWN);
     static final KeyMapping FLIGHT=key("flight",GLFW.GLFW_KEY_UNKNOWN),ROLL=key("roll",GLFW.GLFW_KEY_UNKNOWN);
     static final KeyMapping WHEEL=key("wheel",GLFW.GLFW_KEY_G),DRIVE=key("power",GLFW.GLFW_KEY_SEMICOLON),EDITOR=key("editor",GLFW.GLFW_KEY_J);
-    @SubscribeEvent public static void keys(RegisterKeyMappingsEvent e){e.register(OPTICS);e.register(FLIGHT);e.register(ROLL);e.register(WHEEL);e.register(DRIVE);e.register(EDITOR);}
+    static final KeyMapping ACCEPT=key("accept",GLFW.GLFW_KEY_UNKNOWN),DENY=key("deny",GLFW.GLFW_KEY_UNKNOWN),OVERRIDE=key("override",GLFW.GLFW_KEY_UNKNOWN);
+    @SubscribeEvent public static void keys(RegisterKeyMappingsEvent e){e.register(OPTICS);e.register(FLIGHT);e.register(ROLL);e.register(WHEEL);e.register(DRIVE);e.register(EDITOR);e.register(ACCEPT);e.register(DENY);e.register(OVERRIDE);}
     @SubscribeEvent public static void menus(RegisterMenuScreensEvent e){e.register(Foundry.CONSOLE.get(),Workshop::new);e.register(Foundry.DEPOT_MENU.get(),DepotScreen::new);e.register(Foundry.RECOVERY_MENU.get(),RecoveryScreen::new);}
     @SubscribeEvent public static void add(EntityRenderersEvent.AddLayers e){
         Rig.parts.clear();
@@ -153,18 +154,43 @@ public final class Client {
             if(mc.player==null)return;
             if(Suit.worn(mc.player).getItem() instanceof Suit)cue(mc.player);
             else if(Motion.memory(mc.player).worn)Motion.observe(mc.player,Catalog.get(Motion.memory(mc.player).form),new net.minecraft.nbt.CompoundTag(),0,0,mc.player.tickCount,0,LIMITED.get());
-            if(mc.screen!=null||!(Suit.worn(mc.player).getItem() instanceof Suit))return;
+            if(mc.screen==null){
+                if(ACCEPT.consumeClick())send(191);
+                if(DENY.consumeClick())send(192);
+                if(OVERRIDE.consumeClick())send(193);
+            }
+            if(mc.screen!=null)return;
+            boolean worn=Suit.worn(mc.player).getItem() instanceof Suit;
+            if(!worn){
+                if(EDITOR.consumeClick()||WHEEL.consumeClick())mc.setScreen(Dashboard.consent());
+                return;
+            }
             if(DRIVE.consumeClick())send(0);
             if(FLIGHT.consumeClick())send(84);
             if(ROLL.consumeClick())send(85);
             if(WHEEL.consumeClick())mc.setScreen(new Dashboard(true));
             else if(EDITOR.consumeClick())mc.setScreen(new Dashboard(false));
         }
+        @SubscribeEvent public static void logout(net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut e){
+            if(e.getPlayer()!=null)Motion.forget(e.getPlayer().getUUID());
+            Motion.clear();
+        }
+        @SubscribeEvent public static void leave(net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent e){
+            if(e.getEntity()!=null)Motion.forget(e.getEntity().getUUID());
+        }
+        @SubscribeEvent public static void unload(net.neoforged.neoforge.event.level.LevelEvent.Unload e){
+            if(e.getLevel()!=null&&e.getLevel().isClientSide())Motion.clear();
+        }
         @SubscribeEvent public static void hud(RenderGuiEvent.Post e){
             var mc=Minecraft.getInstance();var p=mc.player;
             if(p==null||mc.options.hideGui||mc.screen!=null||!Dashboard.hud||!VISOR.get())return;
             var stack=Suit.worn(p);boolean worn=stack.getItem() instanceof Suit;
             var residual=cue(p);
+            if(!worn){
+                var g=e.getGuiGraphics();
+                g.drawString(mc.font,"J / consent keys: Accept, Deny, Override",8,8,0xffe3b777);
+                if(residual.exit()+residual.packed()+residual.retract()+residual.eject()<=0)return;
+            }
             if(!worn&&residual.exit()+residual.packed()+residual.retract()+residual.eject()<=0)return;
             if(!worn){
                 var g=e.getGuiGraphics();int w=g.guiWidth(),h=g.guiHeight();

@@ -802,5 +802,83 @@ public class FoundryTests {
         h.assertTrue(w.owner.equals(p.getUUID())&&w.auto,"Computer control gate");
         h.succeed();
     }
+    static net.neoforged.neoforge.common.util.FakePlayer fabricator(GameTestHelper h,String name){
+        var p=pilot(h,name);p.moveTo(h.absolutePos(UNIT.above(6)),0,0);h.getLevel().addFreshEntity(p);
+        var core=new ItemStack(Foundry.item("omni"));h.assertTrue(Suit.fit(p,core,0),"Fabricator core");
+        var worn=Suit.worn(p);var n=Suit.read(worn);n.putInt("shell",27);n.putInt("reserve",4000);n.putBoolean("on",true);Suit.save(worn,n);
+        p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+        p.getInventory().items.replaceAll(stack->ItemStack.EMPTY);
+        return p;
+    }
+    @GameTest(template="bay") public static void secondRequest(GameTestHelper h){
+        var owner=pilot(h,"owner");var a=pilot(h,"reloc_a");var b=pilot(h,"reloc_b");
+        var origin=h.absolutePos(UNIT.above(6));
+        owner.moveTo(origin.getX()+.5,origin.getY(),origin.getZ()+.5,0,0);
+        a.moveTo(origin.getX()+1.5,origin.getY(),origin.getZ()+.5,180,0);
+        b.moveTo(origin.getX()+.5,origin.getY(),origin.getZ()+1.5,0,0);
+        h.getLevel().addFreshEntity(owner);h.getLevel().addFreshEntity(a);h.getLevel().addFreshEntity(b);
+        var standSuit=new ItemStack(Foundry.item("gecko"));Suit.init(standSuit,owner);
+        h.assertTrue(!Consent.tryStand(a,null,standSuit),"Player A skipped consent");
+        h.assertTrue(Consent.pending(owner),"Player A request missing");
+        Control.apply(owner,191);
+        h.assertTrue(Consent.acceptedSuit(a,standSuit),"Owner approval did not bind to Player A");
+        h.assertTrue(!Consent.tryStand(b,null,standSuit),"Player B first request skipped consent");
+        h.assertTrue(!Consent.tryStand(b,null,standSuit),"Player B retry skipped consent");
+        h.assertTrue(!Consent.acceptedSuit(b,standSuit),"Player B inherited Player A's relocation approval");
+        h.assertTrue(Consent.acceptedSuit(a,standSuit),"Player A lost a still-valid approval");
+        h.succeed();
+    }
+    @GameTest(template="bay") public static void logoutRefund(GameTestHelper h){
+        var p=fabricator(h,"logout");
+        for(int i=0;i<9;i++)p.getInventory().add(new ItemStack(Items.IRON_INGOT));
+        p.setItemSlot(EquipmentSlot.OFFHAND,new ItemStack(Items.IRON_BLOCK));
+        var n=Suit.read(Suit.worn(p));
+        h.assertTrue(Factory.start(p,n),"Logout factory start");
+        h.assertTrue(p.getInventory().countItem(Items.IRON_INGOT)==0,"Logout inputs not reserved");
+        Recovery.leave(new net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent(p));
+        h.assertTrue(p.getInventory().countItem(Items.IRON_INGOT)==9,"Logout refund count "+p.getInventory().countItem(Items.IRON_INGOT));
+        Ledger.get(p).reconcile(p);
+        h.assertTrue(p.getInventory().countItem(Items.IRON_INGOT)==9,"Reconcile duplicated logout refund "+p.getInventory().countItem(Items.IRON_INGOT));
+        h.assertTrue(!Factory.busy(Suit.read(Suit.worn(p))),"Logout left a factory job");
+        p.setItemSlot(EquipmentSlot.CHEST,ItemStack.EMPTY);h.succeed();
+    }
+    @GameTest(template="bay") public static void shapedRecipe(GameTestHelper h){
+        var p=fabricator(h,"bucket");
+        for(int i=0;i<3;i++)p.getInventory().add(new ItemStack(Items.IRON_INGOT));
+        p.setItemSlot(EquipmentSlot.OFFHAND,new ItemStack(Items.BUCKET));
+        var n=Suit.read(Suit.worn(p));
+        h.assertTrue(Factory.find(p,new ItemStack(Items.BUCKET))!=null,"No bucket recipe match");
+        boolean started=false;
+        try{started=Factory.start(p,n);}catch(RuntimeException e){h.assertTrue(false,"Shaped recipe threw "+e);}
+        h.assertTrue(started,"Factory refused a shaped bucket recipe");
+        h.assertTrue(p.getInventory().countItem(Items.IRON_INGOT)==0,"Bucket inputs were not reserved");
+        for(int i=0;i<Factory.TIME+1;i++){
+            n=Suit.read(Suit.worn(p));Factory.tick(p,n,h.getLevel().getGameTime()+i);Suit.save(Suit.worn(p),n);
+        }
+        int buckets=p.getInventory().countItem(Items.BUCKET)+(p.getOffhandItem().is(Items.BUCKET)?p.getOffhandItem().getCount():0);
+        h.assertTrue(buckets>=1,"Bucket craft missing count="+buckets);
+        h.assertTrue(!Factory.busy(Suit.read(Suit.worn(p))),"Bucket job stuck");
+        p.setItemSlot(EquipmentSlot.CHEST,ItemStack.EMPTY);h.succeed();
+    }
+    @GameTest(template="bay") public static void factoryLeftovers(GameTestHelper h){
+        var p=fabricator(h,"baker");
+        p.getInventory().add(new ItemStack(Items.MILK_BUCKET));
+        p.getInventory().add(new ItemStack(Items.MILK_BUCKET));
+        p.getInventory().add(new ItemStack(Items.MILK_BUCKET));
+        p.getInventory().add(new ItemStack(Items.SUGAR,2));
+        p.getInventory().add(new ItemStack(Items.EGG));
+        p.getInventory().add(new ItemStack(Items.WHEAT,3));
+        p.setItemSlot(EquipmentSlot.OFFHAND,new ItemStack(Items.CAKE));
+        var n=Suit.read(Suit.worn(p));
+        h.assertTrue(Factory.find(p,new ItemStack(Items.CAKE))!=null,"No cake recipe match");
+        h.assertTrue(Factory.start(p,n),"Factory refused a cake bill");
+        for(int i=0;i<Factory.TIME+1;i++){
+            n=Suit.read(Suit.worn(p));Factory.tick(p,n,h.getLevel().getGameTime()+i);Suit.save(Suit.worn(p),n);
+        }
+        h.assertTrue(p.getInventory().countItem(Items.CAKE)>=1,"Cake result missing");
+        h.assertTrue(p.getInventory().countItem(Items.BUCKET)==3,"Cake leftover buckets "+p.getInventory().countItem(Items.BUCKET));
+        h.assertTrue(p.getInventory().countItem(Items.MILK_BUCKET)==0,"Milk buckets were not consumed");
+        p.setItemSlot(EquipmentSlot.CHEST,ItemStack.EMPTY);h.succeed();
+    }
     private static void ready(ItemStack s){var n=Suit.read(s);n.remove("ready");n.remove("next");n.remove("pieceReady");n.remove("fabReady");Suit.save(s,n);}
 }
