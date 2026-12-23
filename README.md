@@ -164,6 +164,7 @@ All of these are shaped grid recipes. Spaces represent empty cells. Read each pa
 | Locker | ABA/CDC/ABA | Plate | Joint | Brass sheet | Chest |
 | Trial gate | ABA/CDC/ABA | Plate | Electron tube | Circuit | Target |
 | Transmitter | ` A /BCB/DDD` | Lightning rod | Electron tube | Core | Brass sheet |
+| Maintenance bay | ABA/CDC/ABA | Plate | Circuit | Brass sheet | Anvil |
 
 For chassis-specific operation and limitations, see the [field guide](docs/FIELD-GUIDE.md).
 
@@ -185,6 +186,8 @@ Enable Inspection to withhold automated exports until the item has a valid seria
 ```
 
 These targets place the built JAR in a dedicated test mods folder under build/installed-base or build/installed-addons. The launcher uses the NeoForge development runtime and explicitly excludes the Foundry class and resource directories. Check the mod list and the test count in the log. Running these in new project copies prevents unrelated world or mod changes from affecting the test. The source archive includes the existing generated assets. To build a new local development distribution from a clean Git checkout, run the build and tests, then `python3 tools/distribute.py ../distribution`. The packaging tool requires Git history and packages the evidence already committed to that revision. It does not generate new evidence.
+
+Milestone 4 recorded a Java 21 packaged verification of this tree: `./gradlew build`, the resource audit, `./gradlew runGameTestServer`, `./gradlew runPackagedTests` and `./gradlew runPackagedTests -PwithTools -PwithFlight` all succeeded. Each GameTest profile discovered 39 tests and reported `All 39 required tests passed`. The archive SHA-256 was `5fb0e39f64eedf6dbf5fe063dcf4b148473c3adffbf7640b7898effc358e7118`. The matrix contains 482 rows: 381 Partial, 101 Unverified, 0 Open and 0 Verified. Live client review, two-client multiplayer and the exact Gears & Footsteps pack export remain outstanding. See [the validation report](docs/TESTING.md).
 
 See [contributing](CONTRIBUTING.md) for parallel development and review. The [assembly recording](evidence/strider-assembly.mp4) and [orders screen](evidence/orders.png) show the development build in Minecraft.
 

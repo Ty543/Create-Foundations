@@ -245,13 +245,16 @@ public class FoundryTests {
         });
     }
     @GameTest(template="bay") public static void flightModes(GameTestHelper h){
-        var p=pilot(h,"glider");p.moveTo(h.absolutePos(UNIT.above(6)),0,0);
+        var p=pilot(h,"glider");var air=h.absolutePos(UNIT.above(8));
+        p.moveTo(air,0,0);h.getLevel().addFreshEntity(p);p.setOnGround(false);
         var frame=new ItemStack(Foundry.item("falcon"));Suit.fit(p,frame,0);
         ready(frame);Control.apply(p,84);var t=Suit.read(frame);Operations.operate(p,t,5,41);
         h.assertTrue(t.getInt("flight")==1&&Math.abs(p.getDeltaMovement().y)<.01,"Failed to hold altitude");
         ready(frame);Control.apply(p,84);t=Suit.read(frame);Operations.operate(p,t,5,42);
         h.assertTrue(t.getInt("flight")==2&&p.getDeltaMovement().y<0&&p.getDeltaMovement().horizontalDistance()>.1,"No glide");
+        p.moveTo(air,0,0);p.setOnGround(false);p.setDeltaMovement(0,0,0);
         ready(frame);Control.apply(p,0);int charge=Suit.read(frame).getInt("energy");
+        h.assertTrue(!p.onGround()&&Suit.read(frame).getBoolean("on"),"Roll setup lost airborne drive");
         ready(frame);Control.apply(p,85);ready(frame);Control.apply(p,85);
         h.assertTrue(Suit.read(frame).getInt("energy")==charge-180,"Airborne roll cooldown or energy");
         h.succeed();
@@ -349,6 +352,11 @@ public class FoundryTests {
         h.assertTrue(Foundry.block("maintenance")!=null&&Foundry.item("maintenance")!=Items.AIR,"Maintenance bay missing");
         h.assertTrue(Foundry.RECOVERY_MENU.get()!=null,"Recovery menu missing");
         for(var form:Catalog.FORMS)h.assertTrue(Foundry.item(form.module())!=Items.AIR,"Missing module "+form.module());
+        try(var in=Tutorial.class.getResourceAsStream("/assets/create_foundry/lang/en_us.json")){
+            var lang=new String(in.readAllBytes(),java.nio.charset.StandardCharsets.UTF_8);
+            for(String key:new String[]{"lesson_gantry_equip","lesson_modules_falcon","lesson_docking","lesson_contraptions","lesson_maintenance"})
+                h.assertTrue(lang.contains("create_foundry.ponder."+key+".header"),"Missing Ponder lesson "+key);
+        }catch(java.io.IOException e){throw new RuntimeException(e);}
         h.succeed();
     }
     @GameTest(template="bay") public static void motionCues(GameTestHelper h){

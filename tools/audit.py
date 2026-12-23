@@ -16,6 +16,13 @@ def ids(d):
             else:yield from ids(v)
     if type(d)==list:
         for v in d:yield from ids(v)
+def tags(d):
+    if type(d)==dict:
+        for k,v in d.items():
+            if k=='tag':yield v
+            else:yield from tags(v)
+    if type(d)==list:
+        for v in d:yield from tags(v)
 recipes={f.stem:json.loads(f.read_text()) for f in (data/'recipe').glob('*.json')}
 def reachable(key,trail=()):
     if key=='unfinished_servo':return
@@ -23,6 +30,12 @@ def reachable(key,trail=()):
     for item in ids(recipes[key]):
         if item.startswith('create_foundry:'):reachable(item.split(':')[1],trail+(key,))
 for key in recipes:reachable(key)
+for key,recipe in recipes.items():
+    for item in ids(recipe):
+        assert isinstance(item,str) and ':' in item,(key,item)
+    for tag in tags(recipe):
+        assert isinstance(tag,str) and ':' in tag,(key,tag)
+assert 'maintenance' in recipes
 for i,row in enumerate(forms):
     key,col,mass,armor,module,mat,hint=row
     assert (art/'textures/suit'/(key+'.png')).read_bytes()[1:4]==b'PNG'
@@ -31,8 +44,15 @@ for i,row in enumerate(forms):
     assert len(rig)==len(geo['bones']) and {b[1] for b in rig}==set(range(8))
     assert sum(len(b[-1]) for b in rig)==sum(len(b['cubes']) for b in geo['bones'])
     assert all(c[4]>0 and c[5]>0 and c[6]>0 and 2*(c[4]+c[6])<=64 and c[5]+c[6]<=40 for b in rig for c in b[-1])
-    for key2 in ('header','text_1','text_2','text_3'):assert 'create_foundry.ponder.fit_'+key+'.'+key2 in lang
+    for key2 in ('header','text_1','text_2','text_3'):
+        assert 'create_foundry.ponder.fit_'+key+'.'+key2 in lang
+        assert 'create_foundry.ponder.lesson_modules_'+key+'.'+key2 in lang
     for k in (module,'frame','servo','core','cooling','reinforced_plate','nano_alloy'):reachable(k)
+for key2 in ('header','text_1','text_2','text_3','text_4','text_5'):
+    assert 'create_foundry.ponder.gantry.'+key2 in lang
+for scene in ('lesson_gantry_equip','lesson_docking','lesson_contraptions','lesson_maintenance'):
+    for key2 in ('header','text_1','text_2','text_3'):
+        assert 'create_foundry.ponder.'+scene+'.'+key2 in lang,scene+' '+key2
 for path in (art/'models/item').glob('*.json'):
     k=path.stem
     assert any(prefix+'.create_foundry.'+k in lang for prefix in ('block','item')),k

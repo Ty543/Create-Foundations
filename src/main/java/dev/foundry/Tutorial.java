@@ -21,6 +21,7 @@ final class Tutorial implements PonderPlugin {
         var serviceItems=new java.util.HashSet<String>();
         for(var row:lessons){serviceItems.add(row[2]);serviceItems.add(row[3]);}
         serviceItems.add("cycle_core");
+        serviceItems.add("maintenance");
         for(var id:serviceItems)h.addTagToComponent(Foundry.id(id),Foundry.id("service"));
         h.registerTag("frames").title("Foundry").description("Assembly, frames and shells").item(Foundry.GANTRY.get()).addToIndex().register();
         h.addTagToComponent(Foundry.id("gantry"),Foundry.id("frames"));
@@ -32,6 +33,7 @@ final class Tutorial implements PonderPlugin {
         helper.forComponents(Foundry.id("gantry"),Foundry.id("platform")).addStoryBoard("bay",Tutorial::gantryEquip);
         helper.forComponents(Foundry.id("gantry")).addStoryBoard("bay",Tutorial::docking);
         helper.forComponents(Foundry.id("hangar"),Foundry.id("platform")).addStoryBoard("bay",Tutorial::contraptions);
+        helper.forComponents(Foundry.id("maintenance")).addStoryBoard("bay",Tutorial::maintenance);
         for(var form:Catalog.FORMS){
             helper.forComponents(Foundry.id(form.id()),Foundry.id(form.module())).addStoryBoard("bay",(s,u)->demonstrate(s,u,form));
             helper.forComponents(Foundry.id(form.module())).addStoryBoard("bay",(s,u)->modules(s,u,form));
@@ -204,6 +206,33 @@ final class Tutorial implements PonderPlugin {
         s.world().modifyEntity(rider,entity->{if(entity instanceof ArmorStand a)a.setPos(3.5,1.4,2.5);});
         s.effects().indicateSuccess(hangar);
         s.overlay().showText(90).text("The hangar does not steer the vehicle. Keep a free seat and a loaded contraption.").pointAt(hangar.getCenter()).attachKeyFrame();
+        s.idle(95);s.markAsFinished();
+    }
+    static void maintenance(SceneBuilder s,SceneBuildingUtil u){
+        s.title("lesson_maintenance","Servicing a frame at the maintenance bay");
+        s.configureBasePlate(0,0,5);s.showBasePlate();s.idle(8);
+        var bay=new net.minecraft.core.BlockPos(3,1,2);
+        s.world().showSection(u.select().fromTo(0,1,2,2,1,2),Direction.DOWN);s.idle(12);
+        s.world().setBlock(bay,Foundry.block("maintenance").defaultBlockState(),false);
+        s.world().showSection(u.select().position(bay),Direction.DOWN);s.idle(12);
+        s.overlay().showText(90).text("Place the bay beside your owned gantry and keep rotation connected.").pointAt(bay.getCenter());
+        s.idle(95);
+        var stand=s.world().createEntity(level->{
+            var a=new ArmorStand(level,3.5,1,2.5);
+            a.setInvisible(true);a.setNoGravity(true);a.setNoBasePlate(true);
+            var stack=new ItemStack(Foundry.item("gecko"));var n=Suit.read(stack);n.putBoolean("on",true);n.putInt("integrity",60);Suit.save(stack,n);
+            a.setItemSlot(EquipmentSlot.CHEST,stack);return a;
+        });
+        s.rotateCameraY(30);
+        s.overlay().showText(95).text("Wear your own frame. Repair, Charge, Clean, Paint or Refit from the bay screen.").pointAt(bay.above().getCenter()).attachKeyFrame();
+        s.idle(100);
+        s.world().modifyEntity(stand,entity->{
+            if(entity instanceof ArmorStand a){
+                var stack=Suit.worn(a);var n=Suit.read(stack);n.putInt("integrity",100);n.putInt("color1",1);Suit.save(stack,n);
+            }
+        });
+        s.effects().indicateSuccess(bay);
+        s.overlay().showText(90).text("Repairs consume plates. Only the bay owner may service a worn suit.").pointAt(new Vec3(3.5,2,2.5)).attachKeyFrame();
         s.idle(95);s.markAsFinished();
     }
 }

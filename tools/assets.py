@@ -131,6 +131,7 @@ shaped('cycle_core','ABA/CDC/ABA','cooling +copper_sheet +electron_tube core')
 shaped('locker','ABA/CDC/ABA','plate joint +brass_sheet @chest')
 shaped('transmitter',' A /BCB/DDD','@lightning_rod +electron_tube core +brass_sheet')
 shaped('trial_gate','ABA/CDC/ABA','plate +electron_tube circuit @target')
+shaped('maintenance','ABA/CDC/ABA','plate circuit +brass_sheet @anvil')
 sounds={}
 for key,dur,hz,end,noise in [('seal',.83,125,36,.23),('thrust',1.15,70,112,.46),('click',.095,740,267,.06),('alarm',.54,670,490,.01),('servo',.43,145,535,.14),('step',.16,138,27,.22)]:
     rand=random.Random(key);samples=[];phase=0

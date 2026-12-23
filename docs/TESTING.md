@@ -6,7 +6,7 @@
 
 | Layer | Version used |
 |---|---|
-| JVM | Eclipse Adoptium Java 21.0.13+7, Linux x86-64 |
+| JVM | OpenJDK 21.0.13.0.3, Linux x86-64 (M4 run). Earlier captures used Eclipse Adoptium 21.0.13+7. |
 | Build | Gradle 9.2.1 wrapper, NeoForge ModDevGradle 2.0.151 |
 | Game | Minecraft Java 1.21.1, NeoForge 21.1.268 |
 | Factory | Create 6.0.10-280 slim, commit ac0c444d9828da3453ae8cc65338e8de063286fb |
@@ -45,7 +45,7 @@ Run the commands in the README from the project root with a JDK 21. GameTest run
 | parallelFactory | Restore two queued orders, dispatch to two separately powered gantries, compare boosted progress, check distinct serials and inspect a damaged export before and after repairs |
 | maintenance | Deny a foreign pilot, require rotation, then charge, clean, repair, paint and refit a worn Gecko at the maintenance bay |
 | emergencyRecovery | List vault frames, reject another pilot, recover one serial, recover the rest and enforce workbench distance |
-| lessonIndex | Confirm the maintenance bay, recovery menu and every specialty module resolve |
+| lessonIndex | Confirm the maintenance bay, recovery menu, specialty modules and Ponder lesson keys resolve |
 | motionCues | Classify the 21 M1B motion cues, reduced-motion damping and a live Falcon observe path |
 | barriers | Deploy Sentinel and Aegis barriers, absorb damage, intercept a projectile, expire and clean up |
 | stealthSurvival | Check Wraith cloak/camo, break cooldown and Overseer survival drain plus repair materials |
@@ -116,3 +116,23 @@ Two later rendering adjustments moved the servicing drone behind the camera and 
 All 21 required GameTests passed in four runs. The development classpath runs are logged in gametest-base.log and gametest-addons.log. The independent archive runs are in installed-base.log and installed-addons.log. Both used the same built archive with SHA-256 bc23e2ad1a9c401d03b290577a545f8917604218b942f2fbcc4d27921752becb. The launcher excluded the project class and resource directories and loaded the archive from its test mods directory. This remains a NeoForge development test harness.
 
 The Orders screen showed three queued designs during active Arachnid manufacture, inspection and parallel settings and two extra arms (orders.png). A subsequent Strider assembly was recorded directly from the game at 854 × 480 with the HUD hidden (strider-assembly.mp4). The clip is silent. Its initial frames follow the controller interaction. Materials for this live test came from creative commands. The paired factory test used two powered gantries and checked separate serials, speed boost, export rejection and repair.
+
+## Milestone 4 packaged release checkpoint
+
+This checkpoint was recorded on 23 December 2026 from `grok/m4-assets-release-verification` after M1A–M3. Java 21 ran the five required commands, then the README add-on GameTest profile and a second packaged add-on run. Every required GameTest suite discovered 39 tests and reported `All 39 required tests passed`.
+
+| Command | Result |
+|---|---|
+| `./gradlew build` | BUILD SUCCESSFUL |
+| `python3 tools/audit.py build/libs/create_foundry-1.21.1-0.1.0-dev.jar` | 11 service lessons, 482 acceptance records, packaged resources match, 60 recipes, 30 rigs, 432 localization keys |
+| `./gradlew runGameTestServer` | 39 tests, all passed. Log: evidence/gametest-base.log |
+| `./gradlew runPackagedTests` | 39 tests, all passed. Archive loaded from build/installed-base/mods. Log: evidence/installed-base.log |
+| `./gradlew runPackagedTests -PwithTools -PwithFlight` | 39 tests, all passed. JEI, Jade, CC: Tweaked and Sable loaded. Log: evidence/installed-addons.log |
+
+The same archive was also exercised with `./gradlew runGameTestServer -PwithTools -PwithFlight` (evidence/gametest-addons.log) and a second packaged add-on run. Both reported 39/39. Archive SHA-256: `5fb0e39f64eedf6dbf5fe063dcf4b148473c3adffbf7640b7898effc358e7118`.
+
+The matrix now has 482 rows: 0 Verified, 381 Partial, 101 Unverified, 0 Open. No row is marked Verified because live graphical-client review, two networked clients and the exact Gears & Footsteps pack export remain outstanding.
+
+Audit repairs in this checkpoint: `tools/bills.py` now reads `c:` tag ingredients, the maintenance bay has a Ponder storyboard, `recipe-maintenance` is in the matrix, and the resource audit checks those keys. A roll cooldown treated an unset timestamp as active during the first 25 world ticks; Control now ignores a zero timestamp so the first airborne roll can spend 180 FE.
+
+The add-on logs still include the historical Sable warning `Unknown block: copycats:copycat_catwalk`, missing wdutils access-transformer metadata and Copycats mixin discards. Those messages did not fail GameTest. Live client flight, Ponder playback, GUI scales, two-client consent and the supplied pack export were not run in this environment.

@@ -1,20 +1,22 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
 > Task :createMinecraftArtifacts UP-TO-DATE
-> Task :compileJava
-> Task :processResources
-> Task :classes
+> Task :compileJava UP-TO-DATE
+> Task :processResources UP-TO-DATE
+> Task :classes UP-TO-DATE
 > Task :downloadAssets UP-TO-DATE
 > Task :writeGameTestServerLegacyClasspath UP-TO-DATE
 > Task :prepareGameTestServerRun UP-TO-DATE
 
 > Task :runGameTestServer
 WARN StatusConsoleListener Advanced terminal features are not available in this environment
-[13:24:59] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher running: args [--launchTarget, forgeserverdev, --gameDir, ., --fml.fmlVersion, 4.0.45, --fml.mcVersion, 1.21.1, --fml.neoForgeVersion, 21.1.268, --fml.neoFormVersion, 20240808.144430]
-[13:24:59] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: JVM identified as Eclipse Adoptium OpenJDK 64-Bit Server VM 21.0.13.1+2-LTS
-[13:24:59] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher 11.0.5+main.901c6ea8 starting: java version 21.0.13.1 by Eclipse Adoptium; OS Linux arch amd64 version 6.18.64
-[13:24:59] [main/INFO] [ne.ne.fm.lo.ImmediateWindowHandler/]: ImmediateWindowProvider not loading because launch target is forgeserverdev
-[13:24:59] [main/INFO] [mixin/]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=union:/workspace/scratch/cache/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.16.4+mixin.0.8.7/26d01f0567ab46e9ca0d2ed89d0ecc11aadbd433/sponge-mixin-0.16.4+mixin.0.8.7.jar%2394!/ Service=ModLauncher Env=SERVER
-[13:25:00] [main/INFO] [ne.ne.fm.lo.mo.lo.JarInJarDependencyLocator/]: Found 2 dependencies adding them to mods collection
-[13:25:00] [main/INFO] [ne.ne.fm.lo.mo.ModDiscoverer/]: 
+[19:43:56] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher running: args [--launchTarget, forgeserverdev, --gameDir, ., --fml.fmlVersion, 4.0.45, --fml.mcVersion, 1.21.1, --fml.neoForgeVersion, 21.1.268, --fml.neoFormVersion, 20240808.144430]
+[19:43:56] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: JVM identified as Ubuntu OpenJDK 64-Bit Server VM 21.0.13.0.3+1-1-24.04.1-Ubuntu
+[19:43:56] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher 11.0.5+main.901c6ea8 starting: java version 21.0.13.0.3 by Ubuntu; OS Linux arch amd64 version 6.12.120+
+[19:43:56] [main/INFO] [ne.ne.fm.lo.ImmediateWindowHandler/]: ImmediateWindowProvider not loading because launch target is forgeserverdev
+[19:43:56] [main/INFO] [mixin/]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=union:/home/ubuntu/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.16.4+mixin.0.8.7/26d01f0567ab46e9ca0d2ed89d0ecc11aadbd433/sponge-mixin-0.16.4+mixin.0.8.7.jar%2394!/ Service=ModLauncher Env=SERVER
+[19:43:56] [main/INFO] [ne.ne.fm.lo.mo.lo.JarInJarDependencyLocator/]: Found 2 dependencies adding them to mods collection
+[19:43:56] [main/INFO] [ne.ne.fm.lo.mo.ModDiscoverer/]: 
      Mod List:
 		Name Version (Mod Id)
 
@@ -24,169 +26,96 @@ WARN StatusConsoleListener Advanced terminal features are not available in this 
 		Minecraft 1.21.1 (minecraft)
 		NeoForge 21.1.268 (neoforge)
 		Ponder 1.0.82+mc1.21.1 (ponder)
-[13:25:01] [main/INFO] [mixin/]: Compatibility level set to JAVA_21
-[13:25:01] [main/INFO] [cp.mo.mo.LaunchServiceHandler/MODLAUNCHER]: Launching target 'forgeserverdev' with arguments [--gameDir, .]
-[13:25:01] [main/WARN] [mixin/]: Reference map 'ponder.refmap.json' for ponder-common.mixins.json could not be read. If this is a development environment you can ignore this message
-[13:25:02] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
-[13:25:02] [main/INFO] [MixinExtras|Service/]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
-[13:25:13] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, location] and [teleport, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
-[13:25:13] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, location] and [teleport, targets] with inputs: [0.1 -0.5 .9, 0 0 0]
-[13:25:13] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, destination] and [teleport, targets] with inputs: [Player, 0123, @e, dd12be42-52a9-4a91-a8a1-11c01849e498]
-[13:25:13] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, targets] and [teleport, destination] with inputs: [Player, 0123, dd12be42-52a9-4a91-a8a1-11c01849e498]
-[13:25:13] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, targets, location] and [teleport, targets, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
-[13:25:13] [modloading-worker-0/INFO] [ne.ne.ne.co.NeoForgeMod/NEOFORGE-MOD]: NeoForge mod loading, version 21.1.268, for MC 1.21.1
-[13:25:13] [modloading-worker-0/INFO] [co.si.cr.Create/]: Create 6.0.10 initializing! Commit hash: ac0c444d9828da3453ae8cc65338e8de063286fb
-[13:25:17] [main/INFO] [mojang/YggdrasilAuthenticationService]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, name=PROD]
-[13:25:17] [NeoForge Version Check/INFO] [ne.ne.fm.VersionChecker/]: [create] Starting version check at https://api.modrinth.com/updates/create/forge_updates.json?neoforge=only
-[13:25:17] [main/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/workspace/create-foundry/build/moddev/artifacts/neoforge-21.1.268.jar%23125!/assets/.mcassetsroot' uses unexpected schema
-[13:25:17] [main/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/workspace/create-foundry/build/moddev/artifacts/neoforge-21.1.268.jar%23125!/data/.mcassetsroot' uses unexpected schema
-[13:25:17] [main/INFO] [co.si.cr.Create/]: Created 157 recipes which will be injected into the game
-[13:25:17] [main/INFO] [co.si.cr.Create/]: Created 0 tags which will be injected into the game
-[13:25:17] [main/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: [create_foundry]
-[13:25:20] [main/INFO] [minecraft/RecipeManager]: Loaded 2876 recipes
-[13:25:22] [main/INFO] [minecraft/AdvancementTree]: Loaded 2542 advancements
-[13:25:22] [Yggdrasil Key Fetcher/ERROR] [mojang/YggdrasilServicesKeyInfo]: Failed to request yggdrasil public key
-com.mojang.authlib.exceptions.MinecraftClientException: Failed to read from https://api.minecraftservices.com/publickeys due to Connection refused (connect failed)
-	at MC-BOOTSTRAP/authlib@6.0.54/com.mojang.authlib.minecraft.client.MinecraftClient.readInputStream(MinecraftClient.java:108) ~[authlib-6.0.54.jar%2377!/:?] {}
-	at MC-BOOTSTRAP/authlib@6.0.54/com.mojang.authlib.minecraft.client.MinecraftClient.get(MinecraftClient.java:57) ~[authlib-6.0.54.jar%2377!/:?] {}
-	at MC-BOOTSTRAP/authlib@6.0.54/com.mojang.authlib.yggdrasil.YggdrasilServicesKeyInfo.fetch(YggdrasilServicesKeyInfo.java:114) ~[authlib-6.0.54.jar%2377!/:?] {}
-	at MC-BOOTSTRAP/authlib@6.0.54/com.mojang.authlib.yggdrasil.YggdrasilServicesKeyInfo$1.run(YggdrasilServicesKeyInfo.java:89) ~[authlib-6.0.54.jar%2377!/:?] {}
-	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:572) ~[?:?] {}
-	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317) ~[?:?] {}
-	at java.base/java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:304) ~[?:?] {}
-	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144) ~[?:?] {}
-	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642) ~[?:?] {}
-	at java.base/java.lang.Thread.run(Thread.java:1583) [?:?] {}
-Caused by: java.net.ConnectException: Connection refused (connect failed)
-	at java.base/sun.nio.ch.Net.pollConnect(Native Method) ~[?:?] {}
-	at java.base/sun.nio.ch.Net.pollConnectNow(Net.java:694) ~[?:?] {}
-	at java.base/sun.nio.ch.NioSocketImpl.timedFinishConnect(NioSocketImpl.java:549) ~[?:?] {}
-	at java.base/sun.nio.ch.NioSocketImpl.connect(NioSocketImpl.java:592) ~[?:?] {}
-	at java.base/java.net.SocksSocketImpl.connect(SocksSocketImpl.java:351) ~[?:?] {}
-	at java.base/java.net.Socket.connect(Socket.java:751) ~[?:?] {}
-	at java.base/sun.security.ssl.SSLSocketImpl.connect(SSLSocketImpl.java:304) ~[?:?] {}
-	at java.base/sun.net.NetworkClient.doConnect(NetworkClient.java:178) ~[?:?] {}
-	at java.base/sun.net.www.http.HttpClient.openServer(HttpClient.java:539) ~[?:?] {}
-	at java.base/sun.net.www.http.HttpClient.openServer(HttpClient.java:644) ~[?:?] {}
-	at java.base/sun.net.www.protocol.https.HttpsClient.<init>(HttpsClient.java:265) ~[?:?] {}
-	at java.base/sun.net.www.protocol.https.HttpsClient.New(HttpsClient.java:378) ~[?:?] {}
-	at java.base/sun.net.www.protocol.https.AbstractDelegateHttpsURLConnection.getNewHttpClient(AbstractDelegateHttpsURLConnection.java:196) ~[?:?] {}
-	at java.base/sun.net.www.protocol.http.HttpURLConnection.plainConnect0(HttpURLConnection.java:1305) ~[?:?] {}
-	at java.base/sun.net.www.protocol.http.HttpURLConnection.plainConnect(HttpURLConnection.java:1146) ~[?:?] {}
-	at java.base/sun.net.www.protocol.http.HttpURLConnection.connect(HttpURLConnection.java:1075) ~[?:?] {}
-	at java.base/sun.net.www.protocol.https.AbstractDelegateHttpsURLConnection.connect(AbstractDelegateHttpsURLConnection.java:181) ~[?:?] {}
-	at java.base/sun.net.www.protocol.http.HttpURLConnection.getInputStream0(HttpURLConnection.java:1707) ~[?:?] {}
-	at java.base/sun.net.www.protocol.http.HttpURLConnection.getInputStream(HttpURLConnection.java:1632) ~[?:?] {}
-	at java.base/java.net.HttpURLConnection.getResponseCode(HttpURLConnection.java:531) ~[?:?] {}
-	at java.base/sun.net.www.protocol.https.HttpsURLConnectionImpl.getResponseCode(HttpsURLConnectionImpl.java:307) ~[?:?] {}
-	at MC-BOOTSTRAP/authlib@6.0.54/com.mojang.authlib.minecraft.client.MinecraftClient.readInputStream(MinecraftClient.java:84) ~[authlib-6.0.54.jar%2377!/:?] {}
-	... 9 more
-[13:25:22] [NeoForge Version Check/WARN] [ne.ne.fm.VersionChecker/]: Failed to process update information
-java.net.ConnectException: null
-	at java.net.http/jdk.internal.net.http.HttpClientImpl.send(HttpClientImpl.java:955) ~[java.net.http:?] {}
-	at java.net.http/jdk.internal.net.http.HttpClientFacade.send(HttpClientFacade.java:133) ~[java.net.http:?] {}
-	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.VersionChecker$1.openUrlString(VersionChecker.java:129) ~[loader-4.0.45.jar%23102!/:4.0] {}
-	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.VersionChecker$1.process(VersionChecker.java:162) ~[loader-4.0.45.jar%23102!/:4.0] {}
-	at java.base/java.lang.Iterable.forEach(Iterable.java:75) [?:?] {}
-	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.VersionChecker$1.run(VersionChecker.java:105) [loader-4.0.45.jar%23102!/:4.0] {}
-Caused by: java.net.ConnectException
-	at java.net.http/jdk.internal.net.http.common.Utils.toConnectException(Utils.java:1065) ~[java.net.http:?] {}
-	at java.net.http/jdk.internal.net.http.PlainHttpConnection.connectAsync(PlainHttpConnection.java:227) ~[java.net.http:?] {}
-	at java.net.http/jdk.internal.net.http.PlainHttpConnection.checkRetryConnect(PlainHttpConnection.java:280) ~[java.net.http:?] {}
-	at java.net.http/jdk.internal.net.http.PlainHttpConnection.lambda$connectAsync$2(PlainHttpConnection.java:238) ~[java.net.http:?] {}
-	at java.base/java.util.concurrent.CompletableFuture.uniHandle(CompletableFuture.java:934) ~[?:?] {}
-	at java.base/java.util.concurrent.CompletableFuture$UniHandle.tryFire(CompletableFuture.java:911) ~[?:?] {}
-	at java.base/java.util.concurrent.CompletableFuture.postComplete(CompletableFuture.java:510) ~[?:?] {}
-	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1773) ~[?:?] {}
-	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144) ~[?:?] {}
-	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642) ~[?:?] {}
-	at java.base/java.lang.Thread.run(Thread.java:1583) ~[?:?] {}
-Caused by: java.nio.channels.ClosedChannelException
-	at java.base/sun.nio.ch.SocketChannelImpl.ensureOpen(SocketChannelImpl.java:202) ~[?:?] {}
-	at java.base/sun.nio.ch.SocketChannelImpl.beginConnect(SocketChannelImpl.java:786) ~[?:?] {}
-	at java.base/sun.nio.ch.SocketChannelImpl.connect(SocketChannelImpl.java:874) ~[?:?] {}
-	at java.net.http/jdk.internal.net.http.PlainHttpConnection.lambda$connectAsync$1(PlainHttpConnection.java:210) ~[java.net.http:?] {}
-	at java.base/java.security.AccessController.doPrivileged(AccessController.java:571) ~[?:?] {}
-	at java.net.http/jdk.internal.net.http.PlainHttpConnection.connectAsync(PlainHttpConnection.java:212) ~[java.net.http:?] {}
-	at java.net.http/jdk.internal.net.http.PlainHttpConnection.checkRetryConnect(PlainHttpConnection.java:280) ~[java.net.http:?] {}
-	at java.net.http/jdk.internal.net.http.PlainHttpConnection.lambda$connectAsync$2(PlainHttpConnection.java:238) ~[java.net.http:?] {}
-	at java.base/java.util.concurrent.CompletableFuture.uniHandle(CompletableFuture.java:934) ~[?:?] {}
-	at java.base/java.util.concurrent.CompletableFuture$UniHandle.tryFire(CompletableFuture.java:911) ~[?:?] {}
-	at java.base/java.util.concurrent.CompletableFuture.postComplete(CompletableFuture.java:510) ~[?:?] {}
-	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1773) ~[?:?] {}
-	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144) ~[?:?] {}
-	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642) ~[?:?] {}
-	at java.base/java.lang.Thread.run(Thread.java:1583) ~[?:?] {}
-[13:25:26] [Server thread/INFO] [minecraft/MinecraftServer]: Preparing start region for dimension minecraft:overworld
-[13:25:27] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 2%
-[13:25:27] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 2%
-[13:25:27] [Server thread/INFO] [minecraft/LoggerChunkProgressListener]: Time elapsed: 930 ms
-[13:25:27] [Server thread/INFO] [minecraft/GameTestServer]: Started game test server
-[13:25:27] [Server thread/INFO] [ne.ne.ne.se.pe.PermissionAPI/]: Successfully initialized permission handler neoforge:default_handler
-[13:25:28] [Server thread/INFO] [minecraft/GameTestServer]: 21 tests are now running at position 13695567, -59, 3653125!
-[13:25:30] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'defaultBatch:0' (21 tests)...
-[13:25:30] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 2303ms or 46 ticks behind
-[13:25:30] [Server thread/INFO] [minecraft/GameTestServer]: [                     ]
-[13:25:30] [Server thread/INFO] [minecraft/GameTestServer]: [                     ]
-[13:25:31] [Server thread/INFO] [minecraft/GameTestServer]: [_+__+                ]
-[13:25:32] [Server thread/INFO] [minecraft/GameTestServer]: [++__+++  +_++    +_++]
-[13:25:32] [Server thread/INFO] [minecraft/GameTestServer]: [++__++++++_+++++++_++]
-[13:25:32] [Server thread/INFO] [minecraft/GameTestServer]: [+++_++++++_++++++++++]
-[13:25:32] [Server thread/INFO] [minecraft/GameTestServer]: [+++_++++++_++++++++++]
-[13:25:32] [Server thread/INFO] [minecraft/GameTestServer]: [+++_++++++_++++++++++]
-[13:25:32] [Server thread/INFO] [minecraft/GameTestServer]: [+++_++++++_++++++++++]
-[13:25:32] [Server thread/INFO] [minecraft/GameTestServer]: [+++_++++++_++++++++++]
-[13:25:32] [Server thread/INFO] [minecraft/GameTestServer]: [+++_++++++_++++++++++]
-[13:25:32] [Server thread/INFO] [minecraft/GameTestServer]: [+++_++++++_++++++++++]
-[13:25:32] [Server thread/INFO] [minecraft/GameTestServer]: [+++_++++++_++++++++++]
-[13:25:32] [Server thread/INFO] [minecraft/GameTestServer]: [+++_++++++_++++++++++]
-[13:25:32] [Server thread/INFO] [minecraft/GameTestServer]: [+++_++++++_++++++++++]
-[13:25:32] [Server thread/INFO] [minecraft/GameTestServer]: [+++_++++++_++++++++++]
-[13:25:32] [Server thread/INFO] [minecraft/GameTestServer]: [+++_++++++_++++++++++]
-[13:25:32] [Server thread/INFO] [minecraft/GameTestServer]: [+++_++++++_++++++++++]
-[13:25:32] [Server thread/INFO] [minecraft/GameTestServer]: [+++_++++++_++++++++++]
-[13:25:32] [Server thread/INFO] [minecraft/GameTestServer]: [+++_++++++_++++++++++]
-[13:25:32] [Server thread/INFO] [minecraft/GameTestServer]: [+++_++++++_++++++++++]
-[13:25:33] [Server thread/INFO] [minecraft/GameTestServer]: [+++_++++++_++++++++++]
-[13:25:33] [Server thread/INFO] [minecraft/GameTestServer]: [+++_++++++_++++++++++]
-[13:25:33] [Server thread/INFO] [minecraft/GameTestServer]: [+++_++++++_++++++++++]
-[13:25:33] [Server thread/INFO] [minecraft/GameTestServer]: [+++_++++++_++++++++++]
-[13:25:33] [Server thread/INFO] [minecraft/GameTestServer]: [+++_++++++_++++++++++]
-[13:25:33] [Server thread/INFO] [minecraft/GameTestServer]: [+++_++++++_++++++++++]
-[13:25:33] [Server thread/INFO] [minecraft/GameTestServer]: [+++_++++++_++++++++++]
-[13:25:33] [Server thread/INFO] [minecraft/GameTestServer]: [+++_++++++_++++++++++]
-[13:25:33] [Server thread/INFO] [minecraft/GameTestServer]: [+++_++++++_++++++++++]
-[13:25:33] [Server thread/INFO] [minecraft/GameTestServer]: [+++_++++++_++++++++++]
-[13:25:33] [Server thread/INFO] [minecraft/GameTestServer]: [+++_++++++_++++++++++]
-[13:25:33] [Server thread/INFO] [minecraft/GameTestServer]: [+++_++++++_++++++++++]
-[13:25:33] [Server thread/INFO] [minecraft/GameTestServer]: [+++_++++++_++++++++++]
-[13:25:33] [Server thread/INFO] [minecraft/GameTestServer]: [+++_++++++_++++++++++]
-[13:25:33] [Server thread/INFO] [minecraft/GameTestServer]: [+++_++++++_++++++++++]
-[13:25:33] [Server thread/INFO] [minecraft/GameTestServer]: [+++_++++++_++++++++++]
-[13:25:33] [Server thread/INFO] [minecraft/GameTestServer]: [+++_++++++_++++++++++]
-[13:25:33] [Server thread/INFO] [minecraft/GameTestServer]: [+++_++++++_++++++++++]
-[13:25:33] [Server thread/INFO] [minecraft/GameTestServer]: [+++_++++++_++++++++++]
-[13:25:33] [Server thread/INFO] [minecraft/GameTestServer]: [+++_++++++_++++++++++]
-[13:25:33] [Server thread/INFO] [minecraft/GameTestServer]: [+++_++++++_++++++++++]
-[13:25:33] [Server thread/INFO] [minecraft/GameTestServer]: [+++_++++++_++++++++++]
-[13:25:33] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++_++++++++++]
-[13:25:33] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++++_++++++++++]
-[13:25:33] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++]
-[13:25:33] [Server thread/INFO] [minecraft/GameTestServer]: ========= 21 GAME TESTS COMPLETE IN 5.618 s ======================
-[13:25:33] [Server thread/INFO] [minecraft/GameTestServer]: All 21 required tests passed :)
-[13:25:33] [Server thread/INFO] [minecraft/GameTestServer]: ====================================================
-[13:25:33] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
-[13:25:33] [Server thread/INFO] [minecraft/MinecraftServer]: Saving players
-[13:25:33] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
-[13:25:35] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[Test Level]'/minecraft:overworld
-[13:25:37] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[Test Level]'/minecraft:the_end
-[13:25:37] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[Test Level]'/minecraft:the_nether
-[13:25:37] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (world): All chunks are saved
-[13:25:37] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
-[13:25:37] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
-[13:25:37] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
-[13:25:37] [Server thread/INFO] [minecraft/GameTestServer]: Game test server shutting down
+[19:43:57] [main/INFO] [mixin/]: Compatibility level set to JAVA_21
+[19:43:57] [main/INFO] [cp.mo.mo.LaunchServiceHandler/MODLAUNCHER]: Launching target 'forgeserverdev' with arguments [--gameDir, .]
+[19:43:57] [main/WARN] [mixin/]: Reference map 'ponder.refmap.json' for ponder-common.mixins.json could not be read. If this is a development environment you can ignore this message
+[19:43:57] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
+[19:43:57] [main/INFO] [MixinExtras|Service/]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
+[19:44:03] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, location] and [teleport, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[19:44:03] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, location] and [teleport, targets] with inputs: [0.1 -0.5 .9, 0 0 0]
+[19:44:03] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, destination] and [teleport, targets] with inputs: [Player, 0123, @e, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[19:44:03] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, targets] and [teleport, destination] with inputs: [Player, 0123, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[19:44:03] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, targets, location] and [teleport, targets, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[19:44:03] [modloading-worker-0/INFO] [ne.ne.ne.co.NeoForgeMod/NEOFORGE-MOD]: NeoForge mod loading, version 21.1.268, for MC 1.21.1
+[19:44:03] [modloading-worker-0/INFO] [co.si.cr.Create/]: Create 6.0.10 initializing! Commit hash: ac0c444d9828da3453ae8cc65338e8de063286fb
+[19:44:06] [main/INFO] [mojang/YggdrasilAuthenticationService]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, name=PROD]
+[19:44:06] [main/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/agent/repos/Create-Foundations/build/moddev/artifacts/neoforge-21.1.268.jar%23125!/assets/.mcassetsroot' uses unexpected schema
+[19:44:06] [main/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/agent/repos/Create-Foundations/build/moddev/artifacts/neoforge-21.1.268.jar%23125!/data/.mcassetsroot' uses unexpected schema
+[19:44:06] [NeoForge Version Check/INFO] [ne.ne.fm.VersionChecker/]: [create] Starting version check at https://api.modrinth.com/updates/create/forge_updates.json?neoforge=only
+[19:44:06] [main/INFO] [co.si.cr.Create/]: Created 157 recipes which will be injected into the game
+[19:44:06] [main/INFO] [co.si.cr.Create/]: Created 0 tags which will be injected into the game
+[19:44:06] [main/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: [create_foundry]
+[19:44:06] [NeoForge Version Check/INFO] [ne.ne.fm.VersionChecker/]: [create] Found status: OUTDATED Current: 6.0.10 Target: 6.0.10+mc1.21.1
+[19:44:07] [main/INFO] [minecraft/RecipeManager]: Loaded 2877 recipes
+[19:44:07] [main/INFO] [minecraft/AdvancementTree]: Loaded 2542 advancements
+[19:44:08] [Server thread/INFO] [minecraft/MinecraftServer]: Preparing start region for dimension minecraft:overworld
+[19:44:08] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 2%
+[19:44:08] [Server thread/INFO] [minecraft/LoggerChunkProgressListener]: Time elapsed: 167 ms
+[19:44:08] [Server thread/INFO] [minecraft/GameTestServer]: Started game test server
+[19:44:08] [Server thread/INFO] [ne.ne.ne.se.pe.PermissionAPI/]: Successfully initialized permission handler neoforge:default_handler
+[19:44:08] [Server thread/INFO] [minecraft/GameTestServer]: 39 tests are now running at position -8906341, -59, -8550168!
+[19:44:09] [Server thread/INFO] [minecraft/GameTestRunner]: Running test batch 'defaultBatch:0' (39 tests)...
+[19:44:09] [Server thread/INFO] [minecraft/GameTestServer]: [                                       ]
+[19:44:09] [Server thread/INFO] [minecraft/GameTestServer]: [_+_++++  ++++++  ++_+    ++_+          ]
+[19:44:09] [Server thread/INFO] [minecraft/GameTestServer]: [_+++++++_++++++_+++_++++++++++++++++_++]
+[19:44:09] [Server thread/INFO] [minecraft/GameTestServer]: [_+++++++_+++++++++++++++++++++++++++_++]
+[19:44:09] [Server thread/INFO] [minecraft/GameTestServer]: [_+++++++_++++++++++++++++++++++++++++++]
+[19:44:09] [Server thread/INFO] [minecraft/GameTestServer]: [_+++++++_++++++++++++++++++++++++++++++]
+[19:44:09] [Server thread/INFO] [minecraft/GameTestServer]: [_+++++++_++++++++++++++++++++++++++++++]
+[19:44:09] [Server thread/INFO] [minecraft/GameTestServer]: [_+++++++_++++++++++++++++++++++++++++++]
+[19:44:09] [Server thread/INFO] [minecraft/GameTestServer]: [_+++++++_++++++++++++++++++++++++++++++]
+[19:44:10] [Server thread/INFO] [minecraft/GameTestServer]: [_+++++++_++++++++++++++++++++++++++++++]
+[19:44:10] [Server thread/INFO] [minecraft/GameTestServer]: [_+++++++_++++++++++++++++++++++++++++++]
+[19:44:10] [Server thread/INFO] [minecraft/GameTestServer]: [_+++++++_++++++++++++++++++++++++++++++]
+[19:44:10] [Server thread/INFO] [minecraft/GameTestServer]: [_+++++++_++++++++++++++++++++++++++++++]
+[19:44:10] [Server thread/INFO] [minecraft/GameTestServer]: [_+++++++_++++++++++++++++++++++++++++++]
+[19:44:10] [Server thread/INFO] [minecraft/GameTestServer]: [_+++++++_++++++++++++++++++++++++++++++]
+[19:44:10] [Server thread/INFO] [minecraft/GameTestServer]: [_+++++++_++++++++++++++++++++++++++++++]
+[19:44:10] [Server thread/INFO] [minecraft/GameTestServer]: [_+++++++_++++++++++++++++++++++++++++++]
+[19:44:10] [Server thread/INFO] [minecraft/GameTestServer]: [_+++++++_++++++++++++++++++++++++++++++]
+[19:44:10] [Server thread/INFO] [minecraft/GameTestServer]: [_+++++++_++++++++++++++++++++++++++++++]
+[19:44:10] [Server thread/INFO] [minecraft/GameTestServer]: [_+++++++_++++++++++++++++++++++++++++++]
+[19:44:10] [Server thread/INFO] [minecraft/GameTestServer]: [_+++++++_++++++++++++++++++++++++++++++]
+[19:44:10] [Server thread/INFO] [minecraft/GameTestServer]: [_+++++++_++++++++++++++++++++++++++++++]
+[19:44:10] [Server thread/INFO] [minecraft/GameTestServer]: [_+++++++_++++++++++++++++++++++++++++++]
+[19:44:10] [Server thread/INFO] [minecraft/GameTestServer]: [_+++++++_++++++++++++++++++++++++++++++]
+[19:44:10] [Server thread/INFO] [minecraft/GameTestServer]: [_+++++++_++++++++++++++++++++++++++++++]
+[19:44:10] [Server thread/INFO] [minecraft/GameTestServer]: [_+++++++_++++++++++++++++++++++++++++++]
+[19:44:10] [Server thread/INFO] [minecraft/GameTestServer]: [_+++++++_++++++++++++++++++++++++++++++]
+[19:44:10] [Server thread/INFO] [minecraft/GameTestServer]: [_+++++++_++++++++++++++++++++++++++++++]
+[19:44:10] [Server thread/INFO] [minecraft/GameTestServer]: [_+++++++_++++++++++++++++++++++++++++++]
+[19:44:10] [Server thread/INFO] [minecraft/GameTestServer]: [_+++++++_++++++++++++++++++++++++++++++]
+[19:44:10] [Server thread/INFO] [minecraft/GameTestServer]: [_+++++++_++++++++++++++++++++++++++++++]
+[19:44:10] [Server thread/INFO] [minecraft/GameTestServer]: [_+++++++_++++++++++++++++++++++++++++++]
+[19:44:10] [Server thread/INFO] [minecraft/GameTestServer]: [_+++++++_++++++++++++++++++++++++++++++]
+[19:44:10] [Server thread/INFO] [minecraft/GameTestServer]: [_+++++++_++++++++++++++++++++++++++++++]
+[19:44:10] [Server thread/INFO] [minecraft/GameTestServer]: [_+++++++_++++++++++++++++++++++++++++++]
+[19:44:10] [Server thread/INFO] [minecraft/GameTestServer]: [_+++++++_++++++++++++++++++++++++++++++]
+[19:44:10] [Server thread/INFO] [minecraft/GameTestServer]: [_+++++++_++++++++++++++++++++++++++++++]
+[19:44:10] [Server thread/INFO] [minecraft/GameTestServer]: [_+++++++_++++++++++++++++++++++++++++++]
+[19:44:10] [Server thread/INFO] [minecraft/GameTestServer]: [_+++++++_++++++++++++++++++++++++++++++]
+[19:44:10] [Server thread/INFO] [minecraft/GameTestServer]: [_+++++++_++++++++++++++++++++++++++++++]
+[19:44:10] [Server thread/INFO] [minecraft/GameTestServer]: [_+++++++_++++++++++++++++++++++++++++++]
+[19:44:10] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++_++++++++++++++++++++++++++++++]
+[19:44:10] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++_++++++++++++++++++++++++++++++]
+[19:44:10] [Server thread/INFO] [minecraft/GameTestServer]: [++++++++_++++++++++++++++++++++++++++++]
+[19:44:10] [Server thread/INFO] [minecraft/GameTestServer]: [+++++++++++++++++++++++++++++++++++++++]
+[19:44:10] [Server thread/INFO] [minecraft/GameTestServer]: ========= 39 GAME TESTS COMPLETE IN 1.416 s ======================
+[19:44:10] [Server thread/INFO] [minecraft/GameTestServer]: All 39 required tests passed :)
+[19:44:10] [Server thread/INFO] [minecraft/GameTestServer]: ====================================================
+[19:44:10] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
+[19:44:10] [Server thread/INFO] [minecraft/MinecraftServer]: Saving players
+[19:44:10] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
+[19:44:10] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[Test Level]'/minecraft:overworld
+[19:44:10] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[Test Level]'/minecraft:the_nether
+[19:44:10] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[Test Level]'/minecraft:the_end
+[19:44:10] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[19:44:10] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[19:44:10] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[19:44:10] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
+[19:44:10] [Server thread/INFO] [minecraft/GameTestServer]: Game test server shutting down
 
-BUILD SUCCESSFUL in 41s
-7 actionable tasks: 3 executed, 4 up-to-date
+BUILD SUCCESSFUL in 21s
+7 actionable tasks: 1 executed, 6 up-to-date
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.2.1/userguide/configuration_cache_enabling.html
+GAMETEST_EXIT:0
