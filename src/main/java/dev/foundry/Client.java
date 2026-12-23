@@ -56,12 +56,7 @@ public final class Client {
             float frac=w.job>=0?w.progress/(float)Works.FINISH:1;
             pose.pushPose();pose.translate(.5,2.11,1.5);pose.scale(.74f,-.74f,-.74f);
             Rig.draw(pose,buf,light,null,form,Suit.read(s),0,0,0,frac,false);pose.popPose();
-            if(w.job>=0)for(int side:new int[]{-1,1}){
-                pose.pushPose();pose.translate(.5+side*.42,3.1,1.5);
-                pose.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(side*(12+15*Mth.sin(frac*38))));
-                pose.scale(.21f,.6f+(1-frac)*1.28f,.21f);pose.translate(-.5,-1,-.5);
-                ctx.getBlockRenderDispatcher().renderSingleBlock(Foundry.block("arm").defaultBlockState(),pose,buf,light,overlay);pose.popPose();
-            }
+            if(w.job>=0)Tooling.render(w,form,frac,pose,buf,light,overlay);
         });
     }
     static void send(int action){PacketDistributor.sendToServer(new Control(action));}

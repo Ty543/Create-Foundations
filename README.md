@@ -165,3 +165,22 @@ All of these are shaped grid recipes. Spaces represent empty cells. Read each pa
 For chassis-specific operation and limitations, see the [field guide](docs/FIELD-GUIDE.md).
 
 [All 59 recipe layouts](docs/RECIPES.md) and the [materials spreadsheet](docs/materials.csv) are generated from the recipe files with `python3 tools/bills.py`. The spreadsheet lists the total Minecraft and Create items for each individual research action, build or utility at default cost. Quantities round up to whole batches and reuse spare parts within one row. Separate rows each assume an empty stockroom. Add the research entries for prerequisite frames separately. Producing Create inputs or running machines may require additional fuel, tools and infrastructure.
+
+## Production orders
+
+Use **Orders** in the gantry to queue up to eight waiting designs in addition to an active job. Arrows browse designs, Enter appends an unlocked design, Backspace removes the newest waiting order and Rotate sends the oldest to the back. Cancel job stops active production and repeat. Remove waiting orders separately. The machine can reserve an order before all its ingredients have arrived. Each job consumes a full bill only when complete.
+
+Place up to two extra assembly arms directly north of the top arms, at (−1, 3, 0) and (1, 3, 0) relative to the gantry. Each adds 25% work per revolution. For parallel builds, put another complete controller exactly four blocks east or west. Claim both with the same pilot. Supply both independently, connect rotation and enable Parallel on both. Idle linked controllers with a complete bill and empty output can pick up surplus work. The research rights of the originating owner apply.
+
+Enable Inspection to withhold automated exports until the item has a valid serial, the expected owner, full energy, no section wear, 100% hull, no attached shell and temperature at or below 50. Rotation powers cooldown and recharge. Supply plates for repairs. Manual retrieval is available throughout. Enable Export separately for belt or funnel pickup.
+
+### Verify the packaged mod
+
+```sh
+./gradlew runPackagedTests
+./gradlew runPackagedTests -PwithTools -PwithFlight
+```
+
+These targets place the built JAR in a dedicated test mods folder under build/installed-base or build/installed-addons. The launcher uses the NeoForge development runtime and explicitly excludes the Foundry class and resource directories. Check the mod list and the test count in the log. Running these in new project copies prevents unrelated world or mod changes from affecting the test. The source archive includes the existing generated assets. To build a new local development distribution from a clean Git checkout, run the build and tests, then `python3 tools/distribute.py ../distribution`. The packaging tool requires Git history and packages the evidence already committed to that revision. It does not generate new evidence.
+
+See [contributing](CONTRIBUTING.md) for parallel development and review. The [assembly recording](evidence/strider-assembly.mp4) and [orders screen](evidence/orders.png) show the development build in Minecraft.

@@ -14,11 +14,11 @@
 | Optional tools | JEI 19.21.0.247, Jade 15.11.0+neoforge, CC: Tweaked 1.122.0 |
 | Movement profile | Create Aeronautics 1.3.3, Sable 2.0.6, Skin Deep 0.7.0, Let It Walk 1.0.0, Let It Create 1.0.0, Dashpanels 2.1, Copycats+ 3.0.11 |
 
-The logs record the loaded mod list and bundled dependencies. Compare the pinned Modrinth IDs and CurseMaven file IDs in build.gradle before substituting anything. Development runs use NeoForge's expanded source classes and resources. The distributable JAR was built and its contents checked separately. A clean launcher installation of that archive has not been validated.
+The logs record the loaded mod list and bundled dependencies. Compare the pinned Modrinth IDs and CurseMaven file IDs in build.gradle before substituting anything. Development runs use NeoForge's expanded source classes and resources. Separate packaged GameTest runs use the mod archive in a disposable mods directory and exclude loose Foundry classes and resources. No normal launcher profile installation has been validated.
 
 ## Automated scope
 
-Run the commands in the README from the project root with a JDK 21. GameTest runs use build/test-world and build/test-world-addons. Use fresh source copies for clean runs. Each test starts with the bay template. Inspect the summary at the end of evidence/gametest-base.log and evidence/gametest-addons.log. The relevant tests are in FoundryTests.java.
+Run the commands in the README from the project root with a JDK 21. GameTest runs use build/test-world and build/test-world-addons. Use fresh source copies for clean runs. The tests start with the bay template or the paired factory template. Inspect the summary at the end of evidence/gametest-base.log and evidence/gametest-addons.log. The relevant tests are in FoundryTests.java.
 
 | GameTest | What it exercises |
 |---|---|
@@ -42,6 +42,7 @@ Run the commands in the README from the project root with a JDK 21. GameTest run
 | flightModes | Check hover, glide descent, lateral roll cost and cooldown on a fake player |
 | droneJobs | Deny issuing commands outside Overseer, assign the three units separately and recall all |
 | transferOnce | Check empty source hand after core deployment and count a single returned serial after exit |
+| parallelFactory | Restore two queued orders, dispatch to two separately powered gantries, compare boosted progress, check distinct serials and inspect a damaged export before and after repairs |
 
 The suite calls internal actions with fake players and clears cooldowns when testing a sequence. It does not simulate every input, a real player's travel, shell ability behavior, packet latency, or two networked clients. The machine reload test is an in-memory serialization round trip. The active-system smoke test does not validate each environmental effect. The resource audit checks JSON parsing, internal ingredient references and cycles, geometry counts and dimensions, names, file signatures and packaged bytes. It cannot establish survival balance, visual fit, audio quality or that every external ingredient is accessible.
 
@@ -91,3 +92,9 @@ Opening the research page initially called the assembly renderer with cleared co
 * The locker Ponder lesson displayed all three callouts and the animated model (storage_lesson.png through storage_lesson3.png). A physical Falcon was equipped through the locker, deposited on the hangar and set to pose 2 with lighting enabled. See hangar.png and falcon.png. The world then saved and the client exited.
 
 Two later rendering adjustments moved the servicing drone behind the camera and enabled construction outlines for Overseer. Those adjustments have not been visually retested. The original status and selection captures predate some UI changes. No individual screenshot proves all behaviors in a requirement row.
+
+## Production and packaged archive checkpoint
+
+All 21 required GameTests passed in four runs. The development classpath runs are logged in gametest-base.log and gametest-addons.log. The independent archive runs are in installed-base.log and installed-addons.log. Both used the same built archive with SHA-256 bc23e2ad1a9c401d03b290577a545f8917604218b942f2fbcc4d27921752becb. The launcher excluded the project class and resource directories and loaded the archive from its test mods directory. This remains a NeoForge development test harness.
+
+The Orders screen showed three queued designs during active Arachnid manufacture, inspection and parallel settings and two extra arms (orders.png). A subsequent Strider assembly was recorded directly from the game at 854 × 480 with the HUD hidden (strider-assembly.mp4). The clip is silent. Its initial frames follow the controller interaction. Materials for this live test came from creative commands. The paired factory test used two powered gantries and checked separate serials, speed boost, export rejection and repair.

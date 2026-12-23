@@ -7,8 +7,8 @@ import net.minecraft.world.item.ItemStack;
 import java.util.*;
 
 final class Workshop extends AbstractContainerScreen<Console> {
-    final Keycap[] keys=new Keycap[42];
-    boolean tree;
+    final Keycap[] keys=new Keycap[47];
+    boolean tree,production;
     void switchView(){tree=!tree;rebuildWidgets();}
     void toggle(int u,int v,String title){
         addRenderableWidget(new Keycap(title,leftPos+u,topPos+v,54,"View research and assembly",this::switchView));
@@ -20,6 +20,17 @@ final class Workshop extends AbstractContainerScreen<Console> {
     @Override protected void init(){
         super.init();
         Arrays.fill(keys,null);
+        if(production){
+            addRenderableWidget(new Keycap("Close",leftPos+231,topPos+7,54,"Return to assembly",()->{production=false;rebuildWidgets();}));
+            key(0,"<",10,32,21,"Previous design");key(1,">",139,32,21,"Next design");
+            key(42,"Queue",170,32,55,"Append the selected unlocked design");
+            key(43,"Undo",231,32,54,"Remove the last waiting order");
+            key(44,"Parallel",11,109,128,"Opt in on two controllers four blocks apart on the east-west axis");
+            key(45,"Inspection",151,109,133,"Hold automated exports until full power and repair");
+            key(46,"Rotate",212,82,73,"Move the oldest waiting order to the end");
+            key(4,"Cancel job",212,180,73,"Stop the active order and repeat mode. Waiting orders stay queued");
+            return;
+        }
         if(tree){
             toggle(231,7,"Close");
             for(int i=0;i<30;i++){
@@ -32,6 +43,7 @@ final class Workshop extends AbstractContainerScreen<Console> {
             return;
         }
         toggle(145,6,"Tree");
+        addRenderableWidget(new Keycap("Orders",leftPos+142,topPos+104,59,"Queue, parallel production and inspection",()->{production=true;rebuildWidgets();}));
         key(0,"<",10,24,17,"Previous design");key(1,">",151,24,17,"Next design");
         key(2,"Research",209,24,75,"Spend one module and one circuit (four for legendary shells)");
         key(3,"Build",209,42,75,"Queue this frame. Ingredients are consumed on completion.");
@@ -46,7 +58,7 @@ final class Workshop extends AbstractContainerScreen<Console> {
     }
     @Override protected void renderLabels(GuiGraphics g,int x,int y){}
     @Override protected void renderBg(GuiGraphics g,float pt,int mx,int my){
-        if(tree)return;
+        if(tree||production)return;
         int x=leftPos,y=topPos;var w=menu.works;
         Keycap.panel(g,x,y,imageWidth,imageHeight);
         var f=Catalog.get(w.selected);int c=0xff000000|f.color();
@@ -73,6 +85,33 @@ final class Workshop extends AbstractContainerScreen<Console> {
         keys[7].setMessage(Component.literal(w.auto?"Export ON":"Export OFF"));keys[8].setMessage(Component.literal(w.repeat?"Repeat ON":"Repeat OFF"));
         if(keys[9]!=null)keys[9].active=empty&&w.job<0;
         keys[10].active=!empty&&w.getSpeed()!=0;keys[11].active=out.getItem() instanceof Suit a&&a.form.shell();
+    }
+    private void drawOrders(GuiGraphics g,int mx,int my,float pt){
+        var w=menu.works;int x=leftPos,y=topPos;
+        renderBackground(g,mx,my,pt);Keycap.panel(g,x,y,imageWidth,imageHeight);
+        int gold=0xffffce88,white=0xffedeade,blue=0xff76ded2;
+        g.drawString(font,"PRODUCTION   /   "+w.queue.size()+" of "+Works.LIMIT+" waiting",x+11,y+10,gold);
+        g.drawCenteredString(font,Catalog.get(w.selected).id().toUpperCase(Locale.ROOT),x+85,y+35,white);
+        for(int i=0;i<Works.LIMIT;i++)g.fill(x+12+i*34,y+54,x+42+i*34,y+78,0xff141e29);
+        int i=0;
+        for(int entry:w.queue){
+            var stack=new ItemStack(Foundry.item(Catalog.get(entry).id()));g.renderItem(stack,x+19+i*34,y+58);
+            if(isHovering(12+i*34,54,30,24,mx,my))g.renderTooltip(font,stack,mx,my);
+            i++;
+        }
+        String job=w.job<0?"Idle":Catalog.get(w.job).id()+" "+(w.progress*100/Works.FINISH)+"%";
+        g.drawString(font,"Active   "+job,x+12,y+85,blue);
+        g.drawString(font,"Arm boost   +"+(w.boosters()*25)+"%",x+12,y+133,gold);
+        var result=w.inventory.getStackInSlot(Works.OUTPUT);
+        String status=result.isEmpty()?"Awaiting output":!w.exportable()?"Inspection hold":w.auto?"Ready to export":"Manual collection";
+        g.drawString(font,status,x+146,y+133,blue);
+        g.drawWordWrap(font,Component.literal(w.parallel?"Supply each linked station separately. Both controllers must share an owner.":"Add arms north of the two top arms to shorten assembly time."),x+12,y+150,268,white);
+        g.drawString(font,w.unlocked(w.selected)?"Design researched":"Research required",x+12,y+183,gold);
+        keys[42].active=w.queue.size()<Works.LIMIT&&w.unlocked(w.selected);
+        keys[43].active=!w.queue.isEmpty();keys[46].active=w.queue.size()>1;keys[4].active=w.job>=0;
+        keys[44].setMessage(Component.literal("Parallel   "+(w.parallel?"ON":"OFF")));
+        keys[45].setMessage(Component.literal("Inspection   "+(w.quality?"ON":"OFF")));
+        for(var child:children())if(child instanceof Keycap k)k.render(g,mx,my,pt);
     }
     private void drawTree(GuiGraphics g,int mx,int my,float pt){
         var w=menu.works;int x=leftPos,y=topPos;
@@ -104,12 +143,18 @@ final class Workshop extends AbstractContainerScreen<Console> {
         g.drawString(font,unlocked?"Available for assembly":needsAll?"Research prerequisite":supplied?"Ready to research":"Add materials, then research",x+11,y+187,white);
     }
     @Override public boolean mouseClicked(double x,double y,int button){
-        if(!tree)return super.mouseClicked(x,y,button);
+        if(!tree&&!production)return super.mouseClicked(x,y,button);
         for(var child:List.copyOf(children()))if(child.mouseClicked(x,y,button))return true;
         return true;
     }
-    @Override public boolean mouseReleased(double x,double y,int button){return tree||super.mouseReleased(x,y,button);}
+    @Override public boolean mouseReleased(double x,double y,int button){return tree||production||super.mouseReleased(x,y,button);}
     @Override public boolean keyPressed(int code,int scan,int mods){
+        if(production){
+            if(code==256){production=false;rebuildWidgets();return true;}
+            int key=switch(code){case 262->1;case 263->0;case 257->42;case 259->43;default->-1;};
+            if(key>=0&&keys[key].active)minecraft.gameMode.handleInventoryButtonClick(menu.containerId,key);
+            return true;
+        }
         if(tree){
             if(code==256){switchView();return true;}
             if(code>=262&&code<=265){
@@ -122,6 +167,7 @@ final class Workshop extends AbstractContainerScreen<Console> {
         return super.keyPressed(code,scan,mods);
     }
     @Override public void render(GuiGraphics g,int x,int y,float pt){
+        if(production){drawOrders(g,x,y,pt);return;}
         if(tree){drawTree(g,x,y,pt);return;}
         super.render(g,x,y,pt);renderTooltip(g,x,y);
         int i=0;

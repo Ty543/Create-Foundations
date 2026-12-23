@@ -2,7 +2,7 @@
 
 First development snapshot for NeoForge 1.21.1.
 
-* Added a Create-powered gantry, material routing, research, single-job processing, repair, docking and equipment transfer.
+* Added a Create-powered gantry, material routing, research, queued and parallel processing, repair, docking and equipment transfer.
 * Added a shared 30-entry catalog, modular rig and paint data, case storage, rear entry and server-controlled activation. Added one transformable Omni core and a shell dispatch path with separate reserve and hull data.
 * Added a radial menu, editor, HUD, surface survey, eight waypoint slots, limited autopilot and optional UI integrations. Added original generated geometry, sounds, crafting recipes, advancements and shared Ponder lessons.
 * Added GameTests, a resource audit, a feature matrix and captured client evidence.
@@ -14,4 +14,4 @@ This snapshot is incomplete. Review docs/requirements.csv and docs/TESTING.md be
 
 * Added four-slot lockers, powered display stands, charging transmitters, timed course controls and inspection screens.
 * Added core exchange, equipment finishes, a research tree, drone job controls, flight modes, optic controls and blueprint outlines.
-* Added eleven service storyboards and an automated bill-of-materials export. Extended the server suite to twenty tests.
+* Added eleven service storyboards and an automated bill-of-materials export. Extended the server suite to twenty-one tests.

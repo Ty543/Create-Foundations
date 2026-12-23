@@ -1,3 +1,5 @@
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 plugins {
     id 'java-library'
     id 'net.neoforged.moddev' version '2.0.151'
@@ -42,5 +44,26 @@ dependencies {
         runtimeOnly('curse.maven:skin-deep-1833944:10117428')
         runtimeOnly('curse.maven:let-it-walk-1780503:9867986')
         runtimeOnly('curse.maven:let-it-create-1872029:10272193')
+    }
+}
+
+// Run the real archive from a separate mods directory, without main's loose class/resource folders.
+tasks.register('runPackagedTests', JavaExec) {
+    dependsOn tasks.named('jar'), 'prepareGameTestServerRun'
+    def sandbox = file(project.hasProperty('withFlight') ? 'build/installed-addons' : 'build/installed-base')
+    workingDir = sandbox
+    mainClass = 'net.neoforged.devlaunch.Main'
+    jvmArgs("@${file('build/moddev/gameTestServerRunVmArgs.txt')}")
+    args("@${file('build/moddev/gameTestServerRunProgramArgs.txt')}")
+    doFirst {
+        def runtime = sourceSets.main.runtimeClasspath
+        classpath = runtime.minus(sourceSets.main.output)
+        println "Probe classpath: ${classpath.files.size()} entries, devlaunch: ${classpath.files.findAll { it.name.contains('DevLaunch') }}"
+        assert !classpath.files.any { sourceSets.main.output.files.contains(it) }
+        def archive = tasks.named('jar').get().archiveFile.get().asFile
+        def mods = new File(sandbox,'mods')
+        mods.mkdirs()
+        Files.copy(archive.toPath(),new File(mods,archive.name).toPath(),StandardCopyOption.REPLACE_EXISTING)
+        println "Testing ${archive.name} from ${mods} with compiled source directories excluded"
     }
 }

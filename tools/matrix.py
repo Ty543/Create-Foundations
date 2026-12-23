@@ -46,7 +46,7 @@ Visor, follow and cinematic cameras|Client||Vanilla third person. No cinematic c
 Program firmware presets|Service||Four toggles
 Scan existing suits onto reusable plans|Service||Copies finish and badges
 Store complete configurations in lockers|Depot DepotMenu|locker.png gametest-base.log|Stores four frames with internal state. Does not store unrelated inventory
-Parallel production, diagnostics and arm upgrades|Works||Single job and repeat control
+Parallel production, diagnostics and arm upgrades|Works Workshop Tooling|gametest-base.log|One active job per controller and eight waiting. Separate stations run in parallel. Full belt trial pending
 Deploy repair and supply drones|Field Fleet Control|fleet_start.png fleet_done.png delivery.png placed.png|Short-range operation verified. More complex tasks and routing untested
 Weight impacts energy and mobility|Operations||Per-part combined mass
 Creative prototyping in isolation|Works DebugCommands|dispatch.png|Separate test instance. Prototype items are transferable
@@ -95,7 +95,7 @@ Maintenance bay||
 Paint shop|Dashboard|finish.png
 Advanced assembly|Workshop|
 Storage transfers|Service|
-Production upgrades||
+Production upgrades|Workshop Works|gametest-base.log
 Blueprint scanner and editor|Service|
 Firmware card editor|Service|
 Diagnostics|Dashboard|forms/2.png
@@ -117,7 +117,7 @@ for path in sorted(Path('src/main/resources/assets/create_foundry').rglob('*')):
     if path.suffix in ('.ogg','.png') and 'suit' not in path.parts:
         row('ASSET-'+path.parent.name+'-'+path.stem,'Verify in game and audit UI or subtitle coverage',str(path),'tools/audit.py','Runtime inspection of each asset pending')
 for i,label in enumerate('idle walk run jump fall landing crouch swim hover flight roll grapple climb assembly handoff rear-entry exit sealing dispatch case docking charging repair refit legs wings fins drill arms cargo rollers nano-deploy nano-retract transformation reform ejection cloak camouflage heat paint visor'.split()):
-    src='Rig, Client' if label in 'walk run crouch swim roll grapple assembly rear-entry sealing dispatch legs wings drill arms nano-deploy transformation camouflage paint visor'.split() else ''
+    src='Rig, Client' if label in 'walk run crouch swim roll grapple assembly handoff rear-entry sealing dispatch legs wings drill arms nano-deploy transformation camouflage paint visor'.split() else ''
     row('MOTION-'+label,'Verify '+label+' motion in first and third person',src,'dispatch.png' if label=='dispatch' else '','Review keyframes, timing and clipping. Some movement inherits player animation')
 for i,label in enumerate('assembly automation routing manufacture rear-entry gantry-equip wheel paint modules charging damage maintenance docking contraptions blueprints firmware transformations legendary-manufacture summoning'.split()):
     row('LESSON-'+label,'Demonstrate '+label+' via Ponder','Tutorial' if label in 'assembly automation routing manufacture rear-entry wheel paint charging damage maintenance blueprints firmware transformations legendary-manufacture summoning'.split() else '','ponder.png' if label=='summoning' else '')

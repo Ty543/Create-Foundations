@@ -277,5 +277,34 @@ public class FoundryTests {
         for(var s:p.getInventory().items)if(FoundryApi.serial(stack).equals(FoundryApi.serial(s)))count++;
         h.assertTrue(count==1&&Suit.worn(p).isEmpty(),"Core did not return exactly once");h.succeed();
     }
+    @GameTest(template="factory_pair",timeoutTicks=900) public static void parallelFactory(GameTestHelper h){
+        var p=pilot(h,"foreman");p.getPersistentData().putInt("foundry_forms",Catalog.ALL);
+        Works west=h.getBlockEntity(UNIT),east=h.getBlockEntity(UNIT.east(4));
+        west.action(p,44);east.action(p,44);west.action(p,45);west.action(p,7);
+        for(var w:List.of(west,east)){
+            int i=0;
+            for(var bill:Works.needs(0,1).entrySet())w.automation.insertItem(i++,new ItemStack(Foundry.item(bill.getKey()),bill.getValue()),false);
+        }
+        west.action(p,42);west.action(p,42);
+        var saved=west.saveWithFullMetadata(p.registryAccess());var loaded=new Works(west.getBlockPos(),west.getBlockState());loaded.loadWithComponents(saved,p.registryAccess());
+        h.assertTrue(loaded.quality&&loaded.parallel&&loaded.queue.size()==2,"Queue did not persist");
+        for(int x:new int[]{1,5})h.setBlock(x,2,2,AllBlocks.CREATIVE_MOTOR.getDefaultState().setValue(DirectionalBlock.FACING,Direction.EAST));
+        h.setBlock(1,5,2,Foundry.block("arm"));h.setBlock(3,5,2,Foundry.block("arm"));
+        h.runAfterDelay(24,()->{
+            h.assertTrue(west.job==0&&east.job==0&&west.queue.isEmpty(),"Order not handed to second bay");
+            h.assertTrue(west.boosters()==2&&west.progress>east.progress,"Servo boost not applied");
+        });
+        h.runAfterDelay(806,()->{
+            var first=west.inventory.getStackInSlot(9);var second=east.inventory.getStackInSlot(9);
+            h.assertTrue(!first.isEmpty()&&!second.isEmpty()&&!FoundryApi.serial(first).equals(FoundryApi.serial(second)),"Missing or repeated result");
+            var state=Suit.read(first);state.putInt("helmet",26);Suit.save(first,state);
+            h.assertTrue(west.automation.extractItem(9,1,false).isEmpty(),"Damaged export escaped inspection");
+            west.inventory.setStackInSlot(0,new ItemStack(Foundry.item("plate"),2));
+        });
+        h.runAfterDelay(840,()->{
+            h.assertTrue(!west.automation.extractItem(9,1,false).isEmpty()&&west.automation.extractItem(9,1,false).isEmpty(),"Repaired export transfer");
+            h.succeed();
+        });
+    }
     private static void ready(ItemStack s){var n=Suit.read(s);n.remove("ready");n.remove("next");Suit.save(s,n);}
 }

@@ -25,3 +25,14 @@ File({'size':List[Int]([5,5,5]),'palette':List[Compound](states),'blocks':List[C
 test=Path('src/main/resources/data/create_foundry/structure/bay.nbt')
 test.parent.mkdir(parents=True,exist_ok=True)
 test.write_bytes(dest.read_bytes())
+
+# Two staffed bays on a common axis, with separate motors installed by the test.
+from copy import deepcopy
+paired=list(blocks)
+for cell in blocks:
+    x,y,z=cell['pos']
+    if x==0:continue
+    extra=deepcopy(cell)
+    extra['pos'][0]=Int(x+4)
+    paired.append(extra)
+File({'size':List[Int]([9,5,5]),'palette':List[Compound](states),'blocks':List[Compound](paired),'entities':List[Compound]([]),'DataVersion':Int(3955)},gzipped=True).save(test.with_name('factory_pair.nbt'))

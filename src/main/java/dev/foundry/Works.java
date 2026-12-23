@@ -14,14 +14,50 @@ public class Works extends KineticBlockEntity {
     static final int OUTPUT=9, FINISH=12000;
     UUID owner;
     int selected,job=-1,progress,studied,shells;
-    boolean auto,repeat;
+    boolean auto,repeat,parallel,quality;
+    final ArrayDeque<Integer> queue=new ArrayDeque<>();
+    static final int LIMIT=8;
+    boolean exportable(){
+        if(!quality)return true;
+        var stack=inventory.getStackInSlot(OUTPUT);
+        if(!(stack.getItem() instanceof Suit a))return false;
+        var n=Suit.read(stack);
+        if(!n.hasUUID("serial")||!n.hasUUID("owner")||!n.getUUID("owner").equals(owner)||n.contains("shell")
+            ||n.getInt("integrity")!=100||n.getInt("energy")<Power.capacity(a.form,n)||n.getInt("heat")>50)return false;
+        for(var part:Catalog.PARTS)if(n.getInt(part)>0)return false;
+        return true;
+    }
+    int boosters(){
+        int amount=0;
+        for(int x:new int[]{-1,1})if(at(x,3,0,"arm"))amount++;
+        return amount;
+    }
+    boolean dispatchTo(Works lane){
+        if(queue.isEmpty()||lane==null||lane.owner==null||!lane.owner.equals(owner)||lane.job>=0||!lane.inventory.getStackInSlot(OUTPUT).isEmpty())return false;
+        int index=queue.peekFirst();
+        if(!unlocked(index))return false;
+        if(lane!=this&&(!parallel||!lane.parallel||lane.getSpeed()==0||!lane.structure(index).isEmpty()
+            ||!lane.spend(needs(index,Foundry.COST.get()),true)))return false;
+        lane.job=queue.removeFirst();lane.progress=0;lane.setChanged();lane.sendData();setChanged();
+        if(lane!=this)sendData();
+        return true;
+    }
+    void schedule(){
+        if(queue.isEmpty()||owner==null)return;
+        dispatchTo(this);
+        if(!parallel||queue.isEmpty())return;
+        for(int offset:new int[]{-4,4}){
+            var pos=worldPosition.offset(offset,0,0);
+            if(level.hasChunkAt(pos)&&level.getBlockEntity(pos) instanceof Works lane)dispatchTo(lane);
+        }
+    }
     final ItemStackHandler inventory=new ItemStackHandler(10){
         @Override protected void onContentsChanged(int slot){setChanged();}
         @Override public boolean isItemValid(int i,ItemStack s){return i!=OUTPUT||s.getItem() instanceof Suit;}
     };
     final IItemHandler automation=new RangedWrapper(inventory,0,10){
         @Override public ItemStack extractItem(int i,int amount,boolean simulate){
-            return i==OUTPUT && auto?super.extractItem(i,amount,simulate):ItemStack.EMPTY;
+            return i==OUTPUT && auto && exportable()?super.extractItem(i,amount,simulate):ItemStack.EMPTY;
         }
         @Override public ItemStack insertItem(int i,ItemStack stack,boolean simulate){
             return i==OUTPUT?stack:super.insertItem(i,stack,simulate);
@@ -81,6 +117,11 @@ public class Works extends KineticBlockEntity {
             data.putInt("foundry_forms",studied);data.putInt("foundry_shells",shells);
         }
         if(key==3)start();
+        if(key==42&&queue.size()<LIMIT&&unlocked(selected))queue.addLast(selected);
+        if(key==43&&!queue.isEmpty())queue.removeLast();
+        if(key==44)parallel=!parallel;
+        if(key==45)quality=!quality;
+        if(key==46&&!queue.isEmpty())queue.addLast(queue.removeFirst());
         if(key==4){job=-1;progress=0;repeat=false;}
         if(key==5&&!output.isEmpty()&&p.distanceToSqr(worldPosition.getX()+.5,worldPosition.getY()+1,worldPosition.getZ()+1.5)<1.1
           &&structure(((Suit)output.getItem()).form.index()).isEmpty()&&getSpeed()!=0&&Suit.fit(p,output.copy(),60))inventory.setStackInSlot(OUTPUT,ItemStack.EMPTY);
@@ -108,14 +149,18 @@ public class Works extends KineticBlockEntity {
     }
     @Override public void tick(){
         super.tick();if(level==null||level.isClientSide)return;
-        if(level.getGameTime()%10==0&&owner!=null&&(repeat||level.hasNeighborSignal(worldPosition)))start();
+        if(level.getGameTime()%10==0&&owner!=null){
+            schedule();
+            if(queue.isEmpty()&&(repeat||level.hasNeighborSignal(worldPosition)))start();
+        }
         int rpm=(int)Math.abs(getSpeed());if(rpm==0)return;
         var output=inventory.getStackInSlot(OUTPUT);
         if(output.getItem() instanceof Suit a){
             if(level.getGameTime()%10==0){
                 var n=Suit.read(output);int charge=n.getInt("energy");boolean changed=false;
                 if(charge<Power.capacity(a.form,n)){n.putInt("energy",Math.min(Power.capacity(a.form,n),charge+Power.recharge(n,rpm*5)));changed=true;}
-                if(n.getInt("integrity")<100&&spend(Map.of("plate",1),false)){
+                if(n.getInt("heat")>0){n.putInt("heat",Math.max(0,n.getInt("heat")-Foundry.COOL.get()));changed=true;}
+                if((n.getInt("integrity")<100||Catalog.PARTS.stream().anyMatch(part->n.getInt(part)>0))&&spend(Map.of("plate",1),false)){
                     n.putInt("integrity",Math.min(100,n.getInt("integrity")+15));
                     for(String part:Catalog.PARTS)n.putInt(part,Math.max(0,n.getInt(part)-15));changed=true;
                 }
@@ -127,7 +172,7 @@ public class Works extends KineticBlockEntity {
         var bill=needs(job,Foundry.COST.get());
         if(!spend(bill,true))return;
         int prev=progress;
-        progress+=Math.min(256,rpm)*4;
+        progress+=Math.min(256,rpm)*(4+boosters());
         if(progress/2000!=prev/2000)level.playSound(null,worldPosition,Foundry.sound("servo"),SoundSource.BLOCKS,.6f,1);
         if(progress>=FINISH&&spend(bill,false)){
             var stack=new ItemStack(Foundry.item(Catalog.get(job).id()));
@@ -142,10 +187,15 @@ public class Works extends KineticBlockEntity {
     }
     @Override protected void write(CompoundTag t,HolderLookup.Provider r,boolean sync){
         super.write(t,r,sync);t.put("parts",inventory.serializeNBT(r));if(owner!=null)t.putUUID("owner",owner);
+        t.putIntArray("queue",queue.stream().mapToInt(Integer::intValue).toArray());
+        t.putBoolean("parallel",parallel);t.putBoolean("quality",quality);
         t.putInt("progress",progress);t.putInt("job",job);t.putInt("selected",selected);t.putInt("studied",studied);t.putInt("shells",shells);t.putBoolean("export",auto);t.putBoolean("repeat",repeat);
     }
     @Override protected void read(CompoundTag t,HolderLookup.Provider r,boolean sync){
         super.read(t,r,sync);if(t.contains("parts"))inventory.deserializeNBT(r,t.getCompound("parts"));if(t.hasUUID("owner"))owner=t.getUUID("owner");
+        queue.clear();
+        for(int entry:t.getIntArray("queue"))if(entry>=0&&entry<Catalog.FORMS.size()&&queue.size()<LIMIT)queue.addLast(entry);
+        quality=t.getBoolean("quality");parallel=t.getBoolean("parallel");
         progress=t.getInt("progress");job=t.contains("job")?t.getInt("job"):-1;selected=t.getInt("selected");studied=t.getInt("studied");shells=t.getInt("shells");auto=t.getBoolean("export");repeat=t.getBoolean("repeat");
     }
 }

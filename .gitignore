@@ -3,3 +3,11 @@ build/
 .gradle/
 *.log
 __pycache__/
+.env
+.env.*
+*.pem
+*.key
+.idea/
+.vscode/
+*.iml
+out/
