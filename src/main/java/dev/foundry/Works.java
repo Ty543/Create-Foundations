@@ -15,6 +15,7 @@ public class Works extends KineticBlockEntity {
     UUID owner;
     int selected,job=-1,progress,studied,shells;
     boolean auto,repeat,parallel,quality,internalTransfer;
+    final UUID[] slotSerials=new UUID[10];
     final ArrayDeque<Integer> queue=new ArrayDeque<>();
     static final int LIMIT=8;
     boolean exportable(){
@@ -52,7 +53,15 @@ public class Works extends KineticBlockEntity {
         }
     }
     final ItemStackHandler inventory=new ItemStackHandler(10){
-        @Override protected void onContentsChanged(int slot){setChanged();}
+        @Override protected void onContentsChanged(int slot){
+            setChanged();
+            UUID previous=slot>=0&&slot<slotSerials.length?slotSerials[slot]:null;
+            rememberSlotSerial(slot);
+            if(internalTransfer||previous==null)return;
+            UUID current=slotSerials[slot];
+            if(current!=null&&current.equals(previous))return;
+            cancelSlotSerial(slot,previous);
+        }
         @Override public boolean isItemValid(int i,ItemStack s){return i!=OUTPUT||s.getItem() instanceof Suit;}
         @Override public ItemStack extractItem(int slot,int amount,boolean simulate){
             ItemStack extracted=super.extractItem(slot,amount,simulate);
@@ -68,7 +77,7 @@ public class Works extends KineticBlockEntity {
         @Override public void deserializeNBT(HolderLookup.Provider provider,CompoundTag nbt){
             boolean previous=internalTransfer;internalTransfer=true;
             try{super.deserializeNBT(provider,nbt);}
-            finally{internalTransfer=previous;}
+            finally{internalTransfer=previous;rememberAllSerials();}
         }
     };
     void beginInternalTransfer(){internalTransfer=true;}
@@ -97,6 +106,16 @@ public class Works extends KineticBlockEntity {
         UUID serial=n.getUUID("serial");
         if(next!=null&&next.getItem() instanceof Suit&&serial.equals(FoundryApi.serial(next).orElse(null)))return;
         notifyExtractedSuit(slot,previous);
+    }
+    void rememberSlotSerial(int slot){
+        if(slot<0||slot>=slotSerials.length)return;
+        var stack=inventory.getStackInSlot(slot);
+        slotSerials[slot]=stack.getItem() instanceof Suit&&Suit.read(stack).hasUUID("serial")?Suit.read(stack).getUUID("serial"):null;
+    }
+    void rememberAllSerials(){for(int i=0;i<slotSerials.length;i++)rememberSlotSerial(i);}
+    void cancelSlotSerial(int slot,UUID serial){
+        if(serial==null||level==null||level.isClientSide||!(level instanceof net.minecraft.server.level.ServerLevel serverLevel))return;
+        Ledger.get(serverLevel.getServer()).cancelSourceTransfer(serverLevel,worldPosition,slot,serial);
     }
     boolean claim(Player p){
         if(owner==null){owner=p.getUUID();setChanged();}
@@ -221,8 +240,8 @@ public class Works extends KineticBlockEntity {
         }
         setChanged();sendData();
     }
-    @Override public void setLevel(net.minecraft.world.level.Level level){super.setLevel(level);SuitStores.track(this);}
-    @Override public void onLoad(){super.onLoad();SuitStores.track(this);}
+    @Override public void setLevel(net.minecraft.world.level.Level level){super.setLevel(level);SuitStores.track(this);rememberAllSerials();}
+    @Override public void onLoad(){super.onLoad();SuitStores.track(this);rememberAllSerials();}
     @Override public void invalidate(){SuitStores.untrack(this);super.invalidate();}
     @Override public void onChunkUnloaded(){SuitStores.untrack(this);super.onChunkUnloaded();}
     @Override public void destroy(){
@@ -243,7 +262,7 @@ public class Works extends KineticBlockEntity {
         super.read(t,r,sync);
         boolean previous=internalTransfer;internalTransfer=true;
         try{if(t.contains("parts"))inventory.deserializeNBT(r,t.getCompound("parts"));}
-        finally{internalTransfer=previous;}
+        finally{internalTransfer=previous;rememberAllSerials();}
         if(t.hasUUID("owner"))owner=t.getUUID("owner");
         queue.clear();
         for(int entry:t.getIntArray("queue"))if(entry>=0&&entry<Catalog.FORMS.size()&&queue.size()<LIMIT)queue.addLast(entry);

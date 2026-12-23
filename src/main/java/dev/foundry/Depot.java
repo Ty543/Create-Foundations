@@ -21,11 +21,20 @@ final class Depot extends BlockEntity {
     UUID owner;
     int range=6,course,spacing=4,stages=5,output,rpm,bayPart;
     boolean enabled,shared,internalTransfer;
+    final UUID[] slotSerials=new UUID[4];
     final ItemStackHandler rack=new ItemStackHandler(4){
         public boolean isItemValid(int i,ItemStack stack){
             return stack.getItem() instanceof Suit && !Suit.read(stack).contains("shell");
         }
-        protected void onContentsChanged(int i){setChanged();}
+        protected void onContentsChanged(int i){
+            setChanged();
+            UUID previous=i>=0&&i<slotSerials.length?slotSerials[i]:null;
+            rememberSlotSerial(i);
+            if(internalTransfer||previous==null)return;
+            UUID current=slotSerials[i];
+            if(current!=null&&current.equals(previous))return;
+            cancelSlotSerial(i,previous);
+        }
         @Override public ItemStack extractItem(int slot,int amount,boolean simulate){
             ItemStack extracted=super.extractItem(slot,amount,simulate);
             if(!simulate&&!internalTransfer)notifyExtractedSuit(slot,extracted);
@@ -40,7 +49,7 @@ final class Depot extends BlockEntity {
         @Override public void deserializeNBT(HolderLookup.Provider provider,CompoundTag nbt){
             boolean previous=internalTransfer;internalTransfer=true;
             try{super.deserializeNBT(provider,nbt);}
-            finally{internalTransfer=previous;}
+            finally{internalTransfer=previous;rememberAllSerials();}
         }
     };
     void beginInternalTransfer(){internalTransfer=true;}
@@ -59,6 +68,16 @@ final class Depot extends BlockEntity {
         if(next!=null&&next.getItem() instanceof Suit&&serial.equals(FoundryApi.serial(next).orElse(null)))return;
         notifyExtractedSuit(slot,previous);
     }
+    void rememberSlotSerial(int slot){
+        if(slot<0||slot>=slotSerials.length)return;
+        var stack=rack.getStackInSlot(slot);
+        slotSerials[slot]=stack.getItem() instanceof Suit&&Suit.read(stack).hasUUID("serial")?Suit.read(stack).getUUID("serial"):null;
+    }
+    void rememberAllSerials(){for(int i=0;i<slotSerials.length;i++)rememberSlotSerial(i);}
+    void cancelSlotSerial(int slot,UUID serial){
+        if(serial==null||level==null||level.isClientSide||!(level instanceof net.minecraft.server.level.ServerLevel serverLevel))return;
+        Ledger.get(serverLevel.getServer()).cancelSourceTransfer(serverLevel,worldPosition,slot,serial);
+    }
     Depot(BlockPos pos,BlockState state){
         super(Foundry.DEPOT.get(),pos,state);kind=TYPES.indexOf(((Unit)state.getBlock()).role);
     }
@@ -67,8 +86,8 @@ final class Depot extends BlockEntity {
         if(level==null)return Ledger.suitPayload(p,stack);
         return Ledger.suitPayload(p,stack,level.dimension().location().toString(),worldPosition,slot);
     }
-    @Override public void setLevel(Level level){super.setLevel(level);SuitStores.track(this);}
-    @Override public void onLoad(){super.onLoad();SuitStores.track(this);}
+    @Override public void setLevel(Level level){super.setLevel(level);SuitStores.track(this);rememberAllSerials();}
+    @Override public void onLoad(){super.onLoad();SuitStores.track(this);rememberAllSerials();}
     @Override public void setRemoved(){SuitStores.untrack(this);super.setRemoved();}
     @Override public void onChunkUnloaded(){SuitStores.untrack(this);super.onChunkUnloaded();}
     @Override protected void saveAdditional(CompoundTag t,HolderLookup.Provider r){
@@ -83,7 +102,7 @@ final class Depot extends BlockEntity {
         owner=t.hasUUID("owner")?t.getUUID("owner"):null;
         boolean previous=internalTransfer;internalTransfer=true;
         try{if(t.contains("rack"))rack.deserializeNBT(r,t.getCompound("rack"));}
-        finally{internalTransfer=previous;}
+        finally{internalTransfer=previous;rememberAllSerials();}
         enabled=t.getBoolean("enabled");shared=t.getBoolean("shared");
         range=Math.clamp(t.getInt("range"),2,12);course=Math.clamp(t.getInt("course"),0,3);
         spacing=Math.clamp(t.getInt("spacing"),2,6);stages=Math.clamp(t.getInt("stages"),2,10);

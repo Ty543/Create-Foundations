@@ -235,3 +235,21 @@ Archive SHA-256: `4954d9fda6228f61eeb0ba60d44dfb31e7bc55d3b5f7e0bc3a0e42618ea2c5
 The five new GameTests cover unloaded remote docks, automated dock export during a pending transfer, another player's recovery vault, busy Fabricator suits stored in unscanned containers, and foreign legacy Fabricator jobs. Unloaded source docks keep transfer journals pending. Automation extraction cancels the matching transfer. Recovery serial scans cover every vault. Active Fabricator reservations stay pending when the suit is stored outside scanned containers. Legacy refunds require job ownership and prefer an exact `fabTx` match. Repeated identical consent requests keep the original expiry. `reconcileAll` no longer applies online players twice.
 
 Live client review of consent, two networked clients and the exact Gears & Footsteps pack export remain outstanding.
+
+## Round-5 audit packaged checkpoint
+
+This checkpoint was recorded on 23 December 2026 from `cursor/round5-audit-fixes-0ac2` after the independent Codex CLI re-test of `340ccb3`. Java 21 ran the five required commands. Every required GameTest suite discovered 66 tests and reported `All 66 required tests passed`.
+
+| Command | Result |
+|---|---|
+| `./gradlew build` | BUILD SUCCESSFUL |
+| `python3 tools/audit.py build/libs/create_foundry-1.21.1-0.1.0-dev.jar` | 11 service lessons, 482 acceptance records, packaged resources match, 60 recipes, 30 rigs, 435 localization keys |
+| `./gradlew runGameTestServer` | 66 tests, all passed |
+| `./gradlew runPackagedTests` | 66 tests, all passed. Archive loaded from build/installed-base/mods |
+| `./gradlew runPackagedTests -PwithTools -PwithFlight` | 66 tests, all passed. JEI, Jade, CC: Tweaked and Sable loaded |
+
+Archive SHA-256: `2468516501f0c0ca8cc1154157e9deba86fa5459e6029599a22a27b4824262ac`. Archive size: 1,369,551 bytes.
+
+The seven new GameTests cover reused dock slots, controller break drops, controller and locker menu extraction, nested recovery claims, and same-owner legacy Fabricator jobs. Source-transfer cancellation matches serials when both records have one. Dock and locker inventories cancel journals after menu, automation, or break removal, including in-place shift-click mutations. SuitStores inspects Foundry suitcase `packed` NBT. Recovery claims use the full nested serial scan. Active keyed Fabricator reservations ignore same-owner legacy suits. Login and respawn retrieve and reconcile once. Serial and transaction scans walk each online player once.
+
+Live client review of consent, two networked clients and the exact Gears & Footsteps pack export remain outstanding.
