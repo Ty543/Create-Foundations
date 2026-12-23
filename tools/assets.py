@@ -7,9 +7,10 @@ R=Path('src/main/resources')
 A=R/'assets'/M
 D=R/'data'/M
 forms=[row.split('\t') for row in Path('design/forms.tsv').read_text().splitlines()]
-components='plate reinforced_plate joint circuit servo core frame cooling nano_alloy unfinished_servo cell blueprint firmware suitcase portable_foundry'.split()
-blocks='gantry frame_post platform arm component_bin upgrade hangar charging_pad workbench beacon'.split()
+components='plate reinforced_plate joint circuit servo core frame cooling nano_alloy unfinished_servo cell blueprint firmware suitcase portable_foundry flux_core cycle_core'.split()
+blocks='gantry frame_post platform arm component_bin upgrade hangar charging_pad workbench beacon locker transmitter trial_gate'.split()
 lang={'group.create_foundry':'Create: Foundry','key.categories.create_foundry':'Create: Foundry','key.create_foundry.wheel':'Suit command wheel','key.create_foundry.power':'Toggle drive','key.create_foundry.editor':'Inspect suit'}
+lang.update({'key.create_foundry.optics':'Hold for visor zoom','key.create_foundry.flight':'Cycle flight mode','key.create_foundry.roll':'Airborne roll'})
 def put(p,data):
     p.parent.mkdir(exist_ok=True,parents=True)
     p.write_text(json.dumps(data,indent=2)+'\n')
@@ -61,7 +62,17 @@ for j,(i,col,weight,armor,module,material,hint) in enumerate(forms):
 for idx,i in enumerate(blocks):
     im=Image.new('RGB',(32,32),dark);d=ImageDraw.Draw(im)
     panel(d,0,0,32,32,steel);panel(d,3,3,26,26,tint(dark,1.45));panel(d,6,6,20,20,[copper,steel,gold][idx%3])
-    if i in ['gantry','charging_pad','beacon','upgrade']:
+    if i=='locker':
+        panel(d,5,4,22,24,steel)
+        for x in [7,17]:
+            panel(d,x,6,9,20,tint(steel,.72))
+            for y in range(8,15,3):d.line((x+2,y,x+6,y),dark)
+            d.line((x+3,17,x+4,21),gold,2)
+    elif i=='trial_gate':
+        panel(d,5,5,22,22,dark)
+        for y in [7,14,21]:
+            d.line([(8,y+3),(15,y),(23,y+3)],rgb("79e8ca"),3)
+    elif i in ['gantry','charging_pad','beacon','upgrade','transmitter']:
         for rad,c in [(9,dark),(8,gold),(6,copper),(5,dark),(3,rgb('7cfced'))]:d.ellipse((16-rad,16-rad,16+rad,16+rad),c)
     else:
         for y in range(9,23,4):panel(d,8,y,16,4,dark)
@@ -74,6 +85,13 @@ for idx,i in enumerate(blocks):
         geo=[box([0,0,0],[16,3,16]),box([0,13,0],[16,16,16]),box([2,3,2],[14,13,14])]
         if i=='gantry':geo.extend([box([0,5,5],[16,11,11]),box([4,4,0],[12,12,16])])
         if i=='frame_post':geo.extend(box([x,3,z],[x+3,13,z+3]) for x in [0,13] for z in [0,13])
+    if i=='transmitter':
+        geo=[box([0,0,0],[16,3,16]),box([5,3,5],[11,16,11])]
+        for y in (4,8,12):geo.append(box([2,y,2],[14,y+2,14]))
+    if i=='trial_gate':
+        geo=[box([0,0,0],[16,4,16]),box([2,4,2],[14,12,14]),box([1,12,1],[15,15,15])]
+    if i=='locker':
+        geo=[box([0,0,1],[16,16,15]),box([1,1,0],[7.9,15,1]),box([8.1,1,0],[15,15,1])]
     put(A/'models/block'/(i+'.json'),{'parent':'minecraft:block/block','textures':{'all':name('block/'+i),'particle':'#all'},'elements':geo})
     put(A/'models/item'/(i+'.json'),{'parent':name('block/'+i)})
     put(A/'blockstates'/(i+'.json'),{'variants':{'':{'model':name('block/'+i)}}})
@@ -105,9 +123,14 @@ recipe('servo',{'type':'create:sequenced_assembly','ingredient':ing('joint'),'lo
 for j,(i,col,w,armor,module,material,hint) in enumerate(forms):
     if j<22:shaped(module,' A /BCB/ D ','circuit plate @'+material+' joint')
     else:shaped(module,' ABC /BDEDB/CFHFC/BDEDB/ CBA ','nano_alloy reinforced_plate servo circuit +precision_mechanism core @'+material,1,True)
-for j,key in enumerate(blocks+components[10+1:]):
+for j,key in enumerate(blocks[:10]+components[11:15]):
     middle=['+precision_mechanism','+andesite_casing','@smooth_stone','servo','@barrel','nano_core','@armor_stand','cell','@crafting_table','@compass','@paper','@repeater','@chest','@anvil'][j]
     shaped(key,'ABA/BCB/ABA',('plate +andesite_alloy ' if j<5 else '+brass_sheet circuit ')+middle,3 if key=='frame_post' else 1)
+shaped('flux_core','ABA/CDC/ABA','cell +brass_sheet +precision_mechanism core')
+shaped('cycle_core','ABA/CDC/ABA','cooling +copper_sheet +electron_tube core')
+shaped('locker','ABA/CDC/ABA','plate joint +brass_sheet @chest')
+shaped('transmitter',' A /BCB/DDD','@lightning_rod +electron_tube core +brass_sheet')
+shaped('trial_gate','ABA/CDC/ABA','plate +electron_tube circuit @target')
 sounds={}
 for key,dur,hz,end,noise in [('seal',.83,125,36,.23),('thrust',1.15,70,112,.46),('click',.095,740,267,.06),('alarm',.54,670,490,.01),('servo',.43,145,535,.14),('step',.16,138,27,.22)]:
     rand=random.Random(key);samples=[];phase=0
@@ -293,3 +316,52 @@ lang['create_foundry.configuration.title']='Foundry controls'
 for k,title in {'hudLeftPercent': 'HUD horizontal offset (%)', 'hudTopPercent': 'HUD vertical offset (%)', 'hudPanelOpacity': 'HUD panel opacity (%)', 'visorRain': 'Draw rain on the visor','energyMultiplier':'Energy consumption multiplier','cooling':'Cooling per half second','componentMultiplier':'Assembly cost multiplier','unlimitedCloak':'Unlimited cloaking energy','allowCloak':'Allow optical cloaking','allowAutomatedMining':'Allow powered tunnelling','reducedMotion':'Reduce animated motion','showHud':'Show helmet diagnostics','detailDistance':'Full detail range in blocks','hudScale':'Helmet display scale'}.items():
     lang['create_foundry.configuration.'+k]=title
 put(A/'lang/en_us.json',lang)
+for line in Path('design/lessons.tsv').read_text().splitlines():
+    key,title,station,part,form,*callouts=line.split('\t')
+    assert len(callouts)==3
+    scene('lesson_'+key,title,callouts)
+lang['create_foundry.ponder.tag.service']='Field operations'
+lang['create_foundry.ponder.tag.service.description']='Equipment, logistics, training and power'
+put(A/'lang/en_us.json',lang)
+
+# The uplink is also the physical drone carried by an Overseer.
+# Model units are sixteenths of a block, centred on the display entity pivot.
+palette=[dark,steel,gold,copper,rgb('b9fa56'),rgb('83e0fe'),rgb('f9edd1'),rgb('2c3b48')]
+metal=Image.new('RGB',(64,32))
+for k,c in enumerate(palette):
+    bx=k%4*16;by=k//4*16
+    for y in range(16):
+        for x in range(16):
+            factor=1.15 if y==0 or x==0 else .64 if x==15 or y==15 else .83 if y%6==0 else 1
+            metal.putpixel((bx+x,by+y),tint(c,factor))
+png(metal,'item/scout_atlas')
+shell=[]
+def piece(label,mat,a,b):
+    x=mat%4*4;y=mat//4*8
+    uv=[x,y,x+4,y+8]
+    shell.append({'name':label,'from':a,'to':b,'faces':{face:{'texture':'#panel','uv':uv} for face in 'up down west east north south'.split()}})
+piece('equipment deck',0,[4,6,4],[12,10,12])
+piece('canopy',1,[4.5,9,3.5],[11.5,11,11.5])
+piece('battery',3,[6,10,5],[10,11.5,10])
+piece('rear power bank',2,[5,6.5,11],[11,9.5,13])
+piece('optic rail',2,[5,6.5,3],[11,9.5,4])
+piece('lens hood',0,[6,6,2],[10,10,3.5])
+piece('lens',4,[6.5,6.5,1.8],[9.5,9.5,2])
+piece('pupil',0,[7.5,7,1.6],[8.5,9,1.8])
+for side in [-1,1]:
+    x=8+side*5
+    piece('outrigger',2,[min(x,8),7,7],[max(x,8),8.5,9])
+    for z in (4,12):
+        piece('turbine housing',7,[x-2,7,z-2],[x+2,10,z+2])
+        piece('stator',2,[x-1.65,9.5,z-1.65],[x+1.65,10.5,z+1.65])
+        piece('intake',0,[x-1,10,z-1],[x+1,10.7,z+1])
+        piece('motor',3,[x-.5,10.6,z-.5],[x+.5,11.2,z+.5])
+        piece('thrust nozzle',5,[x-1.2,6.4,z-1.2],[x+1.2,7,z+1.2])
+    piece('actuator',1,[x-.75,4,5],[x+.75,7,8])
+    piece('clamp',2,[x-.6,3,4],[x+.6,5,6])
+    piece('jaw',0,[min(x,x-side*2),2.6,3],[max(x,x-side*2),3.7,5])
+    piece('signal',4,[x-.55,7,1.75],[x+.55,8,2])
+    piece('rear vent',0,[x-.5,7,13],[x+.5,9,14])
+piece('aerial',0,[9.5,11,8.5],[10.1,14,9.1])
+piece('locator',4,[9.2,14,8.2],[10.4,15.2,9.4])
+put(A/'models/item/uplink.json',{'parent':'minecraft:block/block','textures':{'panel':name('item/scout_atlas'),'particle':'#panel'},'elements':shell,'display':{'gui':{'rotation':[25,210,0],'scale':[.86,.86,.86]},'ground':{'scale':[.5,.5,.5]},'fixed':{'scale':[.72,.72,.72]}}})

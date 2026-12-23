@@ -1,0 +1,741 @@
+Starting a Gradle Daemon, 1 busy Daemon could not be reused, use --status for details
+> Task :createMinecraftArtifacts UP-TO-DATE
+> Task :compileJava UP-TO-DATE
+> Task :processResources UP-TO-DATE
+> Task :classes UP-TO-DATE
+> Task :downloadAssets UP-TO-DATE
+> Task :writeClientLegacyClasspath UP-TO-DATE
+> Task :prepareClientRun UP-TO-DATE
+
+> Task :runClient
+WARN StatusConsoleListener Advanced terminal features are not available in this environment
+[13:04:04] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher running: args [--launchTarget, forgeclientdev, --version, 21.1.268, --assetIndex, 17, --assetsDir, /workspace/scratch/cache/caches/neoformruntime/assets, --gameDir, ., --fml.fmlVersion, 4.0.45, --fml.mcVersion, 1.21.1, --fml.neoForgeVersion, 21.1.268, --fml.neoFormVersion, 20240808.144430, --quickPlaySingleplayer, New World]
+[13:04:04] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: JVM identified as Eclipse Adoptium OpenJDK 64-Bit Server VM 21.0.13.1+2-LTS
+[13:04:04] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher 11.0.5+main.901c6ea8 starting: java version 21.0.13.1 by Eclipse Adoptium; OS Linux arch amd64 version 6.18.64
+[13:04:05] [main/INFO] [ne.ne.fm.lo.ImmediateWindowHandler/]: Loading ImmediateWindowProvider fmlearlywindow
+[13:04:05] [main/INFO] [EARLYDISPLAY/]: Trying GL version 4.6
+[13:04:05] [main/INFO] [EARLYDISPLAY/]: Trying GL version 4.5
+[13:04:05] [main/INFO] [EARLYDISPLAY/]: Requested GL version 4.5 got version 4.5
+[13:04:05] [main/INFO] [mixin/]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=union:/workspace/scratch/cache/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.16.4+mixin.0.8.7/26d01f0567ab46e9ca0d2ed89d0ecc11aadbd433/sponge-mixin-0.16.4+mixin.0.8.7.jar%23126!/ Service=ModLauncher Env=CLIENT
+[13:04:06] [pool-2-thread-1/INFO] [EARLYDISPLAY/]: GL info: llvmpipe (LLVM 19.1.7, 256 bits) GL version 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1, Mesa
+[13:04:09] [main/INFO] [ne.ne.fm.lo.mo.lo.JarInJarDependencyLocator/]: Found 14 dependencies adding them to mods collection
+[13:04:09] [main/INFO] [ne.ne.fm.lo.mo.ModDiscoverer/]: 
+     Mod List:
+		Name Version (Mod Id)
+
+		CC: Tweaked 1.122.0 (computercraft)
+		Create 6.0.10 (create)
+		Create Aeronautics 1.3.3 (aeronautics)
+		Create Aeronautics 1.3.3 (aeronautics_bundled)
+		Create Offroad 1.3.3 (offroad)
+		Create Simulated 1.3.3 (simulated)
+		Create: Copycats+ 3.0.11+mc.1.21.1-neoforge (copycats)
+		Create: Foundry 0.1.0-dev (create_foundry)
+		Dashpanels 2.1 (dashpanels)
+		Fancy Tab Sections 6.0-NEOFORGE-1.21.1 (fancytabsections)
+		Flywheel 1.0.6 (flywheel)
+		Jade 15.11.0+neoforge (jade)
+		Just Enough Items 19.21.0.247 (jei)
+		Let it Create 1.0.0 (let_it_create)
+		Let it Walk! 1.0.0 (let_it_walk)
+		Minecraft 1.21.1 (minecraft)
+		NeoForge 21.1.268 (neoforge)
+		Ponder 1.0.82+mc1.21.1 (ponder)
+		Sable 2.0.6 (sable)
+		Sable Companion 1.6.0 (sablecompanion)
+		Skin Deep 0.7.0 (skindeep)
+		Veil 4.3.2 (veil)
+		wd's Utils 1.2-NEOFORGE-1.21.1 (wdutils)
+[13:04:09] [main/ERROR] [ne.ne.fm.lo.mo.ModFile/LOADING]: Access transformer file META-INF/accesstransformer.cfg provided by mod wdutils does not exist!
+[13:04:11] [main/INFO] [mixin/]: Compatibility level set to JAVA_17
+[13:04:11] [main/INFO] [mixin/]: Compatibility level set to JAVA_18
+[13:04:11] [main/INFO] [mixin/]: Compatibility level set to JAVA_21
+[13:04:11] [main/INFO] [cp.mo.mo.LaunchServiceHandler/MODLAUNCHER]: Launching target 'forgeclientdev' with arguments [--version, 21.1.268, --gameDir, ., --assetsDir, /workspace/scratch/cache/caches/neoformruntime/assets, --assetIndex, 17, --quickPlaySingleplayer, New World]
+[13:04:13] [main/WARN] [mixin/]: Reference map 'aeronautics.refmap.json' for aeronautics.mixins.json could not be read. If this is a development environment you can ignore this message
+[13:04:13] [main/WARN] [mixin/]: Reference map 'ponder.refmap.json' for ponder-common.mixins.json could not be read. If this is a development environment you can ignore this message
+[13:04:13] [main/INFO] [de.ry.sa.mi.AbstractSableMixinPlugin/]: Using Vanilla renderer mixins
+[13:04:13] [main/INFO] [de.ry.sa.mi.AbstractSableMixinPlugin/]: Using Vanilla renderer mixins
+[13:04:13] [main/WARN] [mixin/]: Reference map 'simulated.refmap.json' for simulated.mixins.json could not be read. If this is a development environment you can ignore this message
+[13:04:13] [main/WARN] [mixin/]: Reference map 'offroad.refmap.json' for offroad.mixins.json could not be read. If this is a development environment you can ignore this message
+[13:04:18] [main/WARN] [mixin/]: Error loading class: net/caffeinemc/mods/sodium/client/world/LevelSlice (java.lang.ClassNotFoundException: net.caffeinemc.mods.sodium.client.world.LevelSlice)
+[13:04:18] [main/WARN] [mixin/]: Error loading class: me/jellysquid/mods/sodium/client/world/WorldSlice (java.lang.ClassNotFoundException: me.jellysquid.mods.sodium.client.world.WorldSlice)
+[13:04:18] [main/WARN] [mixin/]: Error loading class: org/embeddedt/embeddium/impl/world/WorldSlice (java.lang.ClassNotFoundException: org.embeddedt.embeddium.impl.world.WorldSlice)
+[13:04:18] [main/WARN] [mixin/]: Error loading class: net/irisshaders/iris/pipeline/PipelineManager (java.lang.ClassNotFoundException: net.irisshaders.iris.pipeline.PipelineManager)
+[13:04:18] [main/WARN] [mixin/]: @Mixin target net.irisshaders.iris.pipeline.PipelineManager was not found veil.neoforge.mixins.json:client.perspective.iris.PipelineManagerMixin from mod veil
+[13:04:18] [main/WARN] [mixin/]: Error loading class: org/jetbrains/annotations/ApiStatus$ScheduledForRemoval (java.lang.ClassNotFoundException: org.jetbrains.annotations.ApiStatus$ScheduledForRemoval)
+[13:04:19] [main/INFO] [MixinExtras|Service/]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
+[13:04:22] [Datafixer Bootstrap/INFO] [mojang/DataFixerBuilder]: 229 Datafixer optimizations took 912 milliseconds
+[13:04:31] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, location] and [teleport, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[13:04:31] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, location] and [teleport, targets] with inputs: [0.1 -0.5 .9, 0 0 0]
+[13:04:31] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, destination] and [teleport, targets] with inputs: [Player, 0123, @e, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[13:04:31] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, targets] and [teleport, destination] with inputs: [Player, 0123, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[13:04:31] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, targets, location] and [teleport, targets, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[13:04:32] [Render thread/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/workspace/create-foundry/build/moddev/artifacts/neoforge-21.1.268.jar%23177!/assets/.mcassetsroot' uses unexpected schema
+[13:04:32] [Render thread/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/workspace/create-foundry/build/moddev/artifacts/neoforge-21.1.268.jar%23177!/data/.mcassetsroot' uses unexpected schema
+[13:04:32] [Render thread/INFO] [mojang/YggdrasilAuthenticationService]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, name=PROD]
+[13:04:32] [Render thread/INFO] [minecraft/Minecraft]: Setting user: Dev
+[13:04:32] [Render thread/INFO] [minecraft/Minecraft]: Backend library: LWJGL version 3.3.3+5
+[13:04:33] [Download-1/WARN] [mojang/YggdrasilMinecraftSessionService]: Couldn't look up profile properties for 380df991-f603-344c-a090-369bad2a924a
+com.mojang.authlib.exceptions.MinecraftClientException: Failed to read from https://sessionserver.mojang.com/session/minecraft/profile/380df991f603344ca090369bad2a924a?unsigned=false due to Connection refused (connect failed)
+	at MC-BOOTSTRAP/authlib@6.0.54/com.mojang.authlib.minecraft.client.MinecraftClient.readInputStream(MinecraftClient.java:108) ~[authlib-6.0.54.jar%23104!/:?] {}
+	at MC-BOOTSTRAP/authlib@6.0.54/com.mojang.authlib.minecraft.client.MinecraftClient.get(MinecraftClient.java:57) ~[authlib-6.0.54.jar%23104!/:?] {}
+	at MC-BOOTSTRAP/authlib@6.0.54/com.mojang.authlib.yggdrasil.YggdrasilMinecraftSessionService.fetchProfileUncached(YggdrasilMinecraftSessionService.java:201) ~[authlib-6.0.54.jar%23104!/:?] {}
+	at MC-BOOTSTRAP/authlib@6.0.54/com.mojang.authlib.yggdrasil.YggdrasilMinecraftSessionService.fetchProfile(YggdrasilMinecraftSessionService.java:171) ~[authlib-6.0.54.jar%23104!/:?] {}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.lambda$new$1(Minecraft.java:426) ~[neoforge-21.1.268.jar%23177!/:?] {re:mixin,pl:accesstransformer:B,pl:runtimedistcleaner:A,re:classloading,pl:accesstransformer:B,pl:mixin:APP:aeronautics.mixins.json:custom_situational_music.MinecraftMixin from mod aeronautics,pl:mixin:APP:flywheel.impl.mixins.json:MinecraftMixin from mod flywheel,pl:mixin:APP:ponder-common.mixins.json:client.WindowResizeMixin from mod ponder,pl:mixin:APP:create.mixins.json:accessor.MinecraftAccessor from mod create,pl:mixin:APP:sable.mixins.json:camera.new_camera_types.MinecraftMixin from mod sable,pl:mixin:APP:sable.mixins.json:plot.MinecraftMixin from mod sable,pl:mixin:APP:sable.mixins.json:punching.MinecraftMixin from mod sable,pl:mixin:APP:skindeep.mixins.json:client.MinecraftMixin from mod skindeep,pl:mixin:APP:veil.debug.mixins.json:client.DebugMinecraftMixin from mod veil,pl:mixin:APP:veil.pipeline.mixins.json:client.PipelineMinecraftMixin from mod veil,pl:mixin:APP:veil.neoforge.mixins.json:client.MinecraftMixin from mod veil,pl:mixin:APP:simulated.mixins.json:handle.MinecraftMixin from mod simulated,pl:mixin:A,pl:runtimedistcleaner:A}
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1768) ~[?:?] {}
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144) ~[?:?] {}
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642) ~[?:?] {}
+	at java.base/java.lang.Thread.run(Thread.java:1583) [?:?] {}
+Caused by: java.net.ConnectException: Connection refused (connect failed)
+	at java.base/sun.nio.ch.Net.pollConnect(Native Method) ~[?:?] {}
+	at java.base/sun.nio.ch.Net.pollConnectNow(Net.java:694) ~[?:?] {}
+	at java.base/sun.nio.ch.NioSocketImpl.timedFinishConnect(NioSocketImpl.java:549) ~[?:?] {}
+	at java.base/sun.nio.ch.NioSocketImpl.connect(NioSocketImpl.java:592) ~[?:?] {}
+	at java.base/java.net.SocksSocketImpl.connect(SocksSocketImpl.java:351) ~[?:?] {}
+	at java.base/java.net.Socket.connect(Socket.java:751) ~[?:?] {}
+	at java.base/sun.security.ssl.SSLSocketImpl.connect(SSLSocketImpl.java:304) ~[?:?] {}
+	at java.base/sun.net.NetworkClient.doConnect(NetworkClient.java:178) ~[?:?] {}
+	at java.base/sun.net.www.http.HttpClient.openServer(HttpClient.java:539) ~[?:?] {}
+	at java.base/sun.net.www.http.HttpClient.openServer(HttpClient.java:644) ~[?:?] {}
+	at java.base/sun.net.www.protocol.https.HttpsClient.<init>(HttpsClient.java:265) ~[?:?] {}
+	at java.base/sun.net.www.protocol.https.HttpsClient.New(HttpsClient.java:378) ~[?:?] {}
+	at java.base/sun.net.www.protocol.https.AbstractDelegateHttpsURLConnection.getNewHttpClient(AbstractDelegateHttpsURLConnection.java:196) ~[?:?] {}
+	at java.base/sun.net.www.protocol.http.HttpURLConnection.plainConnect0(HttpURLConnection.java:1305) ~[?:?] {}
+	at java.base/sun.net.www.protocol.http.HttpURLConnection.plainConnect(HttpURLConnection.java:1146) ~[?:?] {}
+	at java.base/sun.net.www.protocol.http.HttpURLConnection.connect(HttpURLConnection.java:1075) ~[?:?] {}
+	at java.base/sun.net.www.protocol.https.AbstractDelegateHttpsURLConnection.connect(AbstractDelegateHttpsURLConnection.java:181) ~[?:?] {}
+	at java.base/sun.net.www.protocol.http.HttpURLConnection.getInputStream0(HttpURLConnection.java:1707) ~[?:?] {}
+	at java.base/sun.net.www.protocol.http.HttpURLConnection.getInputStream(HttpURLConnection.java:1632) ~[?:?] {}
+	at java.base/java.net.HttpURLConnection.getResponseCode(HttpURLConnection.java:531) ~[?:?] {}
+	at java.base/sun.net.www.protocol.https.HttpsURLConnectionImpl.getResponseCode(HttpsURLConnectionImpl.java:307) ~[?:?] {}
+	at MC-BOOTSTRAP/authlib@6.0.54/com.mojang.authlib.minecraft.client.MinecraftClient.readInputStream(MinecraftClient.java:84) ~[authlib-6.0.54.jar%23104!/:?] {}
+	... 8 more
+[13:04:33] [Yggdrasil Key Fetcher/ERROR] [mojang/YggdrasilServicesKeyInfo]: Failed to request yggdrasil public key
+com.mojang.authlib.exceptions.MinecraftClientException: Failed to read from https://api.minecraftservices.com/publickeys due to Connection refused (connect failed)
+	at MC-BOOTSTRAP/authlib@6.0.54/com.mojang.authlib.minecraft.client.MinecraftClient.readInputStream(MinecraftClient.java:108) ~[authlib-6.0.54.jar%23104!/:?] {}
+	at MC-BOOTSTRAP/authlib@6.0.54/com.mojang.authlib.minecraft.client.MinecraftClient.get(MinecraftClient.java:57) ~[authlib-6.0.54.jar%23104!/:?] {}
+	at MC-BOOTSTRAP/authlib@6.0.54/com.mojang.authlib.yggdrasil.YggdrasilServicesKeyInfo.fetch(YggdrasilServicesKeyInfo.java:114) ~[authlib-6.0.54.jar%23104!/:?] {}
+	at MC-BOOTSTRAP/authlib@6.0.54/com.mojang.authlib.yggdrasil.YggdrasilServicesKeyInfo$1.run(YggdrasilServicesKeyInfo.java:89) ~[authlib-6.0.54.jar%23104!/:?] {}
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:572) ~[?:?] {}
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317) ~[?:?] {}
+	at java.base/java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:304) ~[?:?] {}
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144) ~[?:?] {}
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642) ~[?:?] {}
+	at java.base/java.lang.Thread.run(Thread.java:1583) [?:?] {}
+Caused by: java.net.ConnectException: Connection refused (connect failed)
+	at java.base/sun.nio.ch.Net.pollConnect(Native Method) ~[?:?] {}
+	at java.base/sun.nio.ch.Net.pollConnectNow(Net.java:694) ~[?:?] {}
+	at java.base/sun.nio.ch.NioSocketImpl.timedFinishConnect(NioSocketImpl.java:549) ~[?:?] {}
+	at java.base/sun.nio.ch.NioSocketImpl.connect(NioSocketImpl.java:592) ~[?:?] {}
+	at java.base/java.net.SocksSocketImpl.connect(SocksSocketImpl.java:351) ~[?:?] {}
+	at java.base/java.net.Socket.connect(Socket.java:751) ~[?:?] {}
+	at java.base/sun.security.ssl.SSLSocketImpl.connect(SSLSocketImpl.java:304) ~[?:?] {}
+	at java.base/sun.net.NetworkClient.doConnect(NetworkClient.java:178) ~[?:?] {}
+	at java.base/sun.net.www.http.HttpClient.openServer(HttpClient.java:539) ~[?:?] {}
+	at java.base/sun.net.www.http.HttpClient.openServer(HttpClient.java:644) ~[?:?] {}
+	at java.base/sun.net.www.protocol.https.HttpsClient.<init>(HttpsClient.java:265) ~[?:?] {}
+	at java.base/sun.net.www.protocol.https.HttpsClient.New(HttpsClient.java:378) ~[?:?] {}
+	at java.base/sun.net.www.protocol.https.AbstractDelegateHttpsURLConnection.getNewHttpClient(AbstractDelegateHttpsURLConnection.java:196) ~[?:?] {}
+	at java.base/sun.net.www.protocol.http.HttpURLConnection.plainConnect0(HttpURLConnection.java:1305) ~[?:?] {}
+	at java.base/sun.net.www.protocol.http.HttpURLConnection.plainConnect(HttpURLConnection.java:1146) ~[?:?] {}
+	at java.base/sun.net.www.protocol.http.HttpURLConnection.connect(HttpURLConnection.java:1075) ~[?:?] {}
+	at java.base/sun.net.www.protocol.https.AbstractDelegateHttpsURLConnection.connect(AbstractDelegateHttpsURLConnection.java:181) ~[?:?] {}
+	at java.base/sun.net.www.protocol.http.HttpURLConnection.getInputStream0(HttpURLConnection.java:1707) ~[?:?] {}
+	at java.base/sun.net.www.protocol.http.HttpURLConnection.getInputStream(HttpURLConnection.java:1632) ~[?:?] {}
+	at java.base/java.net.HttpURLConnection.getResponseCode(HttpURLConnection.java:531) ~[?:?] {}
+	at java.base/sun.net.www.protocol.https.HttpsURLConnectionImpl.getResponseCode(HttpsURLConnectionImpl.java:307) ~[?:?] {}
+	at MC-BOOTSTRAP/authlib@6.0.54/com.mojang.authlib.minecraft.client.MinecraftClient.readInputStream(MinecraftClient.java:84) ~[authlib-6.0.54.jar%23104!/:?] {}
+	... 9 more
+[13:04:33] [Render thread/INFO] [mojang/GlDebug]: OpenGL debug message: id=1, source=SHADER COMPILER, type=ERROR, severity=HIGH, message='0:1(10): error: GLSL 4.60 is not supported. Supported versions are: 1.10, 1.20, 1.30, 1.40, 1.50, 3.30, 4.00, 4.10, 4.20, 4.30, 4.40, 4.50, 1.00 ES, 3.00 ES, 3.10 ES, and 3.20 ES'
+[13:04:33] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method rotate in copycats-neoforge.mixins.json:foundation.copycat.CopycatBlockMixin from mod copycats because it already exists in com.copycatsplus.copycats.content.copycat.sliding_door.CopycatSlidingDoorBlock
+[13:04:33] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method mirror in copycats-neoforge.mixins.json:foundation.copycat.CopycatBlockMixin from mod copycats because it already exists in com.copycatsplus.copycats.content.copycat.sliding_door.CopycatSlidingDoorBlock
+[13:04:33] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method useItemOn in copycats-neoforge.mixins.json:foundation.copycat.CopycatBlockMixin from mod copycats because it already exists in com.copycatsplus.copycats.content.copycat.sliding_door.CopycatSlidingDoorBlock
+[13:04:33] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method useWithoutItem in copycats-neoforge.mixins.json:foundation.copycat.CopycatBlockMixin from mod copycats because it already exists in com.copycatsplus.copycats.content.copycat.sliding_door.CopycatSlidingDoorBlock
+[13:04:33] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method rotate in copycats-neoforge.mixins.json:foundation.copycat.CopycatBlockMixin from mod copycats because it already exists in com.copycatsplus.copycats.content.copycat.door.CopycatDoorBlock
+[13:04:33] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method mirror in copycats-neoforge.mixins.json:foundation.copycat.CopycatBlockMixin from mod copycats because it already exists in com.copycatsplus.copycats.content.copycat.door.CopycatDoorBlock
+[13:04:33] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method useItemOn in copycats-neoforge.mixins.json:foundation.copycat.CopycatBlockMixin from mod copycats because it already exists in com.copycatsplus.copycats.content.copycat.door.CopycatDoorBlock
+[13:04:33] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method useWithoutItem in copycats-neoforge.mixins.json:foundation.copycat.CopycatBlockMixin from mod copycats because it already exists in com.copycatsplus.copycats.content.copycat.door.CopycatDoorBlock
+[13:04:33] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method rotate in copycats-neoforge.mixins.json:foundation.copycat.CopycatBlockMixin from mod copycats because it already exists in com.copycatsplus.copycats.content.copycat.fluid_pipe.CopycatGlassFluidPipeBlock
+[13:04:33] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method mirror in copycats-neoforge.mixins.json:foundation.copycat.CopycatBlockMixin from mod copycats because it already exists in com.copycatsplus.copycats.content.copycat.fluid_pipe.CopycatGlassFluidPipeBlock
+[13:04:33] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method useItemOn in copycats-neoforge.mixins.json:foundation.copycat.CopycatBlockMixin from mod copycats because it already exists in com.copycatsplus.copycats.content.copycat.fluid_pipe.CopycatGlassFluidPipeBlock
+[13:04:33] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method useWithoutItem in copycats-neoforge.mixins.json:foundation.copycat.CopycatBlockMixin from mod copycats because it already exists in com.copycatsplus.copycats.content.copycat.fluid_pipe.CopycatGlassFluidPipeBlock
+[13:04:33] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method rotate in copycats-neoforge.mixins.json:foundation.copycat.multistate.MultiStateCopycatBlockMixin from mod copycats because it already exists in com.copycatsplus.copycats.foundation.copycat.multistate.MultiStateCopycatBlock
+[13:04:33] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method mirror in copycats-neoforge.mixins.json:foundation.copycat.multistate.MultiStateCopycatBlockMixin from mod copycats because it already exists in com.copycatsplus.copycats.foundation.copycat.multistate.MultiStateCopycatBlock
+[13:04:33] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method useItemOn in copycats-neoforge.mixins.json:foundation.copycat.multistate.MultiStateCopycatBlockMixin from mod copycats because it already exists in com.copycatsplus.copycats.foundation.copycat.multistate.MultiStateCopycatBlock
+[13:04:33] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method useWithoutItem in copycats-neoforge.mixins.json:foundation.copycat.multistate.MultiStateCopycatBlockMixin from mod copycats because it already exists in com.copycatsplus.copycats.foundation.copycat.multistate.MultiStateCopycatBlock
+[13:04:33] [modloading-worker-0/INFO] [me.je.li.lo.PluginCaller/]: Sending ConfigManager...
+[13:04:33] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method rotate in copycats-neoforge.mixins.json:foundation.copycat.CopycatBlockMixin from mod copycats because it already exists in com.copycatsplus.copycats.foundation.copycat.CCCopycatBlock
+[13:04:33] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method mirror in copycats-neoforge.mixins.json:foundation.copycat.CopycatBlockMixin from mod copycats because it already exists in com.copycatsplus.copycats.foundation.copycat.CCCopycatBlock
+[13:04:33] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method useItemOn in copycats-neoforge.mixins.json:foundation.copycat.CopycatBlockMixin from mod copycats because it already exists in com.copycatsplus.copycats.foundation.copycat.CCCopycatBlock
+[13:04:33] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method useWithoutItem in copycats-neoforge.mixins.json:foundation.copycat.CopycatBlockMixin from mod copycats because it already exists in com.copycatsplus.copycats.foundation.copycat.CCCopycatBlock
+[13:04:33] [modloading-worker-0/INFO] [me.je.li.lo.PluginCaller/]: Sending ConfigManager took 54.29 ms
+[13:04:34] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method rotate in copycats-neoforge.mixins.json:foundation.copycat.CopycatBlockMixin from mod copycats because it already exists in com.copycatsplus.copycats.content.copycat.button.CopycatButtonBlock
+[13:04:34] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method mirror in copycats-neoforge.mixins.json:foundation.copycat.CopycatBlockMixin from mod copycats because it already exists in com.copycatsplus.copycats.content.copycat.button.CopycatButtonBlock
+[13:04:34] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method useItemOn in copycats-neoforge.mixins.json:foundation.copycat.CopycatBlockMixin from mod copycats because it already exists in com.copycatsplus.copycats.content.copycat.button.CopycatButtonBlock
+[13:04:34] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method useWithoutItem in copycats-neoforge.mixins.json:foundation.copycat.CopycatBlockMixin from mod copycats because it already exists in com.copycatsplus.copycats.content.copycat.button.CopycatButtonBlock
+[13:04:34] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method rotate in copycats-neoforge.mixins.json:foundation.copycat.CopycatBlockMixin from mod copycats because it already exists in com.copycatsplus.copycats.content.copycat.fence.CopycatFenceBlock
+[13:04:34] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method mirror in copycats-neoforge.mixins.json:foundation.copycat.CopycatBlockMixin from mod copycats because it already exists in com.copycatsplus.copycats.content.copycat.fence.CopycatFenceBlock
+[13:04:34] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method useItemOn in copycats-neoforge.mixins.json:foundation.copycat.CopycatBlockMixin from mod copycats because it already exists in com.copycatsplus.copycats.content.copycat.fence.CopycatFenceBlock
+[13:04:34] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method useWithoutItem in copycats-neoforge.mixins.json:foundation.copycat.CopycatBlockMixin from mod copycats because it already exists in com.copycatsplus.copycats.content.copycat.fence.CopycatFenceBlock
+[13:04:34] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method rotate in copycats-neoforge.mixins.json:foundation.copycat.CopycatBlockMixin from mod copycats because it already exists in com.copycatsplus.copycats.content.copycat.fence_gate.CopycatFenceGateBlock
+[13:04:34] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method mirror in copycats-neoforge.mixins.json:foundation.copycat.CopycatBlockMixin from mod copycats because it already exists in com.copycatsplus.copycats.content.copycat.fence_gate.CopycatFenceGateBlock
+[13:04:34] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method useItemOn in copycats-neoforge.mixins.json:foundation.copycat.CopycatBlockMixin from mod copycats because it already exists in com.copycatsplus.copycats.content.copycat.fence_gate.CopycatFenceGateBlock
+[13:04:34] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method useWithoutItem in copycats-neoforge.mixins.json:foundation.copycat.CopycatBlockMixin from mod copycats because it already exists in com.copycatsplus.copycats.content.copycat.fence_gate.CopycatFenceGateBlock
+[13:04:34] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method rotate in copycats-neoforge.mixins.json:foundation.copycat.CopycatBlockMixin from mod copycats because it already exists in com.copycatsplus.copycats.content.copycat.ladder.CopycatLadderBlock
+[13:04:34] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method mirror in copycats-neoforge.mixins.json:foundation.copycat.CopycatBlockMixin from mod copycats because it already exists in com.copycatsplus.copycats.content.copycat.ladder.CopycatLadderBlock
+[13:04:34] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method useItemOn in copycats-neoforge.mixins.json:foundation.copycat.CopycatBlockMixin from mod copycats because it already exists in com.copycatsplus.copycats.content.copycat.ladder.CopycatLadderBlock
+[13:04:34] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method useWithoutItem in copycats-neoforge.mixins.json:foundation.copycat.CopycatBlockMixin from mod copycats because it already exists in com.copycatsplus.copycats.content.copycat.ladder.CopycatLadderBlock
+[13:04:34] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method rotate in copycats-neoforge.mixins.json:foundation.copycat.CopycatBlockMixin from mod copycats because it already exists in com.copycatsplus.copycats.content.copycat.pressure_plate.CopycatPressurePlateBlock
+[13:04:34] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method mirror in copycats-neoforge.mixins.json:foundation.copycat.CopycatBlockMixin from mod copycats because it already exists in com.copycatsplus.copycats.content.copycat.pressure_plate.CopycatPressurePlateBlock
+[13:04:34] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method useItemOn in copycats-neoforge.mixins.json:foundation.copycat.CopycatBlockMixin from mod copycats because it already exists in com.copycatsplus.copycats.content.copycat.pressure_plate.CopycatPressurePlateBlock
+[13:04:34] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method useWithoutItem in copycats-neoforge.mixins.json:foundation.copycat.CopycatBlockMixin from mod copycats because it already exists in com.copycatsplus.copycats.content.copycat.pressure_plate.CopycatPressurePlateBlock
+[13:04:34] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method rotate in copycats-neoforge.mixins.json:foundation.copycat.CopycatBlockMixin from mod copycats because it already exists in com.copycatsplus.copycats.content.copycat.pressure_plate.CopycatWeightedPressurePlate
+[13:04:34] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method mirror in copycats-neoforge.mixins.json:foundation.copycat.CopycatBlockMixin from mod copycats because it already exists in com.copycatsplus.copycats.content.copycat.pressure_plate.CopycatWeightedPressurePlate
+[13:04:34] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method useItemOn in copycats-neoforge.mixins.json:foundation.copycat.CopycatBlockMixin from mod copycats because it already exists in com.copycatsplus.copycats.content.copycat.pressure_plate.CopycatWeightedPressurePlate
+[13:04:34] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method useWithoutItem in copycats-neoforge.mixins.json:foundation.copycat.CopycatBlockMixin from mod copycats because it already exists in com.copycatsplus.copycats.content.copycat.pressure_plate.CopycatWeightedPressurePlate
+[13:04:34] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method rotate in copycats-neoforge.mixins.json:foundation.copycat.CopycatBlockMixin from mod copycats because it already exists in com.copycatsplus.copycats.content.copycat.stairs.CopycatStairsBlock
+[13:04:34] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method mirror in copycats-neoforge.mixins.json:foundation.copycat.CopycatBlockMixin from mod copycats because it already exists in com.copycatsplus.copycats.content.copycat.stairs.CopycatStairsBlock
+[13:04:34] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method useItemOn in copycats-neoforge.mixins.json:foundation.copycat.CopycatBlockMixin from mod copycats because it already exists in com.copycatsplus.copycats.content.copycat.stairs.CopycatStairsBlock
+[13:04:34] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method useWithoutItem in copycats-neoforge.mixins.json:foundation.copycat.CopycatBlockMixin from mod copycats because it already exists in com.copycatsplus.copycats.content.copycat.stairs.CopycatStairsBlock
+[13:04:34] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method rotate in copycats-neoforge.mixins.json:foundation.copycat.CopycatBlockMixin from mod copycats because it already exists in com.copycatsplus.copycats.content.copycat.trapdoor.CopycatTrapdoorBlock
+[13:04:34] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method mirror in copycats-neoforge.mixins.json:foundation.copycat.CopycatBlockMixin from mod copycats because it already exists in com.copycatsplus.copycats.content.copycat.trapdoor.CopycatTrapdoorBlock
+[13:04:34] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method useItemOn in copycats-neoforge.mixins.json:foundation.copycat.CopycatBlockMixin from mod copycats because it already exists in com.copycatsplus.copycats.content.copycat.trapdoor.CopycatTrapdoorBlock
+[13:04:34] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method useWithoutItem in copycats-neoforge.mixins.json:foundation.copycat.CopycatBlockMixin from mod copycats because it already exists in com.copycatsplus.copycats.content.copycat.trapdoor.CopycatTrapdoorBlock
+[13:04:34] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method rotate in copycats-neoforge.mixins.json:foundation.copycat.CopycatBlockMixin from mod copycats because it already exists in com.copycatsplus.copycats.content.copycat.wall.CopycatWallBlock
+[13:04:34] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method mirror in copycats-neoforge.mixins.json:foundation.copycat.CopycatBlockMixin from mod copycats because it already exists in com.copycatsplus.copycats.content.copycat.wall.CopycatWallBlock
+[13:04:34] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method useItemOn in copycats-neoforge.mixins.json:foundation.copycat.CopycatBlockMixin from mod copycats because it already exists in com.copycatsplus.copycats.content.copycat.wall.CopycatWallBlock
+[13:04:34] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method useWithoutItem in copycats-neoforge.mixins.json:foundation.copycat.CopycatBlockMixin from mod copycats because it already exists in com.copycatsplus.copycats.content.copycat.wall.CopycatWallBlock
+[13:04:34] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method rotate in copycats-neoforge.mixins.json:foundation.copycat.CopycatBlockMixin from mod copycats because it already exists in com.copycatsplus.copycats.content.copycat.shaft.CopycatShaftBlock
+[13:04:34] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method mirror in copycats-neoforge.mixins.json:foundation.copycat.CopycatBlockMixin from mod copycats because it already exists in com.copycatsplus.copycats.content.copycat.shaft.CopycatShaftBlock
+[13:04:34] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method useItemOn in copycats-neoforge.mixins.json:foundation.copycat.CopycatBlockMixin from mod copycats because it already exists in com.copycatsplus.copycats.content.copycat.shaft.CopycatShaftBlock
+[13:04:34] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method useWithoutItem in copycats-neoforge.mixins.json:foundation.copycat.CopycatBlockMixin from mod copycats because it already exists in com.copycatsplus.copycats.content.copycat.shaft.CopycatShaftBlock
+[13:04:34] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method rotate in copycats-neoforge.mixins.json:foundation.copycat.multistate.MultiStateCopycatBlockMixin from mod copycats because it already exists in com.copycatsplus.copycats.content.copycat.cogwheel.CopycatCogWheelBlock
+[13:04:34] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method mirror in copycats-neoforge.mixins.json:foundation.copycat.multistate.MultiStateCopycatBlockMixin from mod copycats because it already exists in com.copycatsplus.copycats.content.copycat.cogwheel.CopycatCogWheelBlock
+[13:04:34] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method useItemOn in copycats-neoforge.mixins.json:foundation.copycat.multistate.MultiStateCopycatBlockMixin from mod copycats because it already exists in com.copycatsplus.copycats.content.copycat.cogwheel.CopycatCogWheelBlock
+[13:04:34] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method useWithoutItem in copycats-neoforge.mixins.json:foundation.copycat.multistate.MultiStateCopycatBlockMixin from mod copycats because it already exists in com.copycatsplus.copycats.content.copycat.cogwheel.CopycatCogWheelBlock
+[13:04:34] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method rotate in copycats-neoforge.mixins.json:foundation.copycat.CopycatBlockMixin from mod copycats because it already exists in com.copycatsplus.copycats.content.copycat.fluid_pipe.CopycatFluidPipeBlock
+[13:04:34] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method mirror in copycats-neoforge.mixins.json:foundation.copycat.CopycatBlockMixin from mod copycats because it already exists in com.copycatsplus.copycats.content.copycat.fluid_pipe.CopycatFluidPipeBlock
+[13:04:34] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method useItemOn in copycats-neoforge.mixins.json:foundation.copycat.CopycatBlockMixin from mod copycats because it already exists in com.copycatsplus.copycats.content.copycat.fluid_pipe.CopycatFluidPipeBlock
+[13:04:34] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method useWithoutItem in copycats-neoforge.mixins.json:foundation.copycat.CopycatBlockMixin from mod copycats because it already exists in com.copycatsplus.copycats.content.copycat.fluid_pipe.CopycatFluidPipeBlock
+[13:04:34] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method rotate in copycats-neoforge.mixins.json:foundation.copycat.CopycatBlockMixin from mod copycats because it already exists in com.copycatsplus.copycats.content.copycat.pane.CopycatPaneBlock
+[13:04:34] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method mirror in copycats-neoforge.mixins.json:foundation.copycat.CopycatBlockMixin from mod copycats because it already exists in com.copycatsplus.copycats.content.copycat.pane.CopycatPaneBlock
+[13:04:34] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method useItemOn in copycats-neoforge.mixins.json:foundation.copycat.CopycatBlockMixin from mod copycats because it already exists in com.copycatsplus.copycats.content.copycat.pane.CopycatPaneBlock
+[13:04:34] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method useWithoutItem in copycats-neoforge.mixins.json:foundation.copycat.CopycatBlockMixin from mod copycats because it already exists in com.copycatsplus.copycats.content.copycat.pane.CopycatPaneBlock
+[13:04:34] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method onLoad in copycats-neoforge.mixins.json:foundation.copycat.CopycatBlockEntityMixin from mod copycats because it already exists in com.copycatsplus.copycats.foundation.copycat.CCCopycatBlockEntity
+[13:04:34] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method onLoad in copycats-neoforge.mixins.json:foundation.copycat.multistate.MultiStateCopycatBlockEntityMixin from mod copycats because it already exists in com.copycatsplus.copycats.foundation.copycat.multistate.MultiStateCopycatBlockEntity
+[13:04:34] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method onLoad in copycats-neoforge.mixins.json:foundation.copycat.CopycatBlockEntityMixin from mod copycats because it already exists in com.copycatsplus.copycats.content.copycat.shaft.CopycatShaftBlockEntity
+[13:04:34] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method onLoad in copycats-neoforge.mixins.json:foundation.copycat.multistate.MultiStateCopycatBlockEntityMixin from mod copycats because it already exists in com.copycatsplus.copycats.content.copycat.cogwheel.CopycatCogWheelBlockEntity
+[13:04:34] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method onLoad in copycats-neoforge.mixins.json:foundation.copycat.CopycatBlockEntityMixin from mod copycats because it already exists in com.copycatsplus.copycats.content.copycat.fluid_pipe.CopycatFluidPipeBlockEntity
+[13:04:34] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method onLoad in copycats-neoforge.mixins.json:foundation.copycat.CopycatBlockEntityMixin from mod copycats because it already exists in com.copycatsplus.copycats.content.copycat.fluid_pipe.CopycatStraightPipeBlockEntity
+[13:04:34] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method onLoad in copycats-neoforge.mixins.json:foundation.copycat.CopycatBlockEntityMixin from mod copycats because it already exists in com.copycatsplus.copycats.content.copycat.sliding_door.CopycatSlidingDoorBlockEntity
+[13:04:34] [modloading-worker-0/INFO] [co.si.cr.Create/]: Create 6.0.10 initializing! Commit hash: ac0c444d9828da3453ae8cc65338e8de063286fb
+[13:04:35] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method useItemOn in copycats-common.mixins.json:copycat.step.CopycatStepBlockMixin from mod copycats because it already exists in com.simibubi.create.content.decoration.copycat.CopycatStepBlock
+[13:04:35] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method onLoad in copycats-common.mixins.json:foundation.copycat.CopycatBlockEntityMixin from mod copycats because it already exists in com.simibubi.create.content.decoration.copycat.CopycatBlockEntity
+[13:04:35] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method useItemOn in copycats-common.mixins.json:copycat.panel.CopycatPanelBlockMixin from mod copycats because it already exists in com.simibubi.create.content.decoration.copycat.CopycatPanelBlock
+[13:04:35] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method mirror in copycats-common.mixins.json:copycat.panel.CopycatPanelBlockMixin from mod copycats because it already exists in com.simibubi.create.content.decoration.copycat.CopycatPanelBlock
+[13:04:35] [modloading-worker-0/WARN] [mixin/]: Discarding @Unique public method rotate in copycats-common.mixins.json:copycat.panel.CopycatPanelBlockMixin from mod copycats because it already exists in com.simibubi.create.content.decoration.copycat.CopycatPanelBlock
+[13:04:36] [modloading-worker-0/INFO] [ne.ne.ne.co.NeoForgeMod/NEOFORGE-MOD]: NeoForge mod loading, version 21.1.268, for MC 1.21.1
+[13:04:36] [modloading-worker-0/INFO] [Veil/]: Veil is initializing.
+[13:04:38] [modloading-worker-0/INFO] [de.ry.sa.Sable/]: Sable loaded!
+[13:04:38] [modloading-worker-0/WARN] [de.ry.sa.Sable/]: NOTE: Sable is loaded with Flywheel. Sable contains extensive shader overrides and a full light-storage replacement. Expect this to cause compatibility issues. If issues arise, please report them to the Sable issue tracker (https://github.com/ryanhcode/sable/issues) instead of the Flywheel issue tracker.
+[13:04:38] [modloading-worker-0/INFO] [mo.bo.pa.Dashpanels/]: Default skin palette already exists
+[13:04:43] [Render thread/INFO] [Veil/]: GL Debug supported
+[13:04:44] [Render thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
+[13:04:44] [Render thread/INFO] [minecraft/ReloadableResourceManager]: Reloading ResourceManager: vanilla, mod_resources, mod/jade, mod/copycats, mod/jei, mod/aeronautics, mod/aeronautics_bundled, mod/flywheel, mod/ponder, mod/sablecompanion, mod/create, mod/sable, mod/neoforge, mod/fancytabsections, mod/wdutils, mod/let_it_walk, mod/let_it_create, mod/skindeep, mod/veil, mod/simulated, mod/computercraft, mod/dashpanels, mod/create_foundry, mod/offroad
+[13:04:44] [NeoForge Version Check/INFO] [ne.ne.fm.VersionChecker/]: [copycats] Starting version check at https://raw.githubusercontent.com/copycats-plus/copycats/multiloader/update.json
+[13:04:45] [NeoForge Version Check/WARN] [ne.ne.fm.VersionChecker/]: Failed to process update information
+java.net.ConnectException: null
+	at java.net.http/jdk.internal.net.http.HttpClientImpl.send(HttpClientImpl.java:955) ~[java.net.http:?] {}
+	at java.net.http/jdk.internal.net.http.HttpClientFacade.send(HttpClientFacade.java:133) ~[java.net.http:?] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.VersionChecker$1.openUrlString(VersionChecker.java:129) ~[loader-4.0.45.jar%23134!/:4.0] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.VersionChecker$1.process(VersionChecker.java:162) ~[loader-4.0.45.jar%23134!/:4.0] {}
+	at java.base/java.lang.Iterable.forEach(Iterable.java:75) [?:?] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.VersionChecker$1.run(VersionChecker.java:105) [loader-4.0.45.jar%23134!/:4.0] {}
+Caused by: java.net.ConnectException
+	at java.net.http/jdk.internal.net.http.common.Utils.toConnectException(Utils.java:1065) ~[java.net.http:?] {}
+	at java.net.http/jdk.internal.net.http.PlainHttpConnection.connectAsync(PlainHttpConnection.java:227) ~[java.net.http:?] {}
+	at java.net.http/jdk.internal.net.http.PlainHttpConnection.checkRetryConnect(PlainHttpConnection.java:280) ~[java.net.http:?] {}
+	at java.net.http/jdk.internal.net.http.PlainHttpConnection.lambda$connectAsync$2(PlainHttpConnection.java:238) ~[java.net.http:?] {}
+	at java.base/java.util.concurrent.CompletableFuture.uniHandle(CompletableFuture.java:934) ~[?:?] {}
+	at java.base/java.util.concurrent.CompletableFuture$UniHandle.tryFire(CompletableFuture.java:911) ~[?:?] {}
+	at java.base/java.util.concurrent.CompletableFuture.postComplete(CompletableFuture.java:510) ~[?:?] {}
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1773) ~[?:?] {}
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144) ~[?:?] {}
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642) ~[?:?] {}
+	at java.base/java.lang.Thread.run(Thread.java:1583) ~[?:?] {}
+Caused by: java.nio.channels.ClosedChannelException
+	at java.base/sun.nio.ch.SocketChannelImpl.ensureOpen(SocketChannelImpl.java:202) ~[?:?] {}
+	at java.base/sun.nio.ch.SocketChannelImpl.beginConnect(SocketChannelImpl.java:786) ~[?:?] {}
+	at java.base/sun.nio.ch.SocketChannelImpl.connect(SocketChannelImpl.java:874) ~[?:?] {}
+	at java.net.http/jdk.internal.net.http.PlainHttpConnection.lambda$connectAsync$1(PlainHttpConnection.java:210) ~[java.net.http:?] {}
+	at java.base/java.security.AccessController.doPrivileged(AccessController.java:571) ~[?:?] {}
+	at java.net.http/jdk.internal.net.http.PlainHttpConnection.connectAsync(PlainHttpConnection.java:212) ~[java.net.http:?] {}
+	at java.net.http/jdk.internal.net.http.PlainHttpConnection.checkRetryConnect(PlainHttpConnection.java:280) ~[java.net.http:?] {}
+	at java.net.http/jdk.internal.net.http.PlainHttpConnection.lambda$connectAsync$2(PlainHttpConnection.java:238) ~[java.net.http:?] {}
+	at java.base/java.util.concurrent.CompletableFuture.uniHandle(CompletableFuture.java:934) ~[?:?] {}
+	at java.base/java.util.concurrent.CompletableFuture$UniHandle.tryFire(CompletableFuture.java:911) ~[?:?] {}
+	at java.base/java.util.concurrent.CompletableFuture.postComplete(CompletableFuture.java:510) ~[?:?] {}
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1773) ~[?:?] {}
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144) ~[?:?] {}
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642) ~[?:?] {}
+	at java.base/java.lang.Thread.run(Thread.java:1583) ~[?:?] {}
+[13:04:45] [NeoForge Version Check/INFO] [ne.ne.fm.VersionChecker/]: [create] Starting version check at https://api.modrinth.com/updates/create/forge_updates.json?neoforge=only
+[13:04:45] [Worker-Main-1/INFO] [minecraft/UnihexProvider]: Found unifont_all_no_pua-15.1.05.hex, loading
+[13:04:46] [Worker-Main-1/INFO] [minecraft/UnihexProvider]: Found unifont_jp_patch-15.1.05.hex, loading
+[13:04:50] [NeoForge Version Check/WARN] [ne.ne.fm.VersionChecker/]: Failed to process update information
+java.net.ConnectException: null
+	at java.net.http/jdk.internal.net.http.HttpClientImpl.send(HttpClientImpl.java:955) ~[java.net.http:?] {}
+	at java.net.http/jdk.internal.net.http.HttpClientFacade.send(HttpClientFacade.java:133) ~[java.net.http:?] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.VersionChecker$1.openUrlString(VersionChecker.java:129) ~[loader-4.0.45.jar%23134!/:4.0] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.VersionChecker$1.process(VersionChecker.java:162) ~[loader-4.0.45.jar%23134!/:4.0] {}
+	at java.base/java.lang.Iterable.forEach(Iterable.java:75) [?:?] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.VersionChecker$1.run(VersionChecker.java:105) [loader-4.0.45.jar%23134!/:4.0] {}
+Caused by: java.net.ConnectException
+	at java.net.http/jdk.internal.net.http.common.Utils.toConnectException(Utils.java:1065) ~[java.net.http:?] {}
+	at java.net.http/jdk.internal.net.http.PlainHttpConnection.connectAsync(PlainHttpConnection.java:227) ~[java.net.http:?] {}
+	at java.net.http/jdk.internal.net.http.PlainHttpConnection.checkRetryConnect(PlainHttpConnection.java:280) ~[java.net.http:?] {}
+	at java.net.http/jdk.internal.net.http.PlainHttpConnection.lambda$connectAsync$2(PlainHttpConnection.java:238) ~[java.net.http:?] {}
+	at java.base/java.util.concurrent.CompletableFuture.uniHandle(CompletableFuture.java:934) ~[?:?] {}
+	at java.base/java.util.concurrent.CompletableFuture$UniHandle.tryFire(CompletableFuture.java:911) ~[?:?] {}
+	at java.base/java.util.concurrent.CompletableFuture.postComplete(CompletableFuture.java:510) ~[?:?] {}
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1773) ~[?:?] {}
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144) ~[?:?] {}
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642) ~[?:?] {}
+	at java.base/java.lang.Thread.run(Thread.java:1583) ~[?:?] {}
+Caused by: java.nio.channels.ClosedChannelException
+	at java.base/sun.nio.ch.SocketChannelImpl.ensureOpen(SocketChannelImpl.java:202) ~[?:?] {}
+	at java.base/sun.nio.ch.SocketChannelImpl.beginConnect(SocketChannelImpl.java:786) ~[?:?] {}
+	at java.base/sun.nio.ch.SocketChannelImpl.connect(SocketChannelImpl.java:874) ~[?:?] {}
+	at java.net.http/jdk.internal.net.http.PlainHttpConnection.lambda$connectAsync$1(PlainHttpConnection.java:210) ~[java.net.http:?] {}
+	at java.base/java.security.AccessController.doPrivileged(AccessController.java:571) ~[?:?] {}
+	at java.net.http/jdk.internal.net.http.PlainHttpConnection.connectAsync(PlainHttpConnection.java:212) ~[java.net.http:?] {}
+	at java.net.http/jdk.internal.net.http.PlainHttpConnection.checkRetryConnect(PlainHttpConnection.java:280) ~[java.net.http:?] {}
+	at java.net.http/jdk.internal.net.http.PlainHttpConnection.lambda$connectAsync$2(PlainHttpConnection.java:238) ~[java.net.http:?] {}
+	at java.base/java.util.concurrent.CompletableFuture.uniHandle(CompletableFuture.java:934) ~[?:?] {}
+	at java.base/java.util.concurrent.CompletableFuture$UniHandle.tryFire(CompletableFuture.java:911) ~[?:?] {}
+	at java.base/java.util.concurrent.CompletableFuture.postComplete(CompletableFuture.java:510) ~[?:?] {}
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1773) ~[?:?] {}
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144) ~[?:?] {}
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642) ~[?:?] {}
+	at java.base/java.lang.Thread.run(Thread.java:1583) ~[?:?] {}
+[13:04:50] [NeoForge Version Check/INFO] [ne.ne.fm.VersionChecker/]: [computercraft] Starting version check at https://api.modrinth.com/updates/cc-tweaked/forge_updates.json
+[13:04:50] [NeoForge Version Check/WARN] [ne.ne.fm.VersionChecker/]: Failed to process update information
+java.net.ConnectException: null
+	at java.net.http/jdk.internal.net.http.HttpClientImpl.send(HttpClientImpl.java:955) ~[java.net.http:?] {}
+	at java.net.http/jdk.internal.net.http.HttpClientFacade.send(HttpClientFacade.java:133) ~[java.net.http:?] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.VersionChecker$1.openUrlString(VersionChecker.java:129) ~[loader-4.0.45.jar%23134!/:4.0] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.VersionChecker$1.process(VersionChecker.java:162) ~[loader-4.0.45.jar%23134!/:4.0] {}
+	at java.base/java.lang.Iterable.forEach(Iterable.java:75) [?:?] {}
+	at MC-BOOTSTRAP/fml_loader@4.0.45/net.neoforged.fml.VersionChecker$1.run(VersionChecker.java:105) [loader-4.0.45.jar%23134!/:4.0] {}
+Caused by: java.net.ConnectException
+	at java.net.http/jdk.internal.net.http.common.Utils.toConnectException(Utils.java:1065) ~[java.net.http:?] {}
+	at java.net.http/jdk.internal.net.http.PlainHttpConnection.connectAsync(PlainHttpConnection.java:227) ~[java.net.http:?] {}
+	at java.net.http/jdk.internal.net.http.PlainHttpConnection.checkRetryConnect(PlainHttpConnection.java:280) ~[java.net.http:?] {}
+	at java.net.http/jdk.internal.net.http.PlainHttpConnection.lambda$connectAsync$2(PlainHttpConnection.java:238) ~[java.net.http:?] {}
+	at java.base/java.util.concurrent.CompletableFuture.uniHandle(CompletableFuture.java:934) ~[?:?] {}
+	at java.base/java.util.concurrent.CompletableFuture$UniHandle.tryFire(CompletableFuture.java:911) ~[?:?] {}
+	at java.base/java.util.concurrent.CompletableFuture.postComplete(CompletableFuture.java:510) ~[?:?] {}
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1773) ~[?:?] {}
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144) ~[?:?] {}
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642) ~[?:?] {}
+	at java.base/java.lang.Thread.run(Thread.java:1583) ~[?:?] {}
+Caused by: java.nio.channels.ClosedChannelException
+	at java.base/sun.nio.ch.SocketChannelImpl.ensureOpen(SocketChannelImpl.java:202) ~[?:?] {}
+	at java.base/sun.nio.ch.SocketChannelImpl.beginConnect(SocketChannelImpl.java:786) ~[?:?] {}
+	at java.base/sun.nio.ch.SocketChannelImpl.connect(SocketChannelImpl.java:874) ~[?:?] {}
+	at java.net.http/jdk.internal.net.http.PlainHttpConnection.lambda$connectAsync$1(PlainHttpConnection.java:210) ~[java.net.http:?] {}
+	at java.base/java.security.AccessController.doPrivileged(AccessController.java:571) ~[?:?] {}
+	at java.net.http/jdk.internal.net.http.PlainHttpConnection.connectAsync(PlainHttpConnection.java:212) ~[java.net.http:?] {}
+	at java.net.http/jdk.internal.net.http.PlainHttpConnection.checkRetryConnect(PlainHttpConnection.java:280) ~[java.net.http:?] {}
+	at java.net.http/jdk.internal.net.http.PlainHttpConnection.lambda$connectAsync$2(PlainHttpConnection.java:238) ~[java.net.http:?] {}
+	at java.base/java.util.concurrent.CompletableFuture.uniHandle(CompletableFuture.java:934) ~[?:?] {}
+	at java.base/java.util.concurrent.CompletableFuture$UniHandle.tryFire(CompletableFuture.java:911) ~[?:?] {}
+	at java.base/java.util.concurrent.CompletableFuture.postComplete(CompletableFuture.java:510) ~[?:?] {}
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1773) ~[?:?] {}
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144) ~[?:?] {}
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642) ~[?:?] {}
+	at java.base/java.lang.Thread.run(Thread.java:1583) ~[?:?] {}
+[13:04:50] [Worker-Main-1/WARN] [minecraft/ModelBakery]: Unable to load model: 'fancytabsections:item/unknown' referenced from: fancytabsections:item/unknown: java.io.FileNotFoundException: fancytabsections:models/item/unknown.json
+[13:04:50] [Worker-Main-1/WARN] [minecraft/ModelBakery]: Unable to load model: 'fancytabsections:item/missingno' referenced from: fancytabsections:item/missingno: java.io.FileNotFoundException: fancytabsections:models/item/missingno.json
+[13:04:50] [Worker-Main-1/INFO] [mo.bo.pa.Dashpanels/]: Loaded 8 client skins
+[13:04:51] [Worker-Main-1/WARN] [minecraft/SpriteContents]: Invalid frame index on sprite dashpanels:block/nostromo frame 8: 8
+[13:04:51] [Worker-Main-1/WARN] [minecraft/SpriteContents]: Invalid frame index on sprite dashpanels:block/ceiling_nostromo frame 8: 8
+[13:04:52] [Worker-Main-1/WARN] [minecraft/SpriteLoader]: Texture let_it_walk:block/cord_connector with size 4x4 limits mip level from 4 to 2
+[13:04:59] [Render thread/INFO] [Veil/]: Loaded 0 shader redirects, 0 replacements
+[13:05:00] [Render thread/INFO] [Veil/]: Loaded 29 shaders from: pinwheel/shaders/program
+[13:05:00] [Worker-Main-1/INFO] [sn.ja.Jade/]: Start loading plugin from snownee.jade.addon.vanilla.VanillaPlugin
+[13:05:00] [Worker-Main-1/INFO] [sn.ja.Jade/]: Bootstrapped plugin from snownee.jade.addon.vanilla.VanillaPlugin in 45.04 ms
+[13:05:00] [Worker-Main-1/INFO] [sn.ja.Jade/]: Loaded plugin from snownee.jade.addon.vanilla.VanillaPlugin in 88.87 ms
+[13:05:00] [Worker-Main-1/INFO] [sn.ja.Jade/]: Start loading plugin from snownee.jade.addon.universal.UniversalPlugin
+[13:05:00] [Worker-Main-1/INFO] [sn.ja.Jade/]: Bootstrapped plugin from snownee.jade.addon.universal.UniversalPlugin in 6.695 ms
+[13:05:00] [Worker-Main-1/INFO] [sn.ja.Jade/]: Loaded plugin from snownee.jade.addon.universal.UniversalPlugin in 7.335 ms
+[13:05:00] [Worker-Main-1/INFO] [sn.ja.Jade/]: Start loading plugin from snownee.jade.addon.debug.DebugPlugin
+[13:05:00] [Worker-Main-1/INFO] [sn.ja.Jade/]: Bootstrapped plugin from snownee.jade.addon.debug.DebugPlugin in 3.870 ms
+[13:05:00] [Worker-Main-1/INFO] [sn.ja.Jade/]: Loaded plugin from snownee.jade.addon.debug.DebugPlugin in 4.400 ms
+[13:05:00] [Worker-Main-1/INFO] [sn.ja.Jade/]: Start loading plugin from snownee.jade.addon.core.CorePlugin
+[13:05:00] [Worker-Main-1/INFO] [sn.ja.Jade/]: Bootstrapped plugin from snownee.jade.addon.core.CorePlugin in 3.912 ms
+[13:05:00] [Worker-Main-1/INFO] [sn.ja.Jade/]: Loaded plugin from snownee.jade.addon.core.CorePlugin in 4.280 ms
+[13:05:00] [Worker-Main-1/INFO] [sn.ja.Jade/]: Start loading plugin from snownee.jade.addon.access.AccessibilityPlugin
+[13:05:00] [Worker-Main-1/INFO] [sn.ja.Jade/]: Bootstrapped plugin from snownee.jade.addon.access.AccessibilityPlugin in 3.150 ms
+[13:05:00] [Worker-Main-1/INFO] [sn.ja.Jade/]: Loaded plugin from snownee.jade.addon.access.AccessibilityPlugin in 3.554 ms
+[13:05:00] [Worker-Main-1/INFO] [sn.ja.Jade/]: Start loading plugin from dev.foundry.Jade
+[13:05:00] [Worker-Main-1/INFO] [sn.ja.Jade/]: Bootstrapped plugin from dev.foundry.Jade in 56.34 μs
+[13:05:00] [Worker-Main-1/INFO] [sn.ja.Jade/]: Loaded plugin from dev.foundry.Jade in 812.1 μs
+[13:05:00] [Worker-Main-1/INFO] [PonderIndex/]: Registering Ponder Scenes took 222.3 ms
+[13:05:00] [Worker-Main-1/INFO] [PonderIndex/]: Registering Ponder Tags took 8.021 ms
+[13:05:01] [Render thread/WARN] [minecraft/SoundEngine]: Missing sound for event: minecraft:item.goat_horn.play
+[13:05:01] [Render thread/WARN] [minecraft/SoundEngine]: Missing sound for event: minecraft:entity.goat.screaming.horn_break
+[13:05:01] [Render thread/INFO] [mojang/Library]: OpenAL initialized on device No Output
+[13:05:01] [Render thread/INFO] [minecraft/SoundEngine]: Sound engine started
+[13:05:01] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 2048x2048x4 minecraft:textures/atlas/blocks.png-atlas
+[13:05:02] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 256x256x4 minecraft:textures/atlas/signs.png-atlas
+[13:05:02] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 512x512x4 minecraft:textures/atlas/banner_patterns.png-atlas
+[13:05:02] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 512x512x4 minecraft:textures/atlas/shield_patterns.png-atlas
+[13:05:02] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 2048x1024x4 minecraft:textures/atlas/armor_trims.png-atlas
+[13:05:02] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 256x256x4 minecraft:textures/atlas/chest.png-atlas
+[13:05:02] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 128x64x4 minecraft:textures/atlas/decorated_pot.png-atlas
+[13:05:02] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 512x256x4 minecraft:textures/atlas/beds.png-atlas
+[13:05:02] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 512x256x4 minecraft:textures/atlas/shulker_boxes.png-atlas
+[13:05:02] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 512x512x0 minecraft:textures/atlas/particles.png-atlas
+[13:05:02] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 512x256x0 minecraft:textures/atlas/paintings.png-atlas
+[13:05:02] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 256x128x0 minecraft:textures/atlas/mob_effects.png-atlas
+[13:05:02] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 64x64x0 minecraft:textures/atlas/map_decorations.png-atlas
+[13:05:02] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 1024x1024x0 minecraft:textures/atlas/gui.png-atlas
+[13:05:02] [Render thread/WARN] [minecraft/ShaderInstance]: Shader rendertype_entity_translucent_emissive could not find sampler named Sampler2 in the specified shader program.
+[13:05:02] [Render thread/WARN] [Veil/]: Shader computercraft/monitor_tbo could not find uniform named CursorColour in the specified shader program.
+[13:05:02] [Render thread/WARN] [Veil/]: Shader computercraft/monitor_tbo could not find uniform named CursorPos in the specified shader program.
+[13:05:02] [Render thread/WARN] [Veil/]: Shader computercraft/monitor_tbo could not find uniform named Height in the specified shader program.
+[13:05:02] [Render thread/WARN] [Veil/]: Shader computercraft/monitor_tbo could not find uniform named Width in the specified shader program.
+[13:05:03] [Render thread/INFO] [minecraft/TextureAtlas]: Created: 256x256x0 jei:textures/atlas/gui.png-atlas
+[13:05:03] [Render thread/INFO] [flywheel/backend/shaders/]: Loaded 77 shader sources in 83.490 ms
+[13:05:03] [Render thread/INFO] [co.si.cr.Create/]: Loaded 58 train hat configurations.
+[13:05:03] [Render thread/INFO] [ne.ne.ne.cl.en.an.js.AnimationLoader/]: Loaded 0 entity animations
+[13:05:03] [Render thread/INFO] [Veil/]: Loaded 3 framebuffers
+[13:05:03] [Render thread/INFO] [Veil/]: Loaded 6 post pipelines
+[13:05:03] [Render thread/INFO] [Veil/]: Loaded 4 render types
+[13:05:03] [Render thread/INFO] [Veil/]: Enabled bloom pipeline
+[13:05:03] [Render thread/INFO] [Veil/]: Loaded 0 quasar particles
+[13:05:03] [Render thread/INFO] [Veil/]: Loaded 0 templates
+[13:05:03] [Render thread/INFO] [Veil/]: Loaded 0 modules
+[13:05:04] [Render thread/INFO] [co.si.cr.Create/]: Created 157 recipes which will be injected into the game
+[13:05:04] [Render thread/INFO] [co.si.cr.Create/]: Created 0 tags which will be injected into the game
+[13:05:05] [Render thread/INFO] [Veil/]: Compiled 60 vanilla shaders in 2.327 s
+[13:05:07] [Render thread/INFO] [minecraft/RecipeManager]: Loaded 3216 recipes
+[13:05:07] [Render thread/INFO] [minecraft/AdvancementTree]: Loaded 2859 advancements
+[13:05:07] [Render thread/INFO] [mo.bo.pa.Dashpanels/]: Loaded 8 server skins
+[13:05:10] [Render thread/INFO] [me.je.ne.st.StartEventObserver/]: JEI StartEventObserver received class net.neoforged.neoforge.event.TagsUpdatedEvent too early, ignoring
+[13:05:10] [Render thread/INFO] [sn.ja.Jade/]: LootTableMineableCollector took 21.17 ms
+[13:05:10] [Server thread/INFO] [minecraft/IntegratedServer]: Starting integrated minecraft server version 1.21.1
+[13:05:10] [Server thread/INFO] [minecraft/MinecraftServer]: Generating keypair
+[13:05:11] [Server thread/INFO] [de.ry.sa.Sable/]: Creating physics pipeline for ResourceKey[minecraft:dimension / minecraft:overworld] using RapierPhysicsPipelineProvider
+[13:05:11] [Server thread/INFO] [de.ry.sa.Sable/]: Using game directory relative Sable Rapier native directory /workspace/create-foundry/run/.sable/natives
+[2026-12-23T13:05:11.977936629Z] [[32mINFO[0m] (sable_rapier) Rapier scene initialized
+[13:05:12] [Server thread/ERROR] [de.ry.sa.Sable/]: Failed to apply tag physics properties. Unknown block: copycats:copycat_catwalk
+[13:05:12] [Server thread/INFO] [de.ry.sa.Sable/]: Creating physics pipeline for ResourceKey[minecraft:dimension / minecraft:the_end] using RapierPhysicsPipelineProvider
+[2026-12-23T13:05:12.673343667Z] [[32mINFO[0m] (sable_rapier) Rapier scene initialized
+[13:05:12] [Server thread/ERROR] [de.ry.sa.Sable/]: Failed to apply tag physics properties. Unknown block: copycats:copycat_catwalk
+[13:05:12] [Server thread/INFO] [de.ry.sa.Sable/]: Creating physics pipeline for ResourceKey[minecraft:dimension / minecraft:the_nether] using RapierPhysicsPipelineProvider
+[2026-12-23T13:05:12.731650527Z] [[32mINFO[0m] (sable_rapier) Rapier scene initialized
+[13:05:12] [Server thread/ERROR] [de.ry.sa.Sable/]: Failed to apply tag physics properties. Unknown block: copycats:copycat_catwalk
+[13:05:12] [Server thread/INFO] [minecraft/MinecraftServer]: Preparing start region for dimension minecraft:overworld
+[13:05:13] [progressListener/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[13:05:13] [progressListener/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[13:05:13] [Server thread/INFO] [ne.ne.ne.se.pe.PermissionAPI/]: Successfully initialized permission handler neoforge:default_handler
+[13:05:13] [progressListener/INFO] [minecraft/LoggerChunkProgressListener]: Time elapsed: 786 ms
+[13:05:14] [Server thread/INFO] [minecraft/IntegratedServer]: Changing view distance to 3, from 10
+[13:05:14] [Server thread/INFO] [minecraft/IntegratedServer]: Changing simulation distance to 5, from 0
+[13:05:14] [Render thread/INFO] [de.ry.sa.Sable/]: Adding local UDP server channel future
+[13:05:14] [Render thread/WARN] [io.ne.bo.Bootstrap/]: Unknown channel option 'SO_BROADCAST' for channel '[id: 0xf0b71d28]'
+[13:05:14] [Netty Server IO #1/INFO] [de.ry.sa.Sable/]: Server UDP channel active
+[13:05:14] [Render thread/INFO] [de.ry.sa.Sable/]: Starting local client UDP channel future
+[13:05:14] [Netty Local Client IO #1/INFO] [de.ry.sa.Sable/]: Client UDP channel active
+[13:05:15] [Render thread/INFO] [co.si.cr.Create/]: Created 157 recipes which will be injected into the game
+[13:05:15] [Render thread/INFO] [co.si.cr.Create/]: Created 0 tags which will be injected into the game
+[13:05:15] [Render thread/INFO] [me.je.ne.st.StartEventObserver/]: JEI StartEventObserver received class net.neoforged.neoforge.event.TagsUpdatedEvent
+[13:05:16] [Server thread/INFO] [minecraft/PlayerList]: Dev[local:E:58d8de47] logged in with entity id 11 at (10.5, -60.0, 15.8)
+[13:05:16] [Server thread/INFO] [de.ry.sa.Sable/]: Beginning attempted authentication with player Dev
+[13:05:16] [Server thread/INFO] [minecraft/MinecraftServer]: Dev joined the game
+[13:05:17] [Render thread/INFO] [flywheel/]: Started 1 worker threads
+[13:05:17] [Render thread/INFO] [me.je.ne.st.StartEventObserver/]: JEI StartEventObserver received class net.neoforged.neoforge.client.event.RecipesUpdatedEvent
+[13:05:17] [Render thread/INFO] [me.je.ne.st.StartEventObserver/]: JEI StartEventObserver transitioning state from LISTENING to JEI_STARTED
+[13:05:17] [Render thread/INFO] [me.je.co.ut.LoggedTimer/]: Starting JEI...
+[13:05:17] [Render thread/INFO] [me.je.li.lo.PluginCaller/]: Registering item subtypes...
+[13:05:17] [Render thread/INFO] [me.je.li.lo.PluginCaller/]: Registering item subtypes took 5.496 ms
+[13:05:17] [Render thread/INFO] [me.je.li.lo.PluginCaller/]: Registering fluid subtypes...
+[13:05:17] [Render thread/INFO] [me.je.li.lo.PluginCaller/]: Registering fluid subtypes took 25.08 ms
+[13:05:17] [Render thread/INFO] [me.je.li.lo.PluginCaller/]: Registering ingredients...
+[13:05:17] [Render thread/WARN] [me.je.li.pl.va.in.ItemStackListFactory/]: Item Group has no display items and no search tab display items. Items from this group will be missing from the JEI ingredient list. Operator Utilities
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@1b98f560' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@1b98f560' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@1b98f560' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@1b98f560' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@1b98f560' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@1b98f560' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@1b98f560' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@1b98f560' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@1b98f560' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@1b98f560' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@1b98f560' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@1b98f560' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@1b98f560' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@1b98f560' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@1b98f560' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@1b98f560' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@1b98f560' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@1b98f560' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@1b98f560' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@1b98f560' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@1b98f560' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@1b98f560' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@1b98f560' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@1b98f560' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@1b98f560' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@1b98f560' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@1b98f560' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@1b98f560' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@1b98f560' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@1b98f560' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@1b98f560' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@1b98f560' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@1b98f560' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@1b98f560' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@1b98f560' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@1b98f560' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@1b98f560' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@1b98f560' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@1b98f560' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@1b98f560' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@1b98f560' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@1b98f560' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@1b98f560' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@1b98f560' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@1b98f560' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@1b98f560' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@1b98f560' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@1b98f560' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@1b98f560' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@1b98f560' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@1b98f560' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@1b98f560' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@1b98f560' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@1b98f560' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@1b98f560' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@1b98f560' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@1b98f560' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@1b98f560' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@1b98f560' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@1b98f560' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@1b98f560' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@1b98f560' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@1b98f560' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@1b98f560' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@1b98f560' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@1b98f560' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@1b98f560' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@1b98f560' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@1b98f560' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@1b98f560' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@1b98f560' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@1b98f560' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@1b98f560' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@1b98f560' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@1b98f560' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@1b98f560' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@1b98f560' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@1b98f560' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@1b98f560' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@1b98f560' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@1b98f560' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@1b98f560' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@1b98f560' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@1b98f560' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@1b98f560' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@1b98f560' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@1b98f560' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@1b98f560' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@11d4f056' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@11d4f056' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@11d4f056' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@11d4f056' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@11d4f056' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@11d4f056' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@11d4f056' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@11d4f056' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@11d4f056' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@11d4f056' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@11d4f056' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@11d4f056' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@11d4f056' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@11d4f056' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@11d4f056' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@11d4f056' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@11d4f056' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@11d4f056' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@11d4f056' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@11d4f056' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@11d4f056' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@11d4f056' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@11d4f056' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@11d4f056' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/WARN] [me.je.li.pl.va.in.ItemStackListFactory/]: 8 duplicate items were found in 'Let it Walk!' creative tab's: displayItems
+This may indicate that these types of item need a subtype interpreter added to JEI:
+[let_it_walk:tab_section]
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@4b433566' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@4b433566' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@4b433566' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@4b433566' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@4b433566' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@4b433566' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@4b433566' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@4b433566' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@4b433566' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@4b433566' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@4b433566' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@4b433566' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@4b433566' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@4b433566' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@4b433566' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@4b433566' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@4b433566' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@4b433566' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@4b433566' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@4b433566' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@4b433566' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@4b433566' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@4b433566' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@4b433566' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@4b433566' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@4b433566' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@4b433566' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@4b433566' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@4b433566' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@4b433566' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@4b433566' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@4b433566' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@4b433566' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@4b433566' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@4b433566' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@4b433566' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@4b433566' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@4b433566' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@4b433566' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@4b433566' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@4b433566' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:17] [Render thread/ERROR] [me.je.li.pl.va.in.ItemStackListFactory/]: Found an empty itemStack in 'net.minecraft.world.item.CreativeModeTab@4b433566' creative tab's displayItems: 0 minecraft:air minecraft:air components:{}
+[13:05:18] [Render thread/INFO] [me.je.li.lo.PluginCallerTimerRunnable/]: Registering ingredients: jei:minecraft took 126.5 milliseconds
+[13:05:18] [Render thread/INFO] [me.je.li.lo.PluginCaller/]: Registering ingredients took 132.1 ms
+[13:05:18] [Render thread/INFO] [me.je.li.lo.PluginCaller/]: Registering extra ingredients...
+[13:05:18] [Render thread/INFO] [me.je.li.lo.PluginCaller/]: Registering extra ingredients took 18.96 ms
+[13:05:18] [Render thread/INFO] [me.je.li.lo.PluginCaller/]: Registering search ingredient aliases...
+[13:05:18] [Render thread/INFO] [me.je.li.lo.PluginCaller/]: Registering search ingredient aliases took 42.11 ms
+[13:05:18] [Render thread/INFO] [me.je.li.lo.PluginCaller/]: Registering Mod Info...
+[13:05:18] [Render thread/INFO] [me.je.li.lo.PluginCaller/]: Registering Mod Info took 727.1 μs
+[13:05:18] [Render thread/INFO] [me.je.li.lo.PluginCaller/]: Registering categories...
+[13:05:18] [Render thread/INFO] [me.je.li.lo.PluginCallerTimerRunnable/]: Registering categories: jei:minecraft took 46.58 milliseconds
+[13:05:18] [Render thread/INFO] [me.je.li.lo.PluginCallerTimerRunnable/]: Registering categories: create:jei_plugin took 37.16 milliseconds
+[13:05:18] [Render thread/INFO] [me.je.li.lo.PluginCaller/]: Registering categories took 92.42 ms
+[13:05:18] [Render thread/INFO] [me.je.li.lo.PluginCaller/]: Registering vanilla category extensions...
+[13:05:18] [Render thread/INFO] [me.je.li.lo.PluginCaller/]: Registering vanilla category extensions took 2.814 ms
+[13:05:18] [Render thread/INFO] [me.je.li.lo.PluginCaller/]: Registering recipe catalysts...
+[13:05:18] [Render thread/INFO] [me.je.li.lo.PluginCaller/]: Registering recipe catalysts took 1.567 ms
+[13:05:18] [Render thread/INFO] [me.je.co.ut.LoggedTimer/]: Building recipe registry...
+[13:05:18] [Render thread/INFO] [me.je.co.ut.LoggedTimer/]: Building recipe registry took 49.01 ms
+[13:05:18] [Render thread/INFO] [me.je.li.lo.PluginCaller/]: Registering advanced plugins...
+[13:05:18] [Render thread/INFO] [me.je.li.lo.re.AdvancedRegistration/]: Added recipe manager plugin: class dan200.computercraft.client.integration.jei.RecipeResolver
+[13:05:18] [Render thread/INFO] [me.je.li.lo.PluginCaller/]: Registering advanced plugins took 3.197 ms
+[13:05:18] [Render thread/INFO] [me.je.li.lo.PluginCaller/]: Registering recipes...
+[13:05:18] [Render thread/INFO] [me.je.li.lo.PluginCallerTimerRunnable/]: Registering recipes: jei:minecraft took 410.1 milliseconds
+[13:05:19] [Render thread/INFO] [me.je.li.lo.PluginCallerTimerRunnable/]: Registering recipes: create:jei_plugin took 390.5 milliseconds
+[13:05:19] [Render thread/INFO] [me.je.li.lo.PluginCallerTimerRunnable/]: Registering recipes: create_foundry:journal took 11.63 milliseconds
+[13:05:19] [Render thread/INFO] [me.je.li.lo.PluginCallerTimerRunnable/]: Registering recipes: jei:internal took 123.9 milliseconds
+[13:05:19] [Render thread/INFO] [me.je.li.lo.PluginCaller/]: Registering recipes took 979.5 ms
+[13:05:19] [Render thread/INFO] [me.je.li.lo.PluginCaller/]: Registering recipes transfer handlers...
+[13:05:19] [Render thread/INFO] [me.je.li.lo.PluginCaller/]: Registering recipes transfer handlers took 10.07 ms
+[13:05:19] [Render thread/INFO] [me.je.co.ut.LoggedTimer/]: Building runtime...
+[13:05:19] [Render thread/INFO] [me.je.li.lo.PluginCaller/]: Registering gui handlers...
+[13:05:19] [Render thread/INFO] [me.je.li.lo.PluginCaller/]: Registering gui handlers took 21.93 ms
+[13:05:19] [Render thread/INFO] [me.je.li.lo.PluginCaller/]: Registering Runtime...
+[13:05:19] [Render thread/INFO] [me.je.gu.st.JeiGuiStarter/]: Starting JEI GUI
+[13:05:19] [Render thread/INFO] [me.je.co.ut.LoggedTimer/]: Building ingredient list...
+[13:05:19] [Render thread/INFO] [me.je.co.ut.LoggedTimer/]: Building ingredient list took 104.6 ms
+[13:05:19] [Render thread/INFO] [me.je.co.ut.LoggedTimer/]: Building ingredient filter...
+[13:05:19] [Render thread/INFO] [me.je.gu.in.IngredientFilter/]: Adding 2752 ingredients
+[13:05:20] [Render thread/INFO] [me.je.gu.in.IngredientFilter/]: Added 2752 ingredients
+[13:05:20] [Render thread/INFO] [me.je.co.ut.LoggedTimer/]: Building ingredient filter took 877.2 ms
+[13:05:20] [Render thread/INFO] [me.je.li.lo.PluginCallerTimerRunnable/]: Registering Runtime: jei:neoforge_gui took 1.087 seconds
+[13:05:20] [Render thread/INFO] [me.je.li.lo.PluginCaller/]: Registering Runtime took 1.089 s
+[13:05:20] [Render thread/INFO] [me.je.co.ut.LoggedTimer/]: Building runtime took 1.182 s
+[13:05:20] [Render thread/INFO] [me.je.li.lo.PluginCaller/]: Sending Runtime...
+[13:05:20] [Render thread/INFO] [me.je.li.lo.PluginCaller/]: Sending Runtime took 5.286 ms
+[13:05:20] [Render thread/INFO] [me.je.co.ut.LoggedTimer/]: Starting JEI took 2.673 s
+[13:05:20] [Render thread/WARN] [minecraft/ClientPacketListener]: Ignoring chat session from Dev due to missing Services public key
+[13:05:20] [Render thread/INFO] [sn.ja.Jade/]: Received config from the server: 
+[13:05:20] [Render thread/INFO] [minecraft/AdvancementTree]: Loaded 29 advancements
+[13:05:20] [Render thread/ERROR] [de.ry.sa.Sable/]: Failed to apply tag physics properties. Unknown block: copycats:copycat_catwalk
+[13:05:20] [Render thread/INFO] [me.je.li.in.IngredientManager/]: Ingredients are being removed at runtime: 27 net.minecraft.world.item.ItemStack
+[13:05:20] [Render thread/INFO] [me.je.li.in.IngredientManager/]: Ingredients are being removed at runtime: 18 net.minecraft.world.item.ItemStack
+[13:05:20] [Render thread/INFO] [me.je.li.in.IngredientManager/]: Ingredients are being added at runtime: 27 net.minecraft.world.item.ItemStack
+[13:05:20] [Render thread/INFO] [me.je.li.in.IngredientManager/]: Ingredients are being added at runtime: 18 net.minecraft.world.item.ItemStack
+[13:05:20] [Render thread/INFO] [me.je.li.in.IngredientManager/]: Ingredients are being removed at runtime: 27 net.minecraft.world.item.ItemStack
+[13:05:20] [Render thread/INFO] [me.je.li.in.IngredientManager/]: Ingredients are being removed at runtime: 18 net.minecraft.world.item.ItemStack
+[13:05:20] [Render thread/INFO] [me.je.li.in.IngredientManager/]: Ingredients are being added at runtime: 27 net.minecraft.world.item.ItemStack
+[13:05:20] [Render thread/INFO] [me.je.li.in.IngredientManager/]: Ingredients are being added at runtime: 18 net.minecraft.world.item.ItemStack
+[13:05:21] [Render thread/INFO] [Veil/]: Multi-Bind supported, using core
+[13:05:23] [Render thread/WARN] [Veil/]: Shader computercraft/monitor_tbo could not find uniform named CursorColour in the specified shader program.
+[13:05:23] [Render thread/WARN] [Veil/]: Shader computercraft/monitor_tbo could not find uniform named CursorPos in the specified shader program.
+[13:05:23] [Render thread/WARN] [Veil/]: Shader computercraft/monitor_tbo could not find uniform named Height in the specified shader program.
+[13:05:23] [Render thread/WARN] [Veil/]: Shader computercraft/monitor_tbo could not find uniform named Width in the specified shader program.
+[13:05:24] [Render thread/INFO] [Veil/]: Finished uploading vanilla shaders
+[13:05:32] [Server thread/INFO] [minecraft/MinecraftServer]: [Dev: Set the time to 1000]
+[13:05:32] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Set the time to 1000
+[13:05:33] [Server thread/INFO] [minecraft/MinecraftServer]: [Dev: Changed the block at 21, -60, 10]
+[13:05:33] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Changed the block at 21, -60, 10
+[13:05:34] [Server thread/INFO] [minecraft/MinecraftServer]: [Dev: Changed the block at 23, -60, 10]
+[13:05:34] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Changed the block at 23, -60, 10
+[13:05:35] [Server thread/INFO] [minecraft/MinecraftServer]: [Dev: Changed the block at 25, -60, 10]
+[13:05:35] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Changed the block at 25, -60, 10
+[13:05:36] [Server thread/INFO] [minecraft/MinecraftServer]: [Dev: Teleported Dev to 21.500000, -60.000000, 13.600000]
+[13:05:36] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Teleported Dev to 21.500000, -60.000000, 13.600000
+[13:05:46] [Render thread/INFO] [minecraft/AdvancementTree]: Loaded 31 advancements
+[13:06:08] [Server thread/INFO] [minecraft/MinecraftServer]: [Dev: Replaced a slot on Dev with [Flux Core]]
+[13:06:08] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Replaced a slot on Dev with [Flux Core]
+[13:06:19] [Server thread/INFO] [minecraft/MinecraftServer]: [Dev: Teleported Dev to 23.500000, -60.000000, 13.600000]
+[13:06:19] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Teleported Dev to 23.500000, -60.000000, 13.600000
+[13:06:30] [Server thread/INFO] [minecraft/MinecraftServer]: [Dev: Teleported Dev to 25.500000, -60.000000, 13.600000]
+[13:06:30] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] Teleported Dev to 25.500000, -60.000000, 13.600000
+[13:06:51] [Server thread/INFO] [minecraft/IntegratedServer]: Saving and pausing game...
+[13:06:51] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[13:06:51] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[New World]'/minecraft:overworld
+[13:06:51] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[13:06:51] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[New World]'/minecraft:the_end
+[13:06:51] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[13:06:51] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[New World]'/minecraft:the_nether
+[13:06:51] [Netty Local Client IO #1/INFO] [de.ry.sa.Sable/]: Client UDP channel inactive
+[13:06:51] [Netty Local Client IO #1/INFO] [de.ry.sa.Sable/]: Closed UDP channel!
+[13:06:51] [Render thread/INFO] [me.je.ne.st.StartEventObserver/]: JEI StartEventObserver received class net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent$LoggingOut
+[13:06:51] [Render thread/INFO] [me.je.ne.st.StartEventObserver/]: JEI StartEventObserver transitioning state from JEI_STARTED to LISTENING
+[13:06:51] [Render thread/INFO] [me.je.li.st.JeiStarter/]: Stopping JEI
+[13:06:51] [Render thread/INFO] [me.je.li.lo.PluginCaller/]: Sending Runtime Unavailable...
+[13:06:51] [Render thread/INFO] [me.je.ne.pl.ne.NeoForgeGuiPlugin/]: Stopping JEI GUI
+[13:06:51] [Render thread/INFO] [me.je.li.lo.PluginCaller/]: Sending Runtime Unavailable took 3.937 ms
+[13:06:52] [Server thread/INFO] [minecraft/ServerGamePacketListenerImpl]: Dev lost connection: Disconnected
+[13:06:52] [Server thread/INFO] [minecraft/MinecraftServer]: Dev left the game
+[13:06:52] [Server thread/INFO] [minecraft/ServerCommonPacketListenerImpl]: Stopping singleplayer server as player logged out
+[13:06:52] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
+[13:06:52] [Server thread/INFO] [minecraft/MinecraftServer]: Saving players
+[13:06:52] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
+[13:06:52] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[13:06:52] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[New World]'/minecraft:overworld
+[13:06:52] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[13:06:52] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[New World]'/minecraft:the_end
+[13:06:52] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[13:06:52] [Server thread/INFO] [de.ry.sa.Sable/]: Saving sub-levels for level 'ServerLevel[New World]'/minecraft:the_nether
+[13:06:52] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (New World): All chunks are saved
+[13:06:52] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[13:06:52] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[13:06:52] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
+[13:07:03] [Render thread/INFO] [minecraft/Minecraft]: Stopping!
+
+BUILD SUCCESSFUL in 3m 30s
+7 actionable tasks: 1 executed, 6 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.2.1/userguide/configuration_cache_enabling.html

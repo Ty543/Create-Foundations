@@ -106,11 +106,49 @@ public record Control(int action) implements CustomPacketPayload {
             int index=k-110;
             n.remove("waypoint"+index);n.remove("world"+index);
             if(n.getInt("destination")==index){n.remove("base");n.remove("dimension");n.putBoolean("auto",false);}
+        }else if(k>=120&&k<152){
+            int part=(k-120)%8;
+            int mode=(k-120)/8;
+            if(mode==0)n.putInt("badge"+part,(n.getInt("badge"+part)+1)%5);
+            if(mode==1)n.putInt("number"+part,(n.getInt("number"+part)+1)%11);
+            if(mode==2){
+                var label=p.getOffhandItem().get(net.minecraft.core.component.DataComponents.CUSTOM_NAME);
+                if(label==null||!p.getOffhandItem().is(Items.NAME_TAG)){Suit.message(p,"Hold a named tag in your offhand");return;}
+                String name=net.minecraft.util.StringUtil.stripColor(label.getString()).replaceAll("[^a-zA-Z0-9 ._-]","");
+                n.putString("title"+part,name.substring(0,Math.min(16,name.length())));
+            }
+            if(mode==3){for(String prefix:new String[]{"number","badge","title","color"})n.remove(prefix+part);}
+        }else if(k>=152&&k<171&&f==28){
+            if(k==170){
+                for(int wing=0;wing<3;wing++)n.putInt("drone"+wing,5);
+                n.putBoolean("on",false);
+            }else{
+                int wing=(k-152)/6,task=(k-152)%6;
+                n.putInt("drone"+wing,task);if(task==3)n.remove("origin");
+                if(n.getBoolean("on")&&task!=5)Field.deploy(p);
+            }
+        }else if(k==84||k==85){
+            if(f!=5&&f!=17&&f!=25){Suit.message(p,"Requires a flight frame");return;}
+            if(k==84){
+                int mode=(n.getInt("flight")+1)%3;
+                n.putInt("flight",mode);n.putBoolean("auto",false);
+                Suit.message(p,new String[]{"Cruise","Hover","Glide"}[mode]);
+            }else{
+                String key=n.contains("shell")?"reserve":"energy";
+                if(!n.getBoolean("on")||n.getInt(key)<180||p.onGround()||p.isInWater()||n.getLong("roll")>now-25){
+                    Suit.message(p,"Roll requires active airborne drive and 180 FE");return;
+                }
+                var side=p.getLookAngle().cross(new Vec3(0,1,0)).normalize();
+                if(!level.noCollision(p,p.getBoundingBox().move(side))){Suit.message(p,"Roll obstructed");return;}
+                n.putInt(key,n.getInt(key)-180);n.putLong("roll",now+14);
+            }
+        }else if(k==83){
+            if(!Power.swap(p,n,a.form))return;
         }else if(k==57){
             var cell=p.getInventory().findSlotMatchingItem(new ItemStack(Foundry.item("cell")));
             if(cell<0){Suit.message(p,"Power cell missing");return;}
-            if(n.getInt("energy")>=a.form.capacity())return;
-            p.getInventory().removeItem(cell,1);n.putInt("energy",Math.min(a.form.capacity(),n.getInt("energy")+6000));
+            if(n.getInt("energy")>=Power.capacity(a.form,n))return;
+            p.getInventory().removeItem(cell,1);n.putInt("energy",Math.min(Power.capacity(a.form,n),n.getInt("energy")+Power.recharge(n,6000)));
         }else if(k>=60&&k<68){
             String key="color"+(k-60);n.putInt(key,(n.getInt(key)+1)%23);
         }else if(k>=70&&k<78){
@@ -127,8 +165,11 @@ public record Control(int action) implements CustomPacketPayload {
             if(k==80){
                 CompoundTag preset=new CompoundTag();
                 for(String name:new String[]{"eco","advanced","visor","camo"})preset.putBoolean(name,n.getBoolean(name));
-                for(int i=0;i<8;i++)preset.putInt("color"+i,n.getInt("color"+i));
-                n.put(key,preset);
+                for(int i=0;i<8;i++){
+                    for(String prefix:new String[]{"color","number","badge"})preset.putInt(prefix+i,n.getInt(prefix+i));
+                    preset.putString("title"+i,n.getString("title"+i));
+                }
+                preset.putInt("flight",n.getInt("flight"));n.put(key,preset);
             }else n.merge(n.getCompound(key));
         }else return;
         n.putLong("next",now+3);
@@ -138,7 +179,7 @@ public record Control(int action) implements CustomPacketPayload {
     static void moveHull(CompoundTag from,CompoundTag to){
         move(from,to,"integrity");
         for(int i=0;i<8;i++){
-            move(from,to,Catalog.PARTS.get(i));move(from,to,"color"+i);
+            move(from,to,Catalog.PARTS.get(i));for(String key:new String[]{"color","badge","title","number"})move(from,to,key+i);
         }
     }
     static void move(CompoundTag from,CompoundTag to,String key){

@@ -33,6 +33,15 @@ Run the commands in the README from the project root with a JDK 21. GameTest run
 | noCharge | Reject empty Falcon activation |
 | orphanedShell | Destroy the station, fail a normal return, recover Aegis manually, check independent damage, reserve and identity |
 | waypoints | Store home and another point, select home, engage guidance, erase it and reject invalid guidance |
+| storageAndFinish | Paint and recall a badge and digit, deny another pilot, save and reload a locker, verify serial after re-equipping |
+| coreHandling | Reject a lower capacity with excess charge, exchange Flux and Cycle cores, verify capacity, drain and recharge |
+| transmitter | Connect a motor, test range, owner and budget with direct supply calls, check redstone shutdown state |
+| course | Generate four distinct checkpoint paths and complete the obstacle path with a fake player positioned at the targets |
+| researchTree | Deny premature shell research, reject partial bills and charge exact research inputs for all regular and shell designs |
+| hangar | Transfer a Gecko, change pose and light, apply powered charge and one plate, guard second retrieval |
+| flightModes | Check hover, glide descent, lateral roll cost and cooldown on a fake player |
+| droneJobs | Deny issuing commands outside Overseer, assign the three units separately and recall all |
+| transferOnce | Check empty source hand after core deployment and count a single returned serial after exit |
 
 The suite calls internal actions with fake players and clears cooldowns when testing a sequence. It does not simulate every input, a real player's travel, shell ability behavior, packet latency, or two networked clients. The machine reload test is an in-memory serialization round trip. The active-system smoke test does not validate each environmental effect. The resource audit checks JSON parsing, internal ingredient references and cycles, geometry counts and dimensions, names, file signatures and packaged bytes. It cannot establish survival balance, visual fit, audio quality or that every external ingredient is accessible.
 
@@ -44,7 +53,7 @@ An actual Minecraft client ran under an isolated X virtual display using softwar
 * hatch.png, pilot.png and arachnid.png cover stand entry and the equipped view.
 * wheel.png and forms/0.png through forms/21.png show direct form selection and editor rendering. Some oversized geometry can clip at high zoom. The Titan preview scale was reduced after the earlier capture.
 * dispatch-updated.png and aegis-updated.png show successive moments of one Aegis deployment. returned.png records the controller state following an earlier return.
-* ponder-updated.png, jei.png and jade.png document individual integration views. They do not verify all 31 storyboards, every recipe view or Lua behavior.
+* ponder-updated.png, jei.png and jade.png document individual integration views. They do not verify all 42 storyboards, every recipe view or Lua behavior.
 
 ## Observed issues
 
@@ -60,6 +69,25 @@ An early Jade integration failed while unloading the world. The title lookup was
 
 Keep failures open until reproduced and resolved. The complete acceptance scope is in docs/requirements.csv.
 
-## Current checkpoint
+## Earlier navigation checkpoint
 
 Both server profiles passed all eleven GameTests. The client was reopened in the same disposable world with Aegis still equipped (reload.png). The editor and map displayed correctly at the tested scale and recording the home position updated the on-screen destination (editor_aegis.png and map.png). The final navigation session log ends with autosaves. There is no clean-exit assertion for that session. The earlier final-client.log includes a normal save and shutdown.
+
+
+## Facility and control checks
+
+A later in-game session used the locker to store and re-equip a core, applied a chevron and digit, and installed a Flux core in the editor. Compare finish.png with flux.png. Stored charge remained 27,088 FE and capacity increased from 32,000 to 48,000 FE. The transmitter UI accepted enabling, sharing and a change to 7 metres. Its missing rotation notice was visible in transmitter.png. The trial gate accepted obstacle mode and six checkpoints. The first objective and running timer appeared in course.png. See locker.png, trials.png and facilities-client.log. That client saved and exited.
+
+The raw logs include startup warnings while server and client processes shared the same two virtual CPUs. These runs were intended for functionality. Their timing cannot predict performance in a full pack.
+
+
+## Research and support session
+
+Opening the research page initially called the assembly renderer with cleared controls, causing the failure recorded in research-before-fix.txt. The corrected renderer skips drawing the assembly page when the tree is visible. After relaunching, the client opened the tree, selected Overseer and returned to assembly. The controller produced the creative prototype, linked it, and the player summoned it from the wheel using Tab, arrow keys and Enter. See research.png, shellwheel.png and research-client.log.
+
+* Damage was set to 50 and the pilot received eight plates. A repair assignment consumed five plates and restored full hull. The first capture shows the first repair step at 62% and seven plates. Compare fleet_start.png and fleet_done.png.
+* With the player aiming and crouching at the controller, two of the three remaining plates moved into its input. See delivery.png. A mining unit removed a targeted stone block while the pilot held a diamond pickaxe. See mine_before.png and mine_after.png.
+* The drone model was replaced with a 3D uplink and reloaded with F3+T. The earlier screenshots show the old model. The pilot scanned one brick block, held the plan offhand and bricks in the main hand, assigned Build, then crouched. Compare scout.png, project.png and placed.png. The run used creative mode. It does not establish survival material consumption. Recall was followed by a shell return and a switch back to Titan.
+* The locker Ponder lesson displayed all three callouts and the animated model (storage_lesson.png through storage_lesson3.png). A physical Falcon was equipped through the locker, deposited on the hangar and set to pose 2 with lighting enabled. See hangar.png and falcon.png. The world then saved and the client exited.
+
+Two later rendering adjustments moved the servicing drone behind the camera and enabled construction outlines for Overseer. Those adjustments have not been visually retested. The original status and selection captures predate some UI changes. No individual screenshot proves all behaviors in a requirement row.

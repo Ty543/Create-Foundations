@@ -27,7 +27,7 @@ final class DebugCommands {
                 if(!(s.getItem() instanceof Suit a)||!p.isCreative()||!Suit.allowed(s,p))return 0;
                 int value=IntegerArgumentType.getInteger(ctx,"value");
                 if(key.equals("form")){Control.apply(p,10+value);return Suit.active(s).index()==value?1:0;}
-                var n=Suit.read(s);n.putInt(key,key.equals("energy")?Math.min(value,a.form.capacity()):value);Suit.save(s,n);
+                var n=Suit.read(s);n.putInt(key,key.equals("energy")?Math.min(value,Power.capacity(a.form,n)):value);Suit.save(s,n);
                 return 1;
             })));
         }

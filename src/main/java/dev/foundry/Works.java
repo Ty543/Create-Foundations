@@ -70,6 +70,7 @@ public class Works extends KineticBlockEntity {
         var data=p.getPersistentData();
         studied=data.getInt("foundry_forms");shells=data.getInt("foundry_shells");
         if(p.isCreative()){studied=Catalog.ALL;shells=127;}
+        if(key>=12&&key<42)selected=key-12;
         if(key==0||key==1)selected=Math.floorMod(selected+(key==0?-1:1),Catalog.FORMS.size());
         var f=Catalog.get(selected);
         var output=inventory.getStackInSlot(OUTPUT);
@@ -113,7 +114,7 @@ public class Works extends KineticBlockEntity {
         if(output.getItem() instanceof Suit a){
             if(level.getGameTime()%10==0){
                 var n=Suit.read(output);int charge=n.getInt("energy");boolean changed=false;
-                if(charge<a.form.capacity()){n.putInt("energy",Math.min(a.form.capacity(),charge+rpm*5));changed=true;}
+                if(charge<Power.capacity(a.form,n)){n.putInt("energy",Math.min(Power.capacity(a.form,n),charge+Power.recharge(n,rpm*5)));changed=true;}
                 if(n.getInt("integrity")<100&&spend(Map.of("plate",1),false)){
                     n.putInt("integrity",Math.min(100,n.getInt("integrity")+15));
                     for(String part:Catalog.PARTS)n.putInt(part,Math.max(0,n.getInt(part)-15));changed=true;

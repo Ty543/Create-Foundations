@@ -6,27 +6,27 @@ def row(key,goal,source='',evidence='',limit=''):
     rows.append([key,goal,'Partial' if source and evidence else 'Unverified' if source else 'Open',source or '—',evidence or 'No runtime evidence',limit or 'Full requested behavior requires implementation and acceptance testing'])
 game='evidence/gametest-addons.log'
 for j,(name,color,mass,armor,module,item,hint) in enumerate(forms):
-    ref='evidence/forms/'+str(j)+'.png' if j<22 else game
-    note=['Spring and wall assist. No foot contact solver','Resistance and knockback code','Boost effects and launch','Cloak and tint. Multiplayer stealth, edge cases and fading pending','Air, conduit and thrust. No dynamic light','Thrust, inertia and descent. Rolls and free glide pending','Tunnel and ore polling. No automated tool selection','Three-row storage. Expansion pending','Collision adhesion. Orientation pending','Haste and plan placement. Contraption repair pending','Fire resistance','Ice boost and freeze clearing','Anchor pull. Cable visuals pending','Rail and path boost','Resistance aura. No barrier geometry','Crop breaking and replanting. Planting empty farmland pending','Raycast and short shift','Pitch-controlled lift','Local depth report only','Proximity transfer for suits','Loose item attraction','Scaled armor and combat buffs. Vehicle physics pending','Direct forms, preset subset and adaptation. No detachable pieces','3x3x3 scan and projected placement subset','Cargo and propulsion. Underwater plan placement unverified','Flight, inertia and navigation. Hover tuning pending','Loaded waypoint travel. Dimension transit unverified','Portable crafting. Field factory production pending','Display drones seek loose items. Assignments pending','Resistance and reserve sharing. Barrier geometry pending'][j]
+    ref='evidence/forms/'+str(j)+'.png' if j<22 else 'fleet_done.png' if j==28 else 'aegis-updated.png' if j==29 else game
+    note=['Spring and wall assist. No foot contact solver','Resistance and knockback code','Boost effects and launch','Cloak and tint. Multiplayer stealth, edge cases and fading pending','Air, conduit and thrust. No dynamic light','Thrust, glide, hover, lateral roll. Real client flight validation pending','Tunnel and ore polling. No automated tool selection','Three-row storage. Expansion pending','Collision adhesion. Orientation pending','Haste and plan placement. Contraption repair pending','Fire resistance','Ice boost and freeze clearing','Anchor pull and cable line. Swing physics need testing','Rail and path boost','Resistance aura with boundary ring. Full directional barrier pending','Crop breaking and replanting. Planting empty farmland pending','Raycast and short shift','Pitch-controlled lift','Local depth report only','Proximity transfer for suits','Loose item attraction','Scaled armor and combat buffs. Vehicle physics pending','Direct forms, preset subset and adaptation. No detachable pieces','3x3x3 scan and projected placement subset','Cargo and propulsion. Underwater plan placement unverified','Flight, inertia and navigation. Hover tuning pending','Loaded waypoint travel. Dimension transit unverified','Portable crafting. Field factory production pending','Repair, mining, build and delivery observed in creative. Multiplayer and survival tests pending','Resistance and reserve sharing. Barrier geometry pending'][j]
     row('FORM-'+name,hint,'Catalog, Operations, Control, Field',ref+' (selection or dispatch only)',note)
     for kind,src in [('model','design/models/'+name+'.geo.json'),('texture','textures/suit/'+name+'.png'),('rig','rigs/'+name+'.json'),('icon','textures/item/'+name+'.png')]:
         row(kind+'-'+name,'Inspect original '+kind+' at full detail and distance',src,'tools/audit.py; '+ref,'Shared procedural art. Coverage, independent visual identity and clipping require review')
     row('recipe-'+name,'Survival production with '+module,'recipe/'+module+'.json; Works',game,'Catalog loading and references tested. Full survival playthrough pending')
     row('ponder-'+name,'Demonstrate '+name+' abilities with correct timing and callouts','Tutorial; ponder/bay.nbt','evidence/ponder.png' if name=='aegis' else '','Shared assembly lesson. Unique ability demonstrations pending')
-extra="""Display, charge and repair in a hangar|Works Service|gantry.png|Service split across hangar and gantry
+extra="""Display, charge and repair in a hangar|Works Depot|gametest-addons.log|Requires adjacent powered owned controller for repair
 Animate remote deployment|Dispatch Service||
 Show helmet telemetry|Client|pilot.png|Additional alignment and scale tests pending
 Autopilot to waypoints and base|Operations Control Survey|gametest-base.log|Eight stored locations. Steering not flight-tested
-Save and share suit plans|Service||Paint only
+Save and share suit plans|Service||Finish, digit and name
 Emergency glide on power loss|Operations||Slow-fall effect
 Indefinite cloak and adaptation|Operations Client Rig||Fade and multiplayer verification pending
-Interchangeable core statistics|||
+Interchangeable core statistics|Power Control Works|flux.png gametest-base.log|Three ratings. Advanced balance untested
 Damage and restore individual sections|Operations Works Rig||Damage region selected randomly
 Automate component production|tools/assets.py Works|assembly.png|Full automated belt line pending
-Testing chamber and four configurable courses|||
+Testing chamber and four configurable courses|Training Depot DepotScreen|trials.png course.png gametest-base.log|Gate controller requires player-built terrain. Obstacle routing tested with teleportation
 Status and low power warnings|Operations Client||No spoken status
 First-person visor and entry|Client|pilot.png|Edge overlay and transition
-Research prerequisites for every tier|Works Control|gantry.png|Mask-based research. Full tree pending
+Research prerequisites for every tier|Works Control|gantry.png|Mask-based research. Advanced branching pending
 Paint finish and emissive controls|Control Dashboard Rig||Per-part tint cycle
 Automatic charging and repair pads|Works Operations Service||Kinetic charging and controller maintenance
 Dock on moving contraptions and airships|MovingDock||Requires adjacent Create seat. Sable coordinate integration pending
@@ -35,7 +35,7 @@ Environmental modules for four hazards|Operations||Form effects only
 Holographic structure map|Survey|map.png|Loaded terrain only. Structure detection pending
 Recall to assigned storage|Dispatch Control|returned.png|Shell return observed. Case transfer covered by remote GameTest
 Diagnostics for individual parts|Dashboard|forms/0.png|No consumption graph
-Stabilized flight, cruise, hover and rolls|Operations||Roll and full stabilization pending
+Stabilized flight, cruise, hover and rolls|Operations Control Rig||Roll moves the frame and rotates the rig. Camera and skin alignment unverified
 Distinct movement and deployment audio|tools/assets.py Operations||Shared synthesized sounds with pitch variation
 Portable refitting and field repair|Service Control||Field plate repair and donor exchange
 Rescue after explicit consent|Dispatch Operations||Chat invitation and sneak interaction
@@ -44,15 +44,15 @@ Automatic swimming and saved presets|Control Operations||Movement and paint subs
 Reduce power use while idle|Operations||Economy halves drive cost
 Visor, follow and cinematic cameras|Client||Vanilla third person. No cinematic camera
 Program firmware presets|Service||Four toggles
-Scan existing suits onto reusable plans|Service||Copies paint
-Store complete configurations in lockers|||
+Scan existing suits onto reusable plans|Service||Copies finish and badges
+Store complete configurations in lockers|Depot DepotMenu|locker.png gametest-base.log|Stores four frames with internal state. Does not store unrelated inventory
 Parallel production, diagnostics and arm upgrades|Works||Single job and repeat control
-Deploy repair and supply drones|Field||Item recovery only
+Deploy repair and supply drones|Field Fleet Control|fleet_start.png fleet_done.png delivery.png placed.png|Short-range operation verified. More complex tasks and routing untested
 Weight impacts energy and mobility|Operations||Per-part combined mass
 Creative prototyping in isolation|Works DebugCommands|dispatch.png|Separate test instance. Prototype items are transferable
 Redstone and CC peripherals|Works Peripheral||Startup tested. Lua and signal tests pending
 Milestone advancements|tools/assets.py|addons-client.log|Acquisition triggers only
-Helmet optics, zoom and block data|Operations Jade|jade.png|Night vision and machine overlays. Zoom missing
+Helmet optics, zoom and block data|Operations Jade Client|jade.png|Night vision and machine overlays. Optical zoom unverified
 Nano recovery with visible reforming|Operations Rig||Gradual repair and damage coloring
 Maintenance, cleaning, repaint, refit|Works Dashboard||No cleaning bay
 Heat and cooling cycle|Operations Works||Cooling item used for manufacture
@@ -62,11 +62,11 @@ Deploy traditional suit cases|Service||Creative duplication edge cases pending
 Arcade and advanced flight inertia|Operations Control||
 Underground scans|Field Operations||Bounded depth and ore probes
 Navigate from expedition beacons|Service||Local home marking
-Wireless charging zones|||
+Wireless charging zones|Depot DepotMenu|transmitter.png gametest-base.log|Rate, budget, range and permissions tested with fake players. Real multi-user contention pending
 Transfer energy between suits|Operations||
-Pose and light display stands|Operations Rig|hatch.png|Rear entry stand. No pose manager
-Per-piece names, logos and decals|||
-Construction ghost previews|Field||Particles only
+Pose and light display stands|Operations Rig Depot|hangar.png falcon.png|Hangar pose and illumination states. Inspect all poses for clipping
+Per-piece names, logos and decals|Dashboard Control Rig|finish.png flux.png|Original marks, single digit and named tags. No external upload path
+Construction ghost previews|Field Client||Wireframe projection. Preview depth and occlusion untested
 Transfer cargo with nearby storage|Service Operations||Backpack and loose pickup only
 Accessible visor weather effects|Client||Optional rain overlay. Untested
 JEI recipes and Jade status|Journal Jade|jei.png jade.png|Base costs shown. Config overrides require review
@@ -86,13 +86,13 @@ Nano form management|Dashboard Control|forms/5.png
 Legendary dispatch|Dashboard Control|dispatch.png
 HUD layout editor|Client|
 First person HUD|Client|pilot.png
-Hangar and stand manager||
-Power station and cell controller||
-Research tree|Workshop|gantry.png
+Hangar and stand manager|Depot DepotScreen|hangar.png falcon.png
+Power station and cell controller|Depot DepotScreen Dashboard|transmitter.png
+Research tree|Workshop Works|research.png gametest-addons.log
 Recipe and component manufacture|Journal|jei.png
 Portable foundry|Service|
 Maintenance bay||
-Paint shop|Dashboard|
+Paint shop|Dashboard|finish.png
 Advanced assembly|Workshop|
 Storage transfers|Service|
 Production upgrades||
@@ -103,9 +103,9 @@ Holographic map|Survey|map.png
 Beacon and waypoint manager|Service Dashboard Survey|map.png
 Flight and autopilot|Dashboard|
 Emergency recovery||
-Drone control||
+Drone control|Fleet Control Field|fleet_done.png
 Suit case|Service|
-Locker||
+Locker|Depot DepotMenu DepotScreen|locker.png
 Cargo inventory|Service|
 Environmental controls|Dashboard|
 Power sharing and rescue consent|Dispatch Dashboard|
@@ -117,10 +117,16 @@ for path in sorted(Path('src/main/resources/assets/create_foundry').rglob('*')):
     if path.suffix in ('.ogg','.png') and 'suit' not in path.parts:
         row('ASSET-'+path.parent.name+'-'+path.stem,'Verify in game and audit UI or subtitle coverage',str(path),'tools/audit.py','Runtime inspection of each asset pending')
 for i,label in enumerate('idle walk run jump fall landing crouch swim hover flight roll grapple climb assembly handoff rear-entry exit sealing dispatch case docking charging repair refit legs wings fins drill arms cargo rollers nano-deploy nano-retract transformation reform ejection cloak camouflage heat paint visor'.split()):
-    src='Rig, Client' if label in 'walk run crouch swim assembly rear-entry sealing dispatch legs wings drill arms nano-deploy transformation camouflage paint visor'.split() else ''
+    src='Rig, Client' if label in 'walk run crouch swim roll grapple assembly rear-entry sealing dispatch legs wings drill arms nano-deploy transformation camouflage paint visor'.split() else ''
     row('MOTION-'+label,'Verify '+label+' motion in first and third person',src,'dispatch.png' if label=='dispatch' else '','Review keyframes, timing and clipping. Some movement inherits player animation')
 for i,label in enumerate('assembly automation routing manufacture rear-entry gantry-equip wheel paint modules charging damage maintenance docking contraptions blueprints firmware transformations legendary-manufacture summoning'.split()):
-    row('LESSON-'+label,'Demonstrate '+label+' via Ponder','Tutorial' if label in 'assembly routing manufacture rear-entry wheel legendary-manufacture summoning'.split() else '','ponder.png' if label=='summoning' else '')
+    row('LESSON-'+label,'Demonstrate '+label+' via Ponder','Tutorial' if label in 'assembly automation routing manufacture rear-entry wheel paint charging damage maintenance blueprints firmware transformations legendary-manufacture summoning'.split() else '','ponder.png' if label=='summoning' else '')
+for line in Path('design/lessons.tsv').read_text().splitlines():
+    code,title,station,part,form,*steps=line.split('\t')
+    row('SERVICE-'+code,title+' — '+ ' '.join(steps),'Tutorial, design/lessons.tsv, '+station+', '+part,'storage_lesson3.png' if code=='storage' else '','Verify in-game playback and pointing for each step')
+row('ASSET-drone-geometry','Render 3D uplink as a controllable drone','models/item/uplink.json, tools/assets.py','project.png placed.png','Review first-person occlusion, interpolation and orientation')
+for key in ['locker','transmitter','trial_gate','flux_core','cycle_core']:
+    row('recipe-'+key,'Produce '+key+' without prototype access','data/create_foundry/recipe/'+key+'.json','tools/audit.py','In-game survival run pending')
 with open('docs/requirements.csv','w',newline='') as f:
     out=csv.writer(f);out.writerow(['ID','Acceptance target','Status','Relevant source or assets','Evidence (relative to evidence/ unless noted)','Limitations']);out.writerows(rows)
 print(len(rows),'acceptance rows')

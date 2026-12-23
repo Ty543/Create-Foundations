@@ -1,0 +1,198 @@
+package dev.foundry;
+import net.minecraft.core.*;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.*;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.*;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.entity.*;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
+import net.neoforged.neoforge.items.ItemStackHandler;
+import java.util.*;
+
+final class Depot extends BlockEntity {
+    static final List<String> TYPES=List.of("locker","transmitter","trial_gate","hangar");
+    final int kind;
+    UUID owner;
+    int range=6,course,spacing=4,stages=5,output,rpm;
+    boolean enabled,shared;
+    final ItemStackHandler rack=new ItemStackHandler(4){
+        public boolean isItemValid(int i,ItemStack stack){
+            return stack.getItem() instanceof Suit && !Suit.read(stack).contains("shell");
+        }
+        protected void onContentsChanged(int i){setChanged();}
+    };
+    Depot(BlockPos pos,BlockState state){
+        super(Foundry.DEPOT.get(),pos,state);kind=TYPES.indexOf(((Unit)state.getBlock()).role);
+    }
+    boolean authorized(Player player){return !player.isSpectator()&&player.isAlive()&&player.getUUID().equals(owner);}
+    @Override protected void saveAdditional(CompoundTag t,HolderLookup.Provider r){
+        super.saveAdditional(t,r);
+        if(owner!=null)t.putUUID("owner",owner);
+        t.put("rack",rack.serializeNBT(r));t.putBoolean("enabled",enabled);t.putBoolean("shared",shared);
+        t.putInt("range",range);t.putInt("course",course);t.putInt("spacing",spacing);t.putInt("stages",stages);
+    }
+    @Override protected void loadAdditional(CompoundTag t,HolderLookup.Provider r){
+        super.loadAdditional(t,r);
+        owner=t.hasUUID("owner")?t.getUUID("owner"):null;
+        if(t.contains("rack"))rack.deserializeNBT(r,t.getCompound("rack"));
+        enabled=t.getBoolean("enabled");shared=t.getBoolean("shared");
+        range=Math.clamp(t.getInt("range"),2,12);course=Math.clamp(t.getInt("course"),0,3);
+        spacing=Math.clamp(t.getInt("spacing"),2,6);stages=Math.clamp(t.getInt("stages"),2,10);
+    }
+    net.minecraft.world.entity.decoration.ArmorStand display(){
+        if(kind!=3||level==null)return null;
+        var targets=level.getEntitiesOfClass(net.minecraft.world.entity.decoration.ArmorStand.class,new net.minecraft.world.phys.AABB(worldPosition.above()),
+            a->a.isAlive()&&a.getTags().contains("foundry_stand")&&Suit.worn(a).getItem() instanceof Suit);
+        return targets.isEmpty()?null:targets.getFirst();
+    }
+    void maintain(){
+        if(owner==null||level==null||level.getGameTime()%20!=0)return;
+        var a=display();rpm=output=0;
+        if(a==null)return;
+        var s=Suit.worn(a);var n=Suit.read(s);
+        if(!n.hasUUID("owner")||!n.getUUID("owner").equals(owner))return;
+        if(n.getBoolean("lit"))a.setGlowingTag(true);else if(a.isCurrentlyGlowing())a.setGlowingTag(false);
+        for(var face:Direction.Plane.HORIZONTAL){
+            var link=worldPosition.relative(face);
+            if(!level.hasChunkAt(link)||!(level.getBlockEntity(link) instanceof Works w)||!owner.equals(w.owner)||w.getSpeed()==0)continue;
+            rpm=Math.abs((int)w.getSpeed());
+            int cap=Power.capacity(((Suit)s.getItem()).form,n);
+            output=Math.min(cap-n.getInt("energy"),Power.recharge(n,rpm*10));
+            if(output>0)n.putInt("energy",n.getInt("energy")+output);
+            if(n.getInt("integrity")<100&&w.spend(Map.of("plate",1),false)){
+                n.putInt("integrity",Math.min(100,n.getInt("integrity")+15));
+                for(String part:Catalog.PARTS)n.putInt(part,Math.max(0,n.getInt(part)-15));
+                w.sendData();
+            }
+            if(!n.equals(Suit.read(s)))Suit.save(s,n);
+            break;
+        }
+    }
+    boolean hangar(ServerPlayer p,int key){
+        var a=display();
+        if(a==null){
+            var s=Suit.worn(p);
+            if(key!=0||!(s.getItem() instanceof Suit suit)||suit.form.index()>=22||!Suit.allowed(s,p)
+                ||!Operations.place(p,s.copy(),net.minecraft.world.phys.Vec3.atBottomCenterOf(worldPosition.above()),p.getYRot())){
+                Suit.message(p,"Requires a worn physical frame and overhead space");return false;
+            }
+            p.setItemSlot(EquipmentSlot.CHEST,ItemStack.EMPTY);return true;
+        }
+        var s=Suit.worn(a);if(!Suit.allowed(s,p))return false;var n=Suit.read(s);
+        switch(key){
+            case 1 -> {
+                if(p.getInventory().getFreeSlot()<0)return false;
+                a.setItemSlot(EquipmentSlot.CHEST,ItemStack.EMPTY);a.discard();p.getInventory().add(s);return true;
+            }
+            case 2 -> {
+                int style=(n.getInt("pose")+1)%4;n.putInt("pose",style);
+                a.setLeftArmPose(new net.minecraft.core.Rotations(new int[]{0,-55,-105,-20}[style],0,new int[]{0,-25,-12,-60}[style]));
+                a.setRightArmPose(new net.minecraft.core.Rotations(new int[]{0,-55,-10,-20}[style],0,new int[]{0,25,15,60}[style]));
+                a.setHeadPose(new net.minecraft.core.Rotations(new int[]{0,-10,10,0}[style],new int[]{0,0,-25,25}[style],0));
+            }
+            case 3 -> {n.putBoolean("lit",!n.getBoolean("lit"));a.setGlowingTag(n.getBoolean("lit"));}
+            case 4 -> {
+                var pilot=a.getPersistentData();pilot.putUUID("pilot",p.getUUID());pilot.putLong("timeout",level.getGameTime()+200);
+                n.putBoolean("open",true);p.closeContainer();Suit.message(p,"Enter from behind within ten seconds");
+            }
+            default -> {return false;}
+        }
+        Suit.save(s,n);return true;
+    }
+    void charge(){
+        if(!(level instanceof net.minecraft.server.level.ServerLevel world)||kind!=1||world.getGameTime()%10!=0)return;
+        rpm=output=0;
+        if(owner==null)return;
+        for(var face:Direction.values()){
+            var link=worldPosition.relative(face);
+            if(world.hasChunkAt(link)&&world.getBlockEntity(link) instanceof Works works&&owner.equals(works.owner))
+                rpm=Math.max(rpm,Math.abs((int)works.getSpeed()));
+        }
+        if(!enabled||rpm==0||world.hasNeighborSignal(worldPosition))return;
+        int budget=8*Math.min(rpm,256);
+
+        for(var p:world.getEntitiesOfClass(ServerPlayer.class,new net.minecraft.world.phys.AABB(worldPosition).inflate(range))){
+            supply(p,budget);
+            if(output==budget)break;
+        }
+    }
+    void supply(ServerPlayer p,int budget){
+            if(!enabled||rpm<=0||owner==null||!p.isAlive()||p.isSpectator()||(!shared&&!authorized(p))||p.distanceToSqr(worldPosition.getCenter())>range*range)return;
+            var stack=Suit.worn(p);
+            if(!(stack.getItem() instanceof Suit suit)||!Suit.allowed(stack,p))return;
+            var n=Suit.read(stack);String key=n.contains("shell")?"reserve":"energy";
+            int cap=n.contains("shell")?64000:Power.capacity(suit.form,n);
+            int amount=Math.min(cap-n.getInt(key),Math.min(budget-output,Power.recharge(n,rpm*4)));
+            if(amount<=0)return;
+            output+=amount;n.putInt(key,n.getInt(key)+amount);Suit.save(stack,n);
+    }
+    boolean action(ServerPlayer p,int key){
+        if(!authorized(p))return false;
+        if(kind==3)return hangar(p,key);
+        if(kind==0){
+            if(key<0||key>=4)return false;
+            var worn=Suit.worn(p);var stored=rack.getStackInSlot(key);
+            if(!worn.isEmpty()&&(!rack.isItemValid(key,worn)||!Suit.allowed(worn,p)))return false;
+            if(!stored.isEmpty()&&(!(stored.getItem() instanceof Suit a)||a.form.shell()||!Suit.allowed(stored,p)))return false;
+            if(worn.isEmpty()&&stored.isEmpty())return false;
+            if(!worn.isEmpty()){
+                var n=Suit.read(worn);
+                if(n.getLong("ready")>p.level().getGameTime())return false;
+                n.putBoolean("on",false);Suit.save(worn,n);
+            }
+            p.setItemSlot(EquipmentSlot.CHEST,ItemStack.EMPTY);
+            if(!stored.isEmpty()&&!Suit.fit(p,stored,35)){p.setItemSlot(EquipmentSlot.CHEST,worn);return false;}
+            rack.setStackInSlot(key,worn);
+        }else if(kind==1){
+            switch(key){
+                case 0 -> enabled=!enabled;
+                case 1 -> range=Math.max(2,range-1);
+                case 2 -> range=Math.min(12,range+1);
+                case 3 -> shared=!shared;
+                default -> {return false;}
+            }
+        }else if(kind==2){
+            switch(key){
+                case 0 -> course=(course+1)%4;
+                case 1 -> spacing=Math.max(2,spacing-1);
+                case 2 -> spacing=Math.min(6,spacing+1);
+                case 3 -> stages=Math.max(2,stages-1);
+                case 4 -> stages=Math.min(10,stages+1);
+                case 5 -> {if(!Training.start(p,this))return false;p.closeContainer();}
+                case 6 -> p.getPersistentData().remove("foundry_course");
+                default -> {return false;}
+            }
+        }else return false;
+        setChanged();return true;
+    }
+    static final class Unit extends Block implements EntityBlock {
+        final String role;
+        Unit(String id){super(Properties.of().strength(4).sound(SoundType.METAL).noOcclusion());role=id;}
+        public BlockEntity newBlockEntity(BlockPos pos,BlockState state){return new Depot(pos,state);}
+        public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level,BlockState state,BlockEntityType<T> type){
+            if(level.isClientSide)return null;
+            if(role.equals("hangar"))return (l,pos,s,b)->{if(b instanceof Depot d)d.maintain();};
+            return role.equals("transmitter")?(l,pos,s,b)->{if(b instanceof Depot d)d.charge();}:null;
+        }
+        @Override protected InteractionResult useWithoutItem(BlockState s,Level level,BlockPos pos,Player p,BlockHitResult hit){
+            if(p instanceof ServerPlayer sp&&!p.isSpectator()&&level.getBlockEntity(pos) instanceof Depot node){
+                if(node.owner==null){node.owner=p.getUUID();node.setChanged();}
+                if(node.authorized(p))p.openMenu(new SimpleMenuProvider((i,inv,user)->new DepotMenu(i,inv,node),getName()),pos);
+                else Suit.message(sp,"Station belongs to another pilot");
+            }
+            return InteractionResult.sidedSuccess(level.isClientSide);
+        }
+        @Override protected void onRemove(BlockState old,Level level,BlockPos pos,BlockState next,boolean moving){
+            if(!old.is(next.getBlock())&&!level.isClientSide&&level.getBlockEntity(pos) instanceof Depot depot){
+                for(int i=0;i<4;i++)net.minecraft.world.Containers.dropItemStack(level,pos.getX(),pos.getY(),pos.getZ(),depot.rack.extractItem(i,1,false));
+            }
+            super.onRemove(old,level,pos,next,moving);
+        }
+    }
+}

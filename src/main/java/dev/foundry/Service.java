@@ -78,7 +78,10 @@ final class Service extends Item {
             if(!record&&!t.contains("design")){Suit.message(p,"Sneak and use to record");return;}
             var src=record?n:t;var dst=record?t:n;
             if(mode.equals("blueprint")){
-                for(int i=0;i<8;i++)dst.putInt("color"+i,src.getInt("color"+i));
+                for(int i=0;i<8;i++){
+                    for(String prefix:new String[]{"color","number","badge"})dst.putInt(prefix+i,src.getInt(prefix+i));
+                    dst.putString("title"+i,src.getString("title"+i));
+                }
             }else for(String key:new String[]{"eco","advanced","adapt","visor","camo"})dst.putBoolean(key,src.getBoolean(key));
             if(record)t.putString("design",Suit.active(stack).id());
             Suit.save(record?tool:stack,dst);Suit.message(p,record?"Configuration recorded":"Configuration applied");
@@ -118,12 +121,7 @@ final class Service extends Item {
                     }
                     case "charging_pad" -> Control.apply(sp,57);
                     case "workbench" -> {Recovery.get(sp).retrieve(sp);craft(p);}
-                    case "hangar" -> {
-                        var s=Suit.worn(p);
-                        if(s.getItem() instanceof Suit a&&a.form.index()<22&&Suit.allowed(s,p)&&Operations.place(p,s.copy(),Vec3.atBottomCenterOf(pos.above()),p.getYRot())){
-                            p.setItemSlot(EquipmentSlot.CHEST,ItemStack.EMPTY);
-                        }else Suit.message(p,"Requires a worn physical frame and overhead space");
-                    }
+
                 }
             }
             return InteractionResult.sidedSuccess(l.isClientSide);

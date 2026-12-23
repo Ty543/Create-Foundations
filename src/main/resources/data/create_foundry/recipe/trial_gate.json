@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "ABA",
+    "CDC",
+    "ABA"
+  ],
+  "key": {
+    "A": {
+      "item": "create_foundry:plate"
+    },
+    "B": {
+      "item": "create:electron_tube"
+    },
+    "C": {
+      "item": "create_foundry:circuit"
+    },
+    "D": {
+      "item": "minecraft:target"
+    }
+  },
+  "result": {
+    "id": "create_foundry:trial_gate",
+    "count": 1
+  }
+}

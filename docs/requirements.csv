@@ -34,7 +34,7 @@ rig-manta,Inspect original rig at full detail and distance,Partial,rigs/manta.js
 icon-manta,Inspect original icon at full detail and distance,Partial,textures/item/manta.png,tools/audit.py; evidence/forms/4.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
 recipe-manta,Survival production with pump,Partial,recipe/pump.json; Works,evidence/gametest-addons.log,Catalog loading and references tested. Full survival playthrough pending
 ponder-manta,Demonstrate manta abilities with correct timing and callouts,Unverified,Tutorial; ponder/bay.nbt,No runtime evidence,Shared assembly lesson. Unique ability demonstrations pending
-FORM-falcon,Spread wings for thrust and controlled gliding.,Partial,"Catalog, Operations, Control, Field",evidence/forms/5.png (selection or dispatch only),"Thrust, inertia and descent. Rolls and free glide pending"
+FORM-falcon,Spread wings for thrust and controlled gliding.,Partial,"Catalog, Operations, Control, Field",evidence/forms/5.png (selection or dispatch only),"Thrust, glide, hover, lateral roll. Real client flight validation pending"
 model-falcon,Inspect original model at full detail and distance,Partial,design/models/falcon.geo.json,tools/audit.py; evidence/forms/5.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
 texture-falcon,Inspect original texture at full detail and distance,Partial,textures/suit/falcon.png,tools/audit.py; evidence/forms/5.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
 rig-falcon,Inspect original rig at full detail and distance,Partial,rigs/falcon.json,tools/audit.py; evidence/forms/5.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
@@ -83,7 +83,7 @@ rig-glacier,Inspect original rig at full detail and distance,Partial,rigs/glacie
 icon-glacier,Inspect original icon at full detail and distance,Partial,textures/item/glacier.png,tools/audit.py; evidence/forms/11.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
 recipe-glacier,Survival production with skate,Partial,recipe/skate.json; Works,evidence/gametest-addons.log,Catalog loading and references tested. Full survival playthrough pending
 ponder-glacier,Demonstrate glacier abilities with correct timing and callouts,Unverified,Tutorial; ponder/bay.nbt,No runtime evidence,Shared assembly lesson. Unique ability demonstrations pending
-FORM-tether,Anchor a cable and swing toward the target.,Partial,"Catalog, Operations, Control, Field",evidence/forms/12.png (selection or dispatch only),Anchor pull. Cable visuals pending
+FORM-tether,Anchor a cable and swing toward the target.,Partial,"Catalog, Operations, Control, Field",evidence/forms/12.png (selection or dispatch only),Anchor pull and cable line. Swing physics need testing
 model-tether,Inspect original model at full detail and distance,Partial,design/models/tether.geo.json,tools/audit.py; evidence/forms/12.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
 texture-tether,Inspect original texture at full detail and distance,Partial,textures/suit/tether.png,tools/audit.py; evidence/forms/12.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
 rig-tether,Inspect original rig at full detail and distance,Partial,rigs/tether.json,tools/audit.py; evidence/forms/12.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
@@ -97,7 +97,7 @@ rig-railrunner,Inspect original rig at full detail and distance,Partial,rigs/rai
 icon-railrunner,Inspect original icon at full detail and distance,Partial,textures/item/railrunner.png,tools/audit.py; evidence/forms/13.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
 recipe-railrunner,Survival production with roller,Partial,recipe/roller.json; Works,evidence/gametest-addons.log,Catalog loading and references tested. Full survival playthrough pending
 ponder-railrunner,Demonstrate railrunner abilities with correct timing and callouts,Unverified,Tutorial; ponder/bay.nbt,No runtime evidence,Shared assembly lesson. Unique ability demonstrations pending
-FORM-sentinel,Project a defensive field around nearby allies.,Partial,"Catalog, Operations, Control, Field",evidence/forms/14.png (selection or dispatch only),Resistance aura. No barrier geometry
+FORM-sentinel,Project a defensive field around nearby allies.,Partial,"Catalog, Operations, Control, Field",evidence/forms/14.png (selection or dispatch only),Resistance aura with boundary ring. Full directional barrier pending
 model-sentinel,Inspect original model at full detail and distance,Partial,design/models/sentinel.geo.json,tools/audit.py; evidence/forms/14.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
 texture-sentinel,Inspect original texture at full detail and distance,Partial,textures/suit/sentinel.png,tools/audit.py; evidence/forms/14.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
 rig-sentinel,Inspect original rig at full detail and distance,Partial,rigs/sentinel.json,tools/audit.py; evidence/forms/14.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
@@ -195,34 +195,34 @@ rig-fabricator,Inspect original rig at full detail and distance,Partial,rigs/fab
 icon-fabricator,Inspect original icon at full detail and distance,Partial,textures/item/fabricator.png,tools/audit.py; evidence/gametest-addons.log,"Shared procedural art. Coverage, independent visual identity and clipping require review"
 recipe-fabricator,Survival production with micro_factory,Partial,recipe/micro_factory.json; Works,evidence/gametest-addons.log,Catalog loading and references tested. Full survival playthrough pending
 ponder-fabricator,Demonstrate fabricator abilities with correct timing and callouts,Unverified,Tutorial; ponder/bay.nbt,No runtime evidence,Shared assembly lesson. Unique ability demonstrations pending
-FORM-overseer,Coordinate utility drones.,Partial,"Catalog, Operations, Control, Field",evidence/gametest-addons.log (selection or dispatch only),Display drones seek loose items. Assignments pending
-model-overseer,Inspect original model at full detail and distance,Partial,design/models/overseer.geo.json,tools/audit.py; evidence/gametest-addons.log,"Shared procedural art. Coverage, independent visual identity and clipping require review"
-texture-overseer,Inspect original texture at full detail and distance,Partial,textures/suit/overseer.png,tools/audit.py; evidence/gametest-addons.log,"Shared procedural art. Coverage, independent visual identity and clipping require review"
-rig-overseer,Inspect original rig at full detail and distance,Partial,rigs/overseer.json,tools/audit.py; evidence/gametest-addons.log,"Shared procedural art. Coverage, independent visual identity and clipping require review"
-icon-overseer,Inspect original icon at full detail and distance,Partial,textures/item/overseer.png,tools/audit.py; evidence/gametest-addons.log,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+FORM-overseer,Coordinate utility drones.,Partial,"Catalog, Operations, Control, Field",fleet_done.png (selection or dispatch only),"Repair, mining, build and delivery observed in creative. Multiplayer and survival tests pending"
+model-overseer,Inspect original model at full detail and distance,Partial,design/models/overseer.geo.json,tools/audit.py; fleet_done.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+texture-overseer,Inspect original texture at full detail and distance,Partial,textures/suit/overseer.png,tools/audit.py; fleet_done.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+rig-overseer,Inspect original rig at full detail and distance,Partial,rigs/overseer.json,tools/audit.py; fleet_done.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+icon-overseer,Inspect original icon at full detail and distance,Partial,textures/item/overseer.png,tools/audit.py; fleet_done.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
 recipe-overseer,Survival production with uplink,Partial,recipe/uplink.json; Works,evidence/gametest-addons.log,Catalog loading and references tested. Full survival playthrough pending
 ponder-overseer,Demonstrate overseer abilities with correct timing and callouts,Unverified,Tutorial; ponder/bay.nbt,No runtime evidence,Shared assembly lesson. Unique ability demonstrations pending
-FORM-aegis,Shield nearby allies and distribute power.,Partial,"Catalog, Operations, Control, Field",evidence/gametest-addons.log (selection or dispatch only),Resistance and reserve sharing. Barrier geometry pending
-model-aegis,Inspect original model at full detail and distance,Partial,design/models/aegis.geo.json,tools/audit.py; evidence/gametest-addons.log,"Shared procedural art. Coverage, independent visual identity and clipping require review"
-texture-aegis,Inspect original texture at full detail and distance,Partial,textures/suit/aegis.png,tools/audit.py; evidence/gametest-addons.log,"Shared procedural art. Coverage, independent visual identity and clipping require review"
-rig-aegis,Inspect original rig at full detail and distance,Partial,rigs/aegis.json,tools/audit.py; evidence/gametest-addons.log,"Shared procedural art. Coverage, independent visual identity and clipping require review"
-icon-aegis,Inspect original icon at full detail and distance,Partial,textures/item/aegis.png,tools/audit.py; evidence/gametest-addons.log,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+FORM-aegis,Shield nearby allies and distribute power.,Partial,"Catalog, Operations, Control, Field",aegis-updated.png (selection or dispatch only),Resistance and reserve sharing. Barrier geometry pending
+model-aegis,Inspect original model at full detail and distance,Partial,design/models/aegis.geo.json,tools/audit.py; aegis-updated.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+texture-aegis,Inspect original texture at full detail and distance,Partial,textures/suit/aegis.png,tools/audit.py; aegis-updated.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+rig-aegis,Inspect original rig at full detail and distance,Partial,rigs/aegis.json,tools/audit.py; aegis-updated.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
+icon-aegis,Inspect original icon at full detail and distance,Partial,textures/item/aegis.png,tools/audit.py; aegis-updated.png,"Shared procedural art. Coverage, independent visual identity and clipping require review"
 recipe-aegis,Survival production with bulwark,Partial,recipe/bulwark.json; Works,evidence/gametest-addons.log,Catalog loading and references tested. Full survival playthrough pending
 ponder-aegis,Demonstrate aegis abilities with correct timing and callouts,Partial,Tutorial; ponder/bay.nbt,evidence/ponder.png,Shared assembly lesson. Unique ability demonstrations pending
-EXTRA-01,"Display, charge and repair in a hangar",Partial,Works Service,gantry.png,Service split across hangar and gantry
+EXTRA-01,"Display, charge and repair in a hangar",Partial,Works Depot,gametest-addons.log,Requires adjacent powered owned controller for repair
 EXTRA-02,Animate remote deployment,Unverified,Dispatch Service,No runtime evidence,Full requested behavior requires implementation and acceptance testing
 EXTRA-03,Show helmet telemetry,Partial,Client,pilot.png,Additional alignment and scale tests pending
 EXTRA-04,Autopilot to waypoints and base,Partial,Operations Control Survey,gametest-base.log,Eight stored locations. Steering not flight-tested
-EXTRA-05,Save and share suit plans,Unverified,Service,No runtime evidence,Paint only
+EXTRA-05,Save and share suit plans,Unverified,Service,No runtime evidence,"Finish, digit and name"
 EXTRA-06,Emergency glide on power loss,Unverified,Operations,No runtime evidence,Slow-fall effect
 EXTRA-07,Indefinite cloak and adaptation,Unverified,Operations Client Rig,No runtime evidence,Fade and multiplayer verification pending
-EXTRA-08,Interchangeable core statistics,Open,—,No runtime evidence,Full requested behavior requires implementation and acceptance testing
+EXTRA-08,Interchangeable core statistics,Partial,Power Control Works,flux.png gametest-base.log,Three ratings. Advanced balance untested
 EXTRA-09,Damage and restore individual sections,Unverified,Operations Works Rig,No runtime evidence,Damage region selected randomly
 EXTRA-10,Automate component production,Partial,tools/assets.py Works,assembly.png,Full automated belt line pending
-EXTRA-11,Testing chamber and four configurable courses,Open,—,No runtime evidence,Full requested behavior requires implementation and acceptance testing
+EXTRA-11,Testing chamber and four configurable courses,Partial,Training Depot DepotScreen,trials.png course.png gametest-base.log,Gate controller requires player-built terrain. Obstacle routing tested with teleportation
 EXTRA-12,Status and low power warnings,Unverified,Operations Client,No runtime evidence,No spoken status
 EXTRA-13,First-person visor and entry,Partial,Client,pilot.png,Edge overlay and transition
-EXTRA-14,Research prerequisites for every tier,Partial,Works Control,gantry.png,Mask-based research. Full tree pending
+EXTRA-14,Research prerequisites for every tier,Partial,Works Control,gantry.png,Mask-based research. Advanced branching pending
 EXTRA-15,Paint finish and emissive controls,Unverified,Control Dashboard Rig,No runtime evidence,Per-part tint cycle
 EXTRA-16,Automatic charging and repair pads,Unverified,Works Operations Service,No runtime evidence,Kinetic charging and controller maintenance
 EXTRA-17,Dock on moving contraptions and airships,Unverified,MovingDock,No runtime evidence,Requires adjacent Create seat. Sable coordinate integration pending
@@ -231,7 +231,7 @@ EXTRA-19,Environmental modules for four hazards,Unverified,Operations,No runtime
 EXTRA-20,Holographic structure map,Partial,Survey,map.png,Loaded terrain only. Structure detection pending
 EXTRA-21,Recall to assigned storage,Partial,Dispatch Control,returned.png,Shell return observed. Case transfer covered by remote GameTest
 EXTRA-22,Diagnostics for individual parts,Partial,Dashboard,forms/0.png,No consumption graph
-EXTRA-23,"Stabilized flight, cruise, hover and rolls",Unverified,Operations,No runtime evidence,Roll and full stabilization pending
+EXTRA-23,"Stabilized flight, cruise, hover and rolls",Unverified,Operations Control Rig,No runtime evidence,Roll moves the frame and rotates the rig. Camera and skin alignment unverified
 EXTRA-24,Distinct movement and deployment audio,Unverified,tools/assets.py Operations,No runtime evidence,Shared synthesized sounds with pitch variation
 EXTRA-25,Portable refitting and field repair,Unverified,Service Control,No runtime evidence,Field plate repair and donor exchange
 EXTRA-26,Rescue after explicit consent,Unverified,Dispatch Operations,No runtime evidence,Chat invitation and sneak interaction
@@ -240,15 +240,15 @@ EXTRA-28,Automatic swimming and saved presets,Unverified,Control Operations,No r
 EXTRA-29,Reduce power use while idle,Unverified,Operations,No runtime evidence,Economy halves drive cost
 EXTRA-30,"Visor, follow and cinematic cameras",Unverified,Client,No runtime evidence,Vanilla third person. No cinematic camera
 EXTRA-31,Program firmware presets,Unverified,Service,No runtime evidence,Four toggles
-EXTRA-32,Scan existing suits onto reusable plans,Unverified,Service,No runtime evidence,Copies paint
-EXTRA-33,Store complete configurations in lockers,Open,—,No runtime evidence,Full requested behavior requires implementation and acceptance testing
+EXTRA-32,Scan existing suits onto reusable plans,Unverified,Service,No runtime evidence,Copies finish and badges
+EXTRA-33,Store complete configurations in lockers,Partial,Depot DepotMenu,locker.png gametest-base.log,Stores four frames with internal state. Does not store unrelated inventory
 EXTRA-34,"Parallel production, diagnostics and arm upgrades",Unverified,Works,No runtime evidence,Single job and repeat control
-EXTRA-35,Deploy repair and supply drones,Unverified,Field,No runtime evidence,Item recovery only
+EXTRA-35,Deploy repair and supply drones,Partial,Field Fleet Control,fleet_start.png fleet_done.png delivery.png placed.png,Short-range operation verified. More complex tasks and routing untested
 EXTRA-36,Weight impacts energy and mobility,Unverified,Operations,No runtime evidence,Per-part combined mass
 EXTRA-37,Creative prototyping in isolation,Partial,Works DebugCommands,dispatch.png,Separate test instance. Prototype items are transferable
 EXTRA-38,Redstone and CC peripherals,Unverified,Works Peripheral,No runtime evidence,Startup tested. Lua and signal tests pending
 EXTRA-39,Milestone advancements,Partial,tools/assets.py,addons-client.log,Acquisition triggers only
-EXTRA-40,"Helmet optics, zoom and block data",Partial,Operations Jade,jade.png,Night vision and machine overlays. Zoom missing
+EXTRA-40,"Helmet optics, zoom and block data",Partial,Operations Jade Client,jade.png,Night vision and machine overlays. Optical zoom unverified
 EXTRA-41,Nano recovery with visible reforming,Unverified,Operations Rig,No runtime evidence,Gradual repair and damage coloring
 EXTRA-42,"Maintenance, cleaning, repaint, refit",Unverified,Works Dashboard,No runtime evidence,No cleaning bay
 EXTRA-43,Heat and cooling cycle,Unverified,Operations Works,No runtime evidence,Cooling item used for manufacture
@@ -258,11 +258,11 @@ EXTRA-46,Deploy traditional suit cases,Unverified,Service,No runtime evidence,Cr
 EXTRA-47,Arcade and advanced flight inertia,Unverified,Operations Control,No runtime evidence,Full requested behavior requires implementation and acceptance testing
 EXTRA-48,Underground scans,Unverified,Field Operations,No runtime evidence,Bounded depth and ore probes
 EXTRA-49,Navigate from expedition beacons,Unverified,Service,No runtime evidence,Local home marking
-EXTRA-50,Wireless charging zones,Open,—,No runtime evidence,Full requested behavior requires implementation and acceptance testing
+EXTRA-50,Wireless charging zones,Partial,Depot DepotMenu,transmitter.png gametest-base.log,"Rate, budget, range and permissions tested with fake players. Real multi-user contention pending"
 EXTRA-51,Transfer energy between suits,Unverified,Operations,No runtime evidence,Full requested behavior requires implementation and acceptance testing
-EXTRA-52,Pose and light display stands,Partial,Operations Rig,hatch.png,Rear entry stand. No pose manager
-EXTRA-53,"Per-piece names, logos and decals",Open,—,No runtime evidence,Full requested behavior requires implementation and acceptance testing
-EXTRA-54,Construction ghost previews,Unverified,Field,No runtime evidence,Particles only
+EXTRA-52,Pose and light display stands,Partial,Operations Rig Depot,hangar.png falcon.png,Hangar pose and illumination states. Inspect all poses for clipping
+EXTRA-53,"Per-piece names, logos and decals",Partial,Dashboard Control Rig,finish.png flux.png,"Original marks, single digit and named tags. No external upload path"
+EXTRA-54,Construction ghost previews,Unverified,Field Client,No runtime evidence,Wireframe projection. Preview depth and occlusion untested
 EXTRA-55,Transfer cargo with nearby storage,Unverified,Service Operations,No runtime evidence,Backpack and loose pickup only
 EXTRA-56,Accessible visor weather effects,Unverified,Client,No runtime evidence,Optional rain overlay. Untested
 EXTRA-57,JEI recipes and Jade status,Partial,Journal Jade,jei.png jade.png,Base costs shown. Config overrides require review
@@ -280,13 +280,13 @@ GUI-5,"Nano form management — keyboard, mouse, scaling, validation and multipl
 GUI-6,"Legendary dispatch — keyboard, mouse, scaling, validation and multiplayer",Partial,Dashboard Control,dispatch.png,Check dedicated screen coverage and all interactions against section 8
 GUI-7,"HUD layout editor — keyboard, mouse, scaling, validation and multiplayer",Unverified,Client,No runtime evidence,Check dedicated screen coverage and all interactions against section 8
 GUI-8,"First person HUD — keyboard, mouse, scaling, validation and multiplayer",Partial,Client,pilot.png,Check dedicated screen coverage and all interactions against section 8
-GUI-9,"Hangar and stand manager — keyboard, mouse, scaling, validation and multiplayer",Open,—,No runtime evidence,Check dedicated screen coverage and all interactions against section 8
-GUI-10,"Power station and cell controller — keyboard, mouse, scaling, validation and multiplayer",Open,—,No runtime evidence,Check dedicated screen coverage and all interactions against section 8
-GUI-11,"Research tree — keyboard, mouse, scaling, validation and multiplayer",Partial,Workshop,gantry.png,Check dedicated screen coverage and all interactions against section 8
+GUI-9,"Hangar and stand manager — keyboard, mouse, scaling, validation and multiplayer",Partial,Depot DepotScreen,hangar.png falcon.png,Check dedicated screen coverage and all interactions against section 8
+GUI-10,"Power station and cell controller — keyboard, mouse, scaling, validation and multiplayer",Partial,Depot DepotScreen Dashboard,transmitter.png,Check dedicated screen coverage and all interactions against section 8
+GUI-11,"Research tree — keyboard, mouse, scaling, validation and multiplayer",Partial,Workshop Works,research.png gametest-addons.log,Check dedicated screen coverage and all interactions against section 8
 GUI-12,"Recipe and component manufacture — keyboard, mouse, scaling, validation and multiplayer",Partial,Journal,jei.png,Check dedicated screen coverage and all interactions against section 8
 GUI-13,"Portable foundry — keyboard, mouse, scaling, validation and multiplayer",Unverified,Service,No runtime evidence,Check dedicated screen coverage and all interactions against section 8
 GUI-14,"Maintenance bay — keyboard, mouse, scaling, validation and multiplayer",Open,—,No runtime evidence,Check dedicated screen coverage and all interactions against section 8
-GUI-15,"Paint shop — keyboard, mouse, scaling, validation and multiplayer",Unverified,Dashboard,No runtime evidence,Check dedicated screen coverage and all interactions against section 8
+GUI-15,"Paint shop — keyboard, mouse, scaling, validation and multiplayer",Partial,Dashboard,finish.png,Check dedicated screen coverage and all interactions against section 8
 GUI-16,"Advanced assembly — keyboard, mouse, scaling, validation and multiplayer",Unverified,Workshop,No runtime evidence,Check dedicated screen coverage and all interactions against section 8
 GUI-17,"Storage transfers — keyboard, mouse, scaling, validation and multiplayer",Unverified,Service,No runtime evidence,Check dedicated screen coverage and all interactions against section 8
 GUI-18,"Production upgrades — keyboard, mouse, scaling, validation and multiplayer",Open,—,No runtime evidence,Check dedicated screen coverage and all interactions against section 8
@@ -297,9 +297,9 @@ GUI-22,"Holographic map — keyboard, mouse, scaling, validation and multiplayer
 GUI-23,"Beacon and waypoint manager — keyboard, mouse, scaling, validation and multiplayer",Partial,Service Dashboard Survey,map.png,Check dedicated screen coverage and all interactions against section 8
 GUI-24,"Flight and autopilot — keyboard, mouse, scaling, validation and multiplayer",Unverified,Dashboard,No runtime evidence,Check dedicated screen coverage and all interactions against section 8
 GUI-25,"Emergency recovery — keyboard, mouse, scaling, validation and multiplayer",Open,—,No runtime evidence,Check dedicated screen coverage and all interactions against section 8
-GUI-26,"Drone control — keyboard, mouse, scaling, validation and multiplayer",Open,—,No runtime evidence,Check dedicated screen coverage and all interactions against section 8
+GUI-26,"Drone control — keyboard, mouse, scaling, validation and multiplayer",Partial,Fleet Control Field,fleet_done.png,Check dedicated screen coverage and all interactions against section 8
 GUI-27,"Suit case — keyboard, mouse, scaling, validation and multiplayer",Unverified,Service,No runtime evidence,Check dedicated screen coverage and all interactions against section 8
-GUI-28,"Locker — keyboard, mouse, scaling, validation and multiplayer",Open,—,No runtime evidence,Check dedicated screen coverage and all interactions against section 8
+GUI-28,"Locker — keyboard, mouse, scaling, validation and multiplayer",Partial,Depot DepotMenu DepotScreen,locker.png,Check dedicated screen coverage and all interactions against section 8
 GUI-29,"Cargo inventory — keyboard, mouse, scaling, validation and multiplayer",Unverified,Service,No runtime evidence,Check dedicated screen coverage and all interactions against section 8
 GUI-30,"Environmental controls — keyboard, mouse, scaling, validation and multiplayer",Unverified,Dashboard,No runtime evidence,Check dedicated screen coverage and all interactions against section 8
 GUI-31,"Power sharing and rescue consent — keyboard, mouse, scaling, validation and multiplayer",Unverified,Dispatch Dashboard,No runtime evidence,Check dedicated screen coverage and all interactions against section 8
@@ -318,7 +318,10 @@ ASSET-block-component_bin,Verify in game and audit UI or subtitle coverage,Parti
 ASSET-block-frame_post,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/block/frame_post.png,tools/audit.py,Runtime inspection of each asset pending
 ASSET-block-gantry,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/block/gantry.png,tools/audit.py,Runtime inspection of each asset pending
 ASSET-block-hangar,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/block/hangar.png,tools/audit.py,Runtime inspection of each asset pending
+ASSET-block-locker,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/block/locker.png,tools/audit.py,Runtime inspection of each asset pending
 ASSET-block-platform,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/block/platform.png,tools/audit.py,Runtime inspection of each asset pending
+ASSET-block-transmitter,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/block/transmitter.png,tools/audit.py,Runtime inspection of each asset pending
+ASSET-block-trial_gate,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/block/trial_gate.png,tools/audit.py,Runtime inspection of each asset pending
 ASSET-block-upgrade,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/block/upgrade.png,tools/audit.py,Runtime inspection of each asset pending
 ASSET-block-workbench,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/block/workbench.png,tools/audit.py,Runtime inspection of each asset pending
 ASSET-item-aegis,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/aegis.png,tools/audit.py,Runtime inspection of each asset pending
@@ -337,12 +340,14 @@ ASSET-item-colossus,Verify in game and audit UI or subtitle coverage,Partial,src
 ASSET-item-conduit,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/conduit.png,tools/audit.py,Runtime inspection of each asset pending
 ASSET-item-cooling,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/cooling.png,tools/audit.py,Runtime inspection of each asset pending
 ASSET-item-core,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/core.png,tools/audit.py,Runtime inspection of each asset pending
+ASSET-item-cycle_core,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/cycle_core.png,tools/audit.py,Runtime inspection of each asset pending
 ASSET-item-drill,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/drill.png,tools/audit.py,Runtime inspection of each asset pending
 ASSET-item-emitter,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/emitter.png,tools/audit.py,Runtime inspection of each asset pending
 ASSET-item-engineer,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/engineer.png,tools/audit.py,Runtime inspection of each asset pending
 ASSET-item-fabricator,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/fabricator.png,tools/audit.py,Runtime inspection of each asset pending
 ASSET-item-falcon,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/falcon.png,tools/audit.py,Runtime inspection of each asset pending
 ASSET-item-firmware,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/firmware.png,tools/audit.py,Runtime inspection of each asset pending
+ASSET-item-flux_core,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/flux_core.png,tools/audit.py,Runtime inspection of each asset pending
 ASSET-item-frame,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/frame.png,tools/audit.py,Runtime inspection of each asset pending
 ASSET-item-gecko,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/gecko.png,tools/audit.py,Runtime inspection of each asset pending
 ASSET-item-glacier,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/glacier.png,tools/audit.py,Runtime inspection of each asset pending
@@ -381,6 +386,7 @@ ASSET-item-relay,Verify in game and audit UI or subtitle coverage,Partial,src/ma
 ASSET-item-retriever,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/retriever.png,tools/audit.py,Runtime inspection of each asset pending
 ASSET-item-roller,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/roller.png,tools/audit.py,Runtime inspection of each asset pending
 ASSET-item-salvager,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/salvager.png,tools/audit.py,Runtime inspection of each asset pending
+ASSET-item-scout_atlas,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/scout_atlas.png,tools/audit.py,Runtime inspection of each asset pending
 ASSET-item-sentinel,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/sentinel.png,tools/audit.py,Runtime inspection of each asset pending
 ASSET-item-servo,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/servo.png,tools/audit.py,Runtime inspection of each asset pending
 ASSET-item-skate,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/textures/item/skate.png,tools/audit.py,Runtime inspection of each asset pending
@@ -406,8 +412,8 @@ MOTION-crouch,Verify crouch motion in first and third person,Unverified,"Rig, Cl
 MOTION-swim,Verify swim motion in first and third person,Unverified,"Rig, Client",No runtime evidence,"Review keyframes, timing and clipping. Some movement inherits player animation"
 MOTION-hover,Verify hover motion in first and third person,Open,—,No runtime evidence,"Review keyframes, timing and clipping. Some movement inherits player animation"
 MOTION-flight,Verify flight motion in first and third person,Open,—,No runtime evidence,"Review keyframes, timing and clipping. Some movement inherits player animation"
-MOTION-roll,Verify roll motion in first and third person,Open,—,No runtime evidence,"Review keyframes, timing and clipping. Some movement inherits player animation"
-MOTION-grapple,Verify grapple motion in first and third person,Open,—,No runtime evidence,"Review keyframes, timing and clipping. Some movement inherits player animation"
+MOTION-roll,Verify roll motion in first and third person,Unverified,"Rig, Client",No runtime evidence,"Review keyframes, timing and clipping. Some movement inherits player animation"
+MOTION-grapple,Verify grapple motion in first and third person,Unverified,"Rig, Client",No runtime evidence,"Review keyframes, timing and clipping. Some movement inherits player animation"
 MOTION-climb,Verify climb motion in first and third person,Open,—,No runtime evidence,"Review keyframes, timing and clipping. Some movement inherits player animation"
 MOTION-assembly,Verify assembly motion in first and third person,Unverified,"Rig, Client",No runtime evidence,"Review keyframes, timing and clipping. Some movement inherits player animation"
 MOTION-handoff,Verify handoff motion in first and third person,Open,—,No runtime evidence,"Review keyframes, timing and clipping. Some movement inherits player animation"
@@ -438,21 +444,38 @@ MOTION-heat,Verify heat motion in first and third person,Open,—,No runtime evi
 MOTION-paint,Verify paint motion in first and third person,Unverified,"Rig, Client",No runtime evidence,"Review keyframes, timing and clipping. Some movement inherits player animation"
 MOTION-visor,Verify visor motion in first and third person,Unverified,"Rig, Client",No runtime evidence,"Review keyframes, timing and clipping. Some movement inherits player animation"
 LESSON-assembly,Demonstrate assembly via Ponder,Unverified,Tutorial,No runtime evidence,Full requested behavior requires implementation and acceptance testing
-LESSON-automation,Demonstrate automation via Ponder,Open,—,No runtime evidence,Full requested behavior requires implementation and acceptance testing
+LESSON-automation,Demonstrate automation via Ponder,Unverified,Tutorial,No runtime evidence,Full requested behavior requires implementation and acceptance testing
 LESSON-routing,Demonstrate routing via Ponder,Unverified,Tutorial,No runtime evidence,Full requested behavior requires implementation and acceptance testing
 LESSON-manufacture,Demonstrate manufacture via Ponder,Unverified,Tutorial,No runtime evidence,Full requested behavior requires implementation and acceptance testing
 LESSON-rear-entry,Demonstrate rear-entry via Ponder,Unverified,Tutorial,No runtime evidence,Full requested behavior requires implementation and acceptance testing
 LESSON-gantry-equip,Demonstrate gantry-equip via Ponder,Open,—,No runtime evidence,Full requested behavior requires implementation and acceptance testing
 LESSON-wheel,Demonstrate wheel via Ponder,Unverified,Tutorial,No runtime evidence,Full requested behavior requires implementation and acceptance testing
-LESSON-paint,Demonstrate paint via Ponder,Open,—,No runtime evidence,Full requested behavior requires implementation and acceptance testing
+LESSON-paint,Demonstrate paint via Ponder,Unverified,Tutorial,No runtime evidence,Full requested behavior requires implementation and acceptance testing
 LESSON-modules,Demonstrate modules via Ponder,Open,—,No runtime evidence,Full requested behavior requires implementation and acceptance testing
-LESSON-charging,Demonstrate charging via Ponder,Open,—,No runtime evidence,Full requested behavior requires implementation and acceptance testing
-LESSON-damage,Demonstrate damage via Ponder,Open,—,No runtime evidence,Full requested behavior requires implementation and acceptance testing
-LESSON-maintenance,Demonstrate maintenance via Ponder,Open,—,No runtime evidence,Full requested behavior requires implementation and acceptance testing
+LESSON-charging,Demonstrate charging via Ponder,Unverified,Tutorial,No runtime evidence,Full requested behavior requires implementation and acceptance testing
+LESSON-damage,Demonstrate damage via Ponder,Unverified,Tutorial,No runtime evidence,Full requested behavior requires implementation and acceptance testing
+LESSON-maintenance,Demonstrate maintenance via Ponder,Unverified,Tutorial,No runtime evidence,Full requested behavior requires implementation and acceptance testing
 LESSON-docking,Demonstrate docking via Ponder,Open,—,No runtime evidence,Full requested behavior requires implementation and acceptance testing
 LESSON-contraptions,Demonstrate contraptions via Ponder,Open,—,No runtime evidence,Full requested behavior requires implementation and acceptance testing
-LESSON-blueprints,Demonstrate blueprints via Ponder,Open,—,No runtime evidence,Full requested behavior requires implementation and acceptance testing
-LESSON-firmware,Demonstrate firmware via Ponder,Open,—,No runtime evidence,Full requested behavior requires implementation and acceptance testing
-LESSON-transformations,Demonstrate transformations via Ponder,Open,—,No runtime evidence,Full requested behavior requires implementation and acceptance testing
+LESSON-blueprints,Demonstrate blueprints via Ponder,Unverified,Tutorial,No runtime evidence,Full requested behavior requires implementation and acceptance testing
+LESSON-firmware,Demonstrate firmware via Ponder,Unverified,Tutorial,No runtime evidence,Full requested behavior requires implementation and acceptance testing
+LESSON-transformations,Demonstrate transformations via Ponder,Unverified,Tutorial,No runtime evidence,Full requested behavior requires implementation and acceptance testing
 LESSON-legendary-manufacture,Demonstrate legendary-manufacture via Ponder,Unverified,Tutorial,No runtime evidence,Full requested behavior requires implementation and acceptance testing
 LESSON-summoning,Demonstrate summoning via Ponder,Partial,Tutorial,ponder.png,Full requested behavior requires implementation and acceptance testing
+SERVICE-storage,"Frame lockers — Use a locker to claim four storage slots. Only the owner may open it. Deposit a complete frame. Paint, cargo and power remain attached to it. Swap with an empty chest slot to deploy, or exchange a worn frame.",Partial,"Tutorial, design/lessons.tsv, locker, blueprint",storage_lesson3.png,Verify in-game playback and pointing for each step
+SERVICE-wireless,"Charging a bay — Place a transmitter beside a powered gantry that belongs to you. Set its radius, enable charging and choose owner-only or shared access. Redstone pauses transmission. The readout shows delivered energy per second.",Unverified,"Tutorial, design/lessons.tsv, transmitter, cell",No runtime evidence,Verify in-game playback and pointing for each step
+SERVICE-practice,"Running a trial — Build your course in clear terrain. The gate never places or breaks terrain. Select flight, climbing, diving or obstacles. Set the ring spacing and count. Face along the course and begin. Cross the marked rings within three minutes.",Unverified,"Tutorial, design/lessons.tsv, trial_gate, firmware",No runtime evidence,Verify in-game playback and pointing for each step
+SERVICE-power,Replacement cores — Fabricate a Flux or Cycle core. Flux stores more and recharges slowly. Power down. Hold one replacement in your offhand. Open the editor and select Finish. Fit the core. The old core returns to your hand. Discharge before reducing capacity.,Unverified,"Tutorial, design/lessons.tsv, workbench, flux_core",No runtime evidence,Verify in-game playback and pointing for each step
+SERVICE-service,Field service — Place a charging pad beside your powered controller. Stand on it to draw power. Carry a portable Foundry and plates for field repairs. Sneak and use it to repair. Dock the suit with spare plates in a powered gantry for automatic service.,Unverified,"Tutorial, design/lessons.tsv, charging_pad, portable_foundry",No runtime evidence,Verify in-game playback and pointing for each step
+SERVICE-finish,"Marking a frame — Open the editor and choose a section with the arrows. Select Finish. Cycle paint, stencil a digit and add a badge. Copy a part name from a named tag. Sneak and use a blueprint in air to save the finish. Use it normally to restore.",Unverified,"Tutorial, design/lessons.tsv, workbench, blueprint",No runtime evidence,Verify in-game playback and pointing for each step
+SERVICE-firmware,"Flight settings — Use a beacon to set Home. Open Map to record up to seven more destinations. Select a target in this dimension, enable autopilot and power a flight frame. Sneak and use a firmware card to copy movement options. Use it to restore them.",Unverified,"Tutorial, design/lessons.tsv, beacon, firmware",No runtime evidence,Verify in-game playback and pointing for each step
+SERVICE-transport,Linked cases — Use a case while wearing a regular frame to pack it. Use on clear ground to deploy. Sneak and use an empty case on your gantry to link it. Keep the controller loaded. Use the linked case in air to recall or deploy. The assembled gantry needs rotation.,Unverified,"Tutorial, design/lessons.tsv, hangar, suitcase",No runtime evidence,Verify in-game playback and pointing for each step
+SERVICE-mechanics,Line maintenance — Feed a joint through the servo sequence twice. Follow the recipe viewer for each operation. Route completed parts to a gantry. Its input capability accepts nine stacks. Enable Export to collect the output. Redstone queues another job after extraction.,Unverified,"Tutorial, design/lessons.tsv, gantry, servo",No runtime evidence,Verify in-game playback and pointing for each step
+SERVICE-nano,"One transforming core — Research all twenty-two regular frames and manufacture the core. Use the core. Hold the wheel key, point to the next form and release. Each change costs 100 FE. Adapt selects Manta in water and restores the dry form on land.",Unverified,"Tutorial, design/lessons.tsv, upgrade, nano_core",No runtime evidence,Verify in-game playback and pointing for each step
+SERVICE-shell,Outer shell recovery — Link a shell in an upgraded gantry while wearing the Omni-Suit. Use the Shells page in a clear area. The outer hull has its own charge and damage. Use Return for an empty dock or Eject to recover the shell to your inventory.,Unverified,"Tutorial, design/lessons.tsv, upgrade, bulwark",No runtime evidence,Verify in-game playback and pointing for each step
+ASSET-drone-geometry,Render 3D uplink as a controllable drone,Partial,"models/item/uplink.json, tools/assets.py",project.png placed.png,"Review first-person occlusion, interpolation and orientation"
+recipe-locker,Produce locker without prototype access,Partial,data/create_foundry/recipe/locker.json,tools/audit.py,In-game survival run pending
+recipe-transmitter,Produce transmitter without prototype access,Partial,data/create_foundry/recipe/transmitter.json,tools/audit.py,In-game survival run pending
+recipe-trial_gate,Produce trial_gate without prototype access,Partial,data/create_foundry/recipe/trial_gate.json,tools/audit.py,In-game survival run pending
+recipe-flux_core,Produce flux_core without prototype access,Partial,data/create_foundry/recipe/flux_core.json,tools/audit.py,In-game survival run pending
+recipe-cycle_core,Produce cycle_core without prototype access,Partial,data/create_foundry/recipe/cycle_core.json,tools/audit.py,In-game survival run pending

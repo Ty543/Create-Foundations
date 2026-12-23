@@ -154,5 +154,128 @@ public class FoundryTests {
         h.assertTrue(!Suit.read(frame).contains("base")&&!Suit.read(frame).getBoolean("auto")&&Suit.read(frame).contains("waypoint3"),"Invalid flight target survived deletion");
         h.succeed();
     }
+    @GameTest(template="bay") public static void storageAndFinish(GameTestHelper h){
+        var p=pilot(h,"fitter");var s=new ItemStack(Foundry.item("strider"));Suit.fit(p,s,0);
+        for(int action:new int[]{120,128,60,80,144,81}){ready(s);Control.apply(p,action);}
+        var t=Suit.read(s);
+        h.assertTrue(t.getInt("number0")==1&&t.getInt("badge0")==1&&t.getInt("color0")==1,"Finish lost in recall");
+        var pos=UNIT.above(4);h.setBlock(pos,Foundry.block("locker"));Depot d=h.getBlockEntity(pos);d.owner=p.getUUID();
+        h.assertTrue(!d.action(pilot(h,"stranger"),0),"Non-owner operated locker");
+        ready(s);h.assertTrue(d.action(p,0)&&Suit.worn(p).isEmpty(),"Could not store suit");
+        var data=d.saveWithFullMetadata(p.registryAccess());var restored=new Depot(d.getBlockPos(),d.getBlockState());restored.loadWithComponents(data,p.registryAccess());
+        h.assertTrue(restored.action(p,0)&&restored.rack.getStackInSlot(0).isEmpty(),"Locker reload");
+        h.assertTrue(FoundryApi.serial(Suit.worn(p)).equals(FoundryApi.serial(s))&&Suit.read(Suit.worn(p)).getInt("badge0")==1,"Frame identity lost");
+        h.succeed();
+    }
+    @GameTest(template="bay") public static void coreHandling(GameTestHelper h){
+        var p=pilot(h,"battery");var frame=new ItemStack(Foundry.item("manta"));Suit.fit(p,frame,0);
+        int full=Suit.read(frame).getInt("energy");
+        p.setItemSlot(EquipmentSlot.OFFHAND,new ItemStack(Foundry.item("cycle_core")));ready(frame);Control.apply(p,83);
+        h.assertTrue(!Suit.read(frame).contains("reactor"),"Over-capacity swap");
+        p.setItemSlot(EquipmentSlot.OFFHAND,new ItemStack(Foundry.item("flux_core")));ready(frame);Control.apply(p,83);
+        var data=Suit.read(frame);
+        h.assertTrue(data.getInt("reactor")==1&&p.getOffhandItem().is(Foundry.item("core"))&&data.getInt("energy")==full,"Core exchange");
+        h.assertTrue(Power.capacity(Catalog.get(4),data)==full*3/2&&Power.recharge(data,100)==65&&Power.drain(data,100)==120,"Flux ratings");
+        data.putInt("energy",10);Suit.save(frame,data);p.setItemSlot(EquipmentSlot.OFFHAND,new ItemStack(Foundry.item("cycle_core")));
+        ready(frame);Control.apply(p,83);data=Suit.read(frame);
+        h.assertTrue(p.getOffhandItem().is(Foundry.item("flux_core"))&&Power.drain(data,100)==70&&Power.recharge(data,100)==140,"Cycle ratings");
+        h.succeed();
+    }
+    @GameTest(template="bay") public static void transmitter(GameTestHelper h){
+        var p=pilot(h,"recipient");var frame=new ItemStack(Foundry.item("strider"));Suit.fit(p,frame,0);
+        var n=Suit.read(frame);n.putInt("energy",0);Suit.save(frame,n);Works w=h.getBlockEntity(UNIT);w.claim(p);
+        var pos=UNIT.east();h.setBlock(pos,Foundry.block("transmitter"));Depot d=h.getBlockEntity(pos);
+        d.owner=p.getUUID();d.action(p,0);
+        h.setBlock(1,2,2,AllBlocks.CREATIVE_MOTOR.getDefaultState().setValue(DirectionalBlock.FACING,Direction.EAST));
+        h.runAfterDelay(22,()->{
+            h.assertTrue(d.rpm>0,"No wireless input");
+            p.moveTo(h.absolutePos(pos.above(12)),0,0);d.supply(p,64);
+            h.assertTrue(Suit.read(frame).getInt("energy")==0,"Out of range");
+            p.moveTo(h.absolutePos(pos.above(2)),0,0);d.owner=UUID.randomUUID();d.supply(p,64);
+            h.assertTrue(Suit.read(frame).getInt("energy")==0,"Private charging");
+            d.owner=p.getUUID();d.supply(p,64);d.supply(p,64);
+            h.assertTrue(Suit.read(frame).getInt("energy")==64,"Power budget");
+            h.setBlock(pos.above(),Blocks.REDSTONE_BLOCK);
+        });
+        h.runAfterDelay(38,()->{h.assertTrue(d.output==0&&h.getLevel().hasNeighborSignal(d.getBlockPos()),"Redstone did not stop coil");h.succeed();});
+    }
+    @GameTest(template="bay") public static void course(GameTestHelper h){
+        var p=pilot(h,"runner");var frame=new ItemStack(Foundry.item("strider"));Suit.fit(p,frame,0);
+        var pos=UNIT.above(4);h.setBlock(pos,Foundry.block("trial_gate"));Depot d=h.getBlockEntity(pos);d.owner=p.getUUID();d.stages=3;
+        Set<BlockPos> initial=new HashSet<>();
+        for(int mode=0;mode<4;mode++){
+            d.course=mode;h.assertTrue(Training.start(p,d),"Course start");
+            var run=p.getPersistentData().getCompound(Training.KEY);initial.add(Training.checkpoint(run,0));
+            if(mode==3){
+                for(int i=0;i<3;i++){p.moveTo(Training.checkpoint(run,i),0,0);Training.tick(p);}
+                h.assertTrue(!p.getPersistentData().contains(Training.KEY),"Course did not finish");
+            }
+        }
+        h.assertTrue(initial.size()==4,"Course modes overlap");h.succeed();
+    }
+    @GameTest(template="bay") public static void researchTree(GameTestHelper h){
+        var p=pilot(h,"student");Works w=h.getBlockEntity(UNIT);
+        w.action(p,12+23);w.action(p,2);h.assertTrue(!w.unlocked(23)&&!w.unlocked(22),"Shell bypassed core gate");
+        for(int i=0;i<30;i++){
+            w.action(p,12+i);h.assertTrue(w.selected==i,"Tree selection");
+            if(i==22){h.assertTrue(w.unlocked(22),"Omni gate never opened");continue;}
+            var f=Catalog.get(i);
+            w.inventory.setStackInSlot(0,new ItemStack(Foundry.item(f.module())));
+            w.action(p,2);h.assertTrue(!w.unlocked(i)&&w.count(f.module())==1,"Research consumed an incomplete bill");
+            w.inventory.setStackInSlot(1,new ItemStack(Foundry.item("circuit"),f.shell()?4:1));
+            w.action(p,2);h.assertTrue(w.unlocked(i)&&w.count(f.module())==0&&w.count("circuit")==0,"Research cost "+f.id());
+        }
+        h.assertTrue(p.getPersistentData().getInt("foundry_forms")==Catalog.ALL&&p.getPersistentData().getInt("foundry_shells")==127,"Research not persisted");
+        h.succeed();
+    }
+    @GameTest(template="bay") public static void hangar(GameTestHelper h){
+        var p=pilot(h,"mechanic");Works w=h.getBlockEntity(UNIT);w.claim(p);
+        var pos=UNIT.east();h.setBlock(pos,Foundry.block("hangar"));Depot d=h.getBlockEntity(pos);d.owner=p.getUUID();
+        var frame=new ItemStack(Foundry.item("gecko"));Suit.fit(p,frame,0);
+        var n=Suit.read(frame);n.putInt("integrity",60);n.putInt("energy",50);Suit.save(frame,n);
+        w.inventory.setStackInSlot(0,new ItemStack(Foundry.item("plate")));
+        h.assertTrue(d.action(p,0)&&Suit.worn(p).isEmpty()&&d.display()!=null,"Frame not transferred");
+        h.assertTrue(d.action(p,2)&&d.action(p,3)&&Suit.read(Suit.worn(d.display())).getInt("pose")==1,"Pose and lighting");
+        h.setBlock(1,2,2,AllBlocks.CREATIVE_MOTOR.getDefaultState().setValue(DirectionalBlock.FACING,Direction.EAST));
+        h.runAfterDelay(44,()->{
+            h.assertTrue(d.action(p,1)&&!d.action(p,1),"Repeated retrieval");
+            var stored=p.getInventory().getItem(0);var state=Suit.read(stored);
+            h.assertTrue(FoundryApi.serial(stored).equals(FoundryApi.serial(frame))&&state.getInt("integrity")==75&&state.getInt("energy")>50,"Service failed");
+            h.succeed();
+        });
+    }
+    @GameTest(template="bay") public static void flightModes(GameTestHelper h){
+        var p=pilot(h,"glider");p.moveTo(h.absolutePos(UNIT.above(6)),0,0);
+        var frame=new ItemStack(Foundry.item("falcon"));Suit.fit(p,frame,0);
+        ready(frame);Control.apply(p,84);var t=Suit.read(frame);Operations.operate(p,t,5,41);
+        h.assertTrue(t.getInt("flight")==1&&Math.abs(p.getDeltaMovement().y)<.01,"Failed to hold altitude");
+        ready(frame);Control.apply(p,84);t=Suit.read(frame);Operations.operate(p,t,5,42);
+        h.assertTrue(t.getInt("flight")==2&&p.getDeltaMovement().y<0&&p.getDeltaMovement().horizontalDistance()>.1,"No glide");
+        ready(frame);Control.apply(p,0);int charge=Suit.read(frame).getInt("energy");
+        ready(frame);Control.apply(p,85);ready(frame);Control.apply(p,85);
+        h.assertTrue(Suit.read(frame).getInt("energy")==charge-180,"Airborne roll cooldown or energy");
+        h.succeed();
+    }
+    @GameTest(template="bay") public static void droneJobs(GameTestHelper h){
+        var p=pilot(h,"operator");var core=new ItemStack(Foundry.item("omni"));Suit.fit(p,core,0);
+        ready(core);Control.apply(p,153);h.assertTrue(!Suit.read(core).contains("drone0"),"Unauthorised control");
+        var t=Suit.read(core);t.putInt("shell",28);t.putInt("reserve",3200);Suit.save(core,t);
+        for(int i=0;i<3;i++){ready(core);Control.apply(p,153+i*7);}
+        t=Suit.read(core);
+        for(int i=0;i<3;i++)h.assertTrue(t.getInt("drone"+i)==i+1,"Drone assignments collided");
+        ready(core);Control.apply(p,170);t=Suit.read(core);
+        h.assertTrue(!t.getBoolean("on")&&t.getInt("drone0")==5&&t.getInt("drone1")==5&&t.getInt("drone2")==5,"Fleet recall");
+        h.succeed();
+    }
+    @GameTest(template="bay") public static void transferOnce(GameTestHelper h){
+        var p=pilot(h,"carrier");var stack=new ItemStack(Foundry.item("omni"));Suit.init(stack,p);
+        var hand=net.minecraft.world.InteractionHand.MAIN_HAND;p.setItemInHand(hand,stack);
+        var result=stack.use(h.getLevel(),p,hand);
+        h.assertTrue(result.getObject().isEmpty()&&p.getMainHandItem().isEmpty()&&FoundryApi.serial(Suit.worn(p)).equals(FoundryApi.serial(stack)),"Deployment retained a second copy");
+        ready(Suit.worn(p));Control.apply(p,1);
+        int count=0;
+        for(var s:p.getInventory().items)if(FoundryApi.serial(stack).equals(FoundryApi.serial(s)))count++;
+        h.assertTrue(count==1&&Suit.worn(p).isEmpty(),"Core did not return exactly once");h.succeed();
+    }
     private static void ready(ItemStack s){var n=Suit.read(s);n.remove("ready");n.remove("next");Suit.save(s,n);}
 }

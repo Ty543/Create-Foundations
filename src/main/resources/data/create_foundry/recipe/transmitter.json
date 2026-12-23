@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " A ",
+    "BCB",
+    "DDD"
+  ],
+  "key": {
+    "A": {
+      "item": "minecraft:lightning_rod"
+    },
+    "B": {
+      "item": "create:electron_tube"
+    },
+    "C": {
+      "item": "create_foundry:core"
+    },
+    "D": {
+      "item": "create:brass_sheet"
+    }
+  },
+  "result": {
+    "id": "create_foundry:transmitter",
+    "count": 1
+  }
+}

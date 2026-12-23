@@ -1,6 +1,9 @@
-Starting a Gradle Daemon (subsequent builds will be faster)
 > Task :createMinecraftArtifacts UP-TO-DATE
-> Task :compileJava UP-TO-DATE
+
+> Task :compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
 > Task :processResources
 > Task :classes
 > Task :jarJar NO-SOURCE
@@ -13,6 +16,8 @@ Starting a Gradle Daemon (subsequent builds will be faster)
 > Task :check UP-TO-DATE
 > Task :build
 
-BUILD SUCCESSFUL in 12s
-4 actionable tasks: 2 executed, 2 up-to-date
+[Incubating] Problems report is available at: file:///workspace/create-foundry/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 4s
+4 actionable tasks: 3 executed, 1 up-to-date
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.2.1/userguide/configuration_cache_enabling.html

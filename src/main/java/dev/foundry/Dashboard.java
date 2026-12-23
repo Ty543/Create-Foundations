@@ -9,7 +9,7 @@ import java.util.*;
 
 final class Dashboard extends Screen {
     static boolean hud=true;
-    boolean radial;
+    boolean radial,finish;
     int page,part,hover=-1,x,y,zoom=48,keyboard=-1;
     float rotation;
     Dashboard(boolean radial){super(Component.literal("Foundry"));this.radial=radial;}
@@ -29,6 +29,23 @@ final class Dashboard extends Screen {
         button("<",8,175,19,"Previous part",()->part=(part+7)%8);button(">",124,175,19,"Next part",()->part=(part+1)%8);
         button("Front",8,195,32,"Reset view",()->rotation=0);button("Side",42,195,32,"Side view",()->rotation=4.5f);button("Back",76,195,32,"Rear view",()->rotation=9);
         button("Map",110,195,33,"Survey and manage waypoints",()->minecraft.setScreen(new Survey()));
+        button(finish?"Controls":"Finish",90,26,52,"Markings, power and paint",()->{finish=!finish;rebuildWidgets();});
+        int current=Suit.active(stack).index();
+        if(current==28)button("Drones",10,26,50,"Assign or recall utility units",()->minecraft.setScreen(new Fleet()));
+        if(current==5||current==17||current==25){
+            button("Flight",10,26,45,"Cycle cruise, hover and glide",()->Client.send(84));
+            button("Roll",10,43,36,"Airborne lateral roll, 180 FE",()->Client.send(85));
+        }
+        if(finish){
+            button("Badge",155,65,67,"Cycle original insignia",()->Client.send(120+part));
+            button("Digit",226,65,67,"Cycle stencilled digit",()->Client.send(128+part));
+            button("Name",155,82,67,"Copy an offhand name tag",()->Client.send(136+part));
+            button("Clear",226,82,67,"Reset this section’s finish",()->Client.send(144+part));
+            button("Paint",155,99,67,"Cycle finish",()->Client.send(60+part));
+            act("Fit core",226,99,83,"Power down and hold one replacement in your offhand");
+            act("Cell",155,201,57,"Install a power cell");act("Drive",226,201,0,"Toggle power");
+            return;
+        }
         act("Drive",155,65,0,"Activate or deactivate");act(Suit.read(stack).contains("shell")?"Eject":"Exit",226,65,1,"Exit frame or recover outer shell into inventory");
         act("Cell",155,82,57,"Install a power cell");act("Economy",226,82,51,"Toggle reduced power use");
         act("Visor",155,99,53,"Night vision while powered");act("Camo",226,99,52,"Toggle Wraith camouflage mode");
@@ -114,7 +131,18 @@ final class Dashboard extends Screen {
             for(int a=0;a<8;a++)g.fill(x+8,y+27+a*19,x+144,y+28+a*19,0xff1e2b35);
             InventoryScreen.renderEntityInInventoryFollowsAngle(g,x+8,y+24,x+144,y+170,f.shell()||f.index()==21?zoom*2/3:zoom,.03f,rotation,0,p);
             g.drawCenteredString(font,Catalog.PARTS.get(part).toUpperCase(Locale.ROOT),x+75,y+178,c);
-            label(g,f.mass()+" kg     "+f.armor()+" DEF",155,13,white);
+            int mass=0,armor=0;
+            for(int i=0;i<8;i++){var item=Operations.part(n,f,i);mass+=item.mass();armor+=item.armor();}
+            label(g,Math.round(mass/8f)+" kg     "+Math.round(armor/8f)+" DEF",155,13,white);
+            if(finish){
+                var drive=Power.type(n);var base=((Suit)stack.getItem()).form;
+                label(g,"Mark   "+new String[]{"None","Chevron","Star","Relay","Stripe"}[Math.clamp(n.getInt("badge"+part),0,4)],155,120,c);
+                label(g,"ID   "+(n.getInt("number"+part)>0?String.valueOf(n.getInt("number"+part)-1):"-")+" "+font.plainSubstrByWidth(n.getString("title"+part),88),155,132,white);
+                label(g,"Core   "+drive.label(),155,150,c);
+                label(g,Power.capacity(base,n)+" FE capacity",155,162,white);
+                label(g,"Drain "+drive.use()+"%",155,174,white);
+                label(g,"Charge "+drive.charge()+"%",155,186,white);
+            }
             label(g,"Power  "+n.getInt(n.contains("shell")?"reserve":"energy")+" FE",155,26,white);
             label(g,"Heat "+n.getInt("heat")+" C   Hull "+n.getInt("integrity")+"%",155,38,white);
             label(g,"Part "+(100-n.getInt(Catalog.PARTS.get(part)))+"%   "+(n.getBoolean("on")?"LIVE":"IDLE"),155,50,c);

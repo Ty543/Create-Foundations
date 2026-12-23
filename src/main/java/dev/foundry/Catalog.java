@@ -23,6 +23,6 @@ public final class Catalog {
     public static Form get(int i){return FORMS.get(Math.clamp(i,0,FORMS.size()-1));}
     public static final List<String> PARTS= List.of("helmet","torso","arm_l","arm_r","legs","boots","back","shoulders");
     public static final int ALL=(1<<22)-1;
-    public static final String[] COMPONENTS=("plate reinforced_plate joint circuit servo core frame cooling nano_alloy unfinished_servo cell blueprint firmware suitcase portable_foundry").split(" ");
-    public static final String[] BLOCKS=("frame_post platform arm component_bin upgrade hangar charging_pad workbench beacon").split(" ");
+    public static final String[] COMPONENTS=("plate reinforced_plate joint circuit servo core frame cooling nano_alloy unfinished_servo cell blueprint firmware suitcase portable_foundry flux_core cycle_core").split(" ");
+    public static final String[] BLOCKS=("frame_post platform arm component_bin upgrade charging_pad workbench beacon").split(" ");
 }

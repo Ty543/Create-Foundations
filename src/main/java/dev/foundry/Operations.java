@@ -129,6 +129,7 @@ public final class Operations {
     }
     @SubscribeEvent public static void tick(PlayerTickEvent.Post e){
         if(!(e.getEntity() instanceof ServerPlayer p)||!p.isAlive()||p.isSpectator())return;
+        Training.tick(p);
         var s=Suit.worn(p);
         if(!(s.getItem() instanceof Suit a)||!Suit.allowed(s,p))return;
         var l=p.serverLevel();var n=Suit.read(s);
@@ -151,7 +152,7 @@ public final class Operations {
             if(l.getBlockState(under).is(Foundry.block("charging_pad"))){
                 for(var dir:Direction.Plane.HORIZONTAL){
                     if(l.getBlockEntity(under.relative(dir)) instanceof Works machine&&machine.getSpeed()!=0&&p.getUUID().equals(machine.owner)){
-                        energy=Math.min(n.contains("shell")?64000:a.form.capacity(),energy+(int)Math.abs(machine.getSpeed())*10);n.putInt(key,energy);break;
+                        energy=Math.min(n.contains("shell")?64000:Power.capacity(a.form,n),energy+Power.recharge(n,(int)Math.abs(machine.getSpeed())*10));n.putInt(key,energy);break;
                     }
                 }
             }
@@ -166,7 +167,10 @@ public final class Operations {
             int mass=0;
             for(int i=0;i<8;i++)mass+=part(n,Catalog.get(f),i).mass();
             if(now%4==0&&!free){
-                int drain=(2+mass/64)*Foundry.DRAIN.get();
+                int draw=2+mass/64;
+                if(f==25)draw=Math.max(1,draw/2);
+                if((f==5||f==17||f==25)&&n.getInt("flight")==2&&!n.getBoolean("auto"))draw=1;
+                int drain=Power.drain(n,draw*Foundry.DRAIN.get());
                 energy=Math.max(0,energy-(n.getBoolean("eco")?Math.max(0,drain/2):drain));
                 if(energy<600&&now%100==0){Suit.message(p,"Low reserve | Fit a fresh cell");p.playSound(Foundry.sound("alarm"),.6f,1);}
                 if((f==5||f==6||f==25)&&now%20==0)heat+=5;
@@ -206,6 +210,17 @@ public final class Operations {
                     look=dest.normalize();
                 }
                 Vec3 desired=slow?new Vec3(0,-.15,0):f==17?new Vec3(v.x*.8,p.getXRot()<-25?.22:0,v.z*.8):look.scale(f==25?1.3:p.isSprinting()?1:.55);
+                if(!n.getBoolean("auto")&&n.getInt("flight")==1)
+                    desired=new Vec3(v.x*.55,slow?-.2:p.isSprinting()?.17:.0,v.z*.55);
+                if(!n.getBoolean("auto")&&n.getInt("flight")==2){
+                    double descent=Math.clamp(-look.y*.36+.06,.04,.46);
+                    double speed=Math.clamp(v.horizontalDistance()*.98+descent*.28,.36,1.4);
+                    desired=new Vec3(look.x,0,look.z).normalize().scale(speed).add(0,-descent,0);
+                }
+                if(n.getLong("roll")>now){
+                    var side=p.getLookAngle().cross(new Vec3(0,1,0)).normalize();
+                    if(l.noCollision(p,p.getBoundingBox().move(side.scale(.48))))desired=desired.add(side.scale(.48));
+                }
                 motion(p,v.lerp(desired,n.getBoolean("advanced")?.15:.65));
                 if(now%22==0)l.playSound(null,p.blockPosition(),Foundry.sound("thrust"),p.getSoundSource(),.35f,1);
             }
@@ -232,7 +247,7 @@ public final class Operations {
                 if(f!=19)effect(q,MobEffects.DAMAGE_RESISTANCE,f==29?2:1);
                 if(q!=p&&f!=14&&Suit.worn(q).getItem() instanceof Suit a){
                     var t=Suit.read(Suit.worn(q));String k=f==29?"reserve":"energy";
-                    int sent=Math.min(120,Math.min(n.getInt(k),a.form.capacity()-t.getInt("energy")));
+                    int sent=Math.min(120,Math.min(n.getInt(k),Power.capacity(a.form,t)-t.getInt("energy")));
                     if(sent>0){t.putInt("energy",t.getInt("energy")+sent);n.putInt(k,n.getInt(k)-sent);Suit.save(Suit.worn(q),t);}
                 }
             }}

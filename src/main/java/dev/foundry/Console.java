@@ -19,7 +19,7 @@ public final class Console extends AbstractContainerMenu {
     }
     @Override public boolean stillValid(Player p){return p.level().getBlockEntity(pos)==works&&p.distanceToSqr(pos.getCenter())<64&&works.claim(p);}
     @Override public boolean clickMenuButton(Player p,int key){
-        if(!stillValid(p)||key<0||key>11)return false;
+        if(!stillValid(p)||key<0||key>41)return false;
         works.action(p,key);return true;
     }
     @Override public ItemStack quickMoveStack(Player p,int i){

@@ -37,9 +37,9 @@ Build along the world axes. Use F3 to read coordinates. The controller is origin
 | Shift | Controlled descent with flight, or release wall grip. |
 | F5 | Minecraft camera cycle. |
 
-The 22 forms start at Arachnid at twelve o'clock, proceeding clockwise in the order of the chart below. Each change spends 100 energy. Use the Omni item in air with an empty chest slot to deploy it. A worn core can call one linked outer shell. Put the shell in a completed upgraded gantry, wear the core, and choose **Link shell**. Keep the controller chunk loaded and the same dimension accessible. Clear a 3×4×3 area before summoning. Open the Shells tab and select a stored shell. **Return** requires the output to be empty. Keep the assigned controller intact while a shell is out.
+The 22 forms start at Arachnid at twelve o'clock, proceeding clockwise in the order of the chart below. Each manual change spends 100 energy. Use the Omni item in air with an empty chest slot to deploy it. A worn core can call one linked outer shell. Put the shell in a completed upgraded gantry, wear the core, and choose **Link shell**. Keep the controller chunk loaded and the same dimension accessible. Clear a 3×4×3 area before summoning. Open the Shells tab and select a stored shell. **Return** requires the output to be empty. Use Eject to recover a shell if the controller disappears.
 
-* Hold a donor frame in the offhand and choose **Exchange** to swap the selected section. Part identity affects geometry, mass and damage reduction. The drive belongs to the base chassis. Paint cycles tints. Store and Recall apply paint and selected toggles for the current form.
+* Hold a donor frame in the offhand and choose **Exchange** to swap the selected section. Part identity affects geometry, mass and damage reduction. The drive belongs to the base chassis. Paint cycles tints. Store and Recall apply the finish and selected toggles for the current form.
 * **Adapt** switches an Omni-Suit to Manta in water. **Set home** records one destination. **Autopilot** steers a powered flight form toward that destination and stops at obstacles. Wraith camo toggles a separate tinted mode. Server settings control full cloak and drain.
 * **Rescue** offers transport to the closest visible player. The recipient accepts by sneaking and interacting with the inviting pilot within 15 seconds. Test locally before multiplayer use.
 * Use a case while wearing a traditional frame to stow it, then use it on clear ground to place the frame. Sneak-use an empty case on a controller to link or unlink it. In air a linked case transfers gear between the owner and an idle powered gantry.
@@ -94,7 +94,7 @@ In the editor choose **Map**. North is up. Use the plus and minus buttons to cha
 
 While a shell is active, **Eject** releases it to an empty inventory slot. Use **Return** to move the shell to its original dock. The core and outer shell store separate armor condition and paint. On death the vault attempts to recover owned, serialized frames from player drops. Respawning and logging in try retrieval automatically. With a full inventory, free space and interact with a Foundry workbench. This does not protect arbitrary nested items, dropped cases, or interrupted disk writes.
 
-With a scanned plan in the offhand, Engineer can also place blocks using its own charge and Leviathan can assist underwater. Activate with the blueprint already held. The placement check runs against the hand item and reachable, empty cells. The preview uses particles. Block entities and orientation are outside the scanner's current format.
+With a scanned plan in the offhand, Engineer can also place blocks using its own charge and Leviathan can assist underwater. Activate with the blueprint already held. The placement check runs against the hand item and reachable, empty cells. The preview uses particles and wireframe outlines. Block entities and orientation are outside the scanner's current format.
 
 ## Settings and input
 
@@ -125,3 +125,43 @@ In a disposable world, player operators with permission level 2 can issue `/foun
 * If a return fails, visit the original dimension, load the controller and clear its output. Eject is available if the station was removed.
 * If a third-party add-on fails at startup, keep the test save separate and reproduce against the baseline profile first. See [test evidence and limitations](docs/TESTING.md), [architecture and extension points](docs/ARCHITECTURE.md) and [asset credits](CREDITS.md).
 
+
+## Service equipment
+
+* **Gantry research** — Open Tree to inspect all 22 frames, the Omni prerequisite and seven shell unlocks. Select a design with its icon or arrow keys. Put its research bill in the controller, then choose Research or press Enter. Esc returns to assembly. Green underlines indicate unlocked designs.
+* **Locker** — Right-click to claim. Shift-click or drag complete frames to the four bays. Swap exchanges a stored regular frame or core with the pilot's chest slot. Store outer shells as items after ejection. The locker cannot equip an outer shell directly.
+* **Hangar** — Open the hangar block and choose Display to move a physical frame from your chest to a mannequin. Use Pose, Light, Retrieve or Open rear hatch. Entry still requires alignment from the back. An adjacent horizontal controller under rotation provides power and consumes plates for damage. The controller and hangar must share an owner.
+* **Transmitter** — Place next to an owned powered controller. Enable it, adjust the radius from 2 to 12 blocks and select private or shared charging. A redstone signal cuts power. The readout shows twice the delivered half-second amount. The shared budget is 8 FE per RPM each half second, capped at 256 RPM.
+* **Trial gate** — Prepare a clear lane, vertical climbing wall, pool or obstacle course. Facing along the lane, use the gate to set mode, checkpoint count (2–10) and spacing (2–6 blocks). Begin starts a three-minute run. The gate projects checkpoints into existing terrain and checks whether the pilot is airborne, pressing against a wall or submerged where required. The wall must be within reach of the checkpoint column one block forward from the gate. Cancel at the same gate. Terrain construction is manual.
+* **Fitting** — Select a section under J and open Finish. Apply a badge and a digit. Use a named name tag in the offhand to label the section. The label is stored in the editor, with a maximum of 16 Latin letters, digits, spaces or simple punctuation. The rig displays the badge and digit. The blueprint and per-form recall include those details.
+* **Core exchange** — Switch the drive off and eject any outer shell. Hold one unmodified replacement core in your offhand and click Fit core. The existing core goes into that hand. Charge stays in the frame. Discharge first if the incoming capacity is lower than the current charge.
+
+| Core | Capacity | Continuous use | Charging |
+|---|---:|---:|---:|
+| Standard | 100% | 100% | 100% |
+| Flux | 150% | 120% | 65% |
+| Cycle | 80% | 70% | 140% |
+
+The outer shell uses its own reserve. The core modifiers apply to the inner frame. Use JEI for exact grid arrangements of both replacements and each facility.
+
+### Flight and utility controls
+
+For Falcon, Nimbus and Celestial, J → Flight cycles cruise, hover and glide. Hover descends with sneak and rises while sprinting. Glide converts downward pitch to speed. Roll costs 180 FE and needs side clearance and active airborne drive. Under Controls, bind Cycle flight mode, Airborne roll and Hold for visor zoom. These three are initially unbound to reduce conflicts. Enable Visor for block readouts and zoom.
+
+When wearing Overseer, choose Drones under J. Assign each of the three units independently. Power controls all drones. Recall all withdraws them and sets each assignment to Recall. Give them new jobs before powering up. The panel shows orders, available plates and shell charge. Retrieve attracts loose items. Repair consumes a plate to restore hull and section condition. Mine targets nearby pickaxe-mineable blocks while crouching with suitable tools. Build uses the same scanned plan and material controls as Architect. Deliver transfers one held item per operation to your own gantry when you aim and crouch. Mining, repair and successful delivery each cost 75 reserve energy, with construction costing 30 per placement. Test all world-changing functions in a disposable world.
+
+### Additional recipes
+
+All of these are shaped grid recipes. Spaces represent empty cells. Read each pattern from top to bottom with slashes separating rows.
+
+| Output | Pattern | A | B | C | D |
+|---|---|---|---|---|---|
+| Flux core | ABA/CDC/ABA | Cell | Brass sheet | Precision mechanism | Core |
+| Cycle core | ABA/CDC/ABA | Cooling | Copper sheet | Electron tube | Core |
+| Locker | ABA/CDC/ABA | Plate | Joint | Brass sheet | Chest |
+| Trial gate | ABA/CDC/ABA | Plate | Electron tube | Circuit | Target |
+| Transmitter | ` A /BCB/DDD` | Lightning rod | Electron tube | Core | Brass sheet |
+
+For chassis-specific operation and limitations, see the [field guide](docs/FIELD-GUIDE.md).
+
+[All 59 recipe layouts](docs/RECIPES.md) and the [materials spreadsheet](docs/materials.csv) are generated from the recipe files with `python3 tools/bills.py`. The spreadsheet lists the total Minecraft and Create items for each individual research action, build or utility at default cost. Quantities round up to whole batches and reuse spare parts within one row. Separate rows each assume an empty stockroom. Add the research entries for prerequisite frames separately. Producing Create inputs or running machines may require additional fuel, tools and infrastructure.

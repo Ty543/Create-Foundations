@@ -9,3 +9,9 @@ First development snapshot for NeoForge 1.21.1.
 * Corrected a Jade shutdown error, controller input validation and stale menu handling. Added emergency ejection for shells whose home controller is gone.
 
 This snapshot is incomplete. Review docs/requirements.csv and docs/TESTING.md before evaluating individual features. World format compatibility with future changes is unproven.
+
+## Facility revision
+
+* Added four-slot lockers, powered display stands, charging transmitters, timed course controls and inspection screens.
+* Added core exchange, equipment finishes, a research tree, drone job controls, flight modes, optic controls and blueprint outlines.
+* Added eleven service storyboards and an automated bill-of-materials export. Extended the server suite to twenty tests.

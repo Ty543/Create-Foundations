@@ -25,7 +25,7 @@ dependencies {
     compileOnly('dev.engine-room.flywheel:flywheel-neoforge-api-1.21.1:1.0.6'){transitive=false}
     runtimeOnly('dev.engine-room.flywheel:flywheel-neoforge-1.21.1:1.0.6'){transitive=false}
 }
-processResources { from('design/forms.tsv') }
+processResources { from('design/forms.tsv','design/lessons.tsv') }
 repositories {
     maven { url='https://api.modrinth.com/maven'; content { includeGroup 'maven.modrinth' } }
     maven { url='https://cursemaven.com'; content { includeGroup 'curse.maven' } }

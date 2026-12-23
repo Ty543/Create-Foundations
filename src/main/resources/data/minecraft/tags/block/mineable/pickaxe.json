@@ -10,6 +10,9 @@
     "create_foundry:hangar",
     "create_foundry:charging_pad",
     "create_foundry:workbench",
-    "create_foundry:beacon"
+    "create_foundry:beacon",
+    "create_foundry:locker",
+    "create_foundry:transmitter",
+    "create_foundry:trial_gate"
   ]
 }

@@ -56,14 +56,17 @@ public final class Suit extends Item {
             var s=c.getItemInHand();
             var pos=Vec3.atBottomCenterOf(c.getClickedPos().relative(c.getClickedFace()));
             if(!allowed(s,p)||!Operations.place(p,s.copy(),pos,p.getYRot()))return InteractionResult.FAIL;
-            s.shrink(1);
+            p.setItemInHand(c.getHand(),ItemStack.EMPTY);
         }
         return InteractionResult.sidedSuccess(c.getLevel().isClientSide);
     }
     @Override public InteractionResultHolder<ItemStack> use(Level level,Player p,InteractionHand hand){
         var s=p.getItemInHand(hand);
         if(!level.isClientSide){
-            if(form.index()==22 && fit(p,s.copy(),18))s.shrink(1);
+            if(form.index()==22 && fit(p,s.copy(),18)){
+                p.setItemInHand(hand,ItemStack.EMPTY);
+                return InteractionResultHolder.sidedSuccess(ItemStack.EMPTY,false);
+            }
             else message(p,form.shell()?"Dock shell in an upgraded gantry":form.index()==22?"Check owner and chest slot":"Place on clear ground, then enter from behind");
         }
         return InteractionResultHolder.sidedSuccess(s,level.isClientSide);
@@ -71,7 +74,7 @@ public final class Suit extends Item {
     @Override public void appendHoverText(ItemStack stack,TooltipContext ctx,List<Component> lines,TooltipFlag flag){
         var t=read(stack);
         lines.add(Component.literal(form.hint()).withColor(form.color()));
-        lines.add(Component.literal(form.mass()+" kg  /  "+form.armor()+" DEF  /  "+t.getInt("energy")+" of "+form.capacity()+" FE").withColor(0xb9baab));
+        lines.add(Component.literal(form.mass()+" kg  /  "+form.armor()+" DEF  /  "+t.getInt("energy")+" of "+Power.capacity(form,t)+" FE").withColor(0xb9baab));
         if(t.hasUUID("serial"))lines.add(Component.literal("Serial  "+t.getUUID("serial").toString().substring(0,8)).withColor(0xcd9155));
     }
 }

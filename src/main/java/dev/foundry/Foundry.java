@@ -34,6 +34,8 @@ public final class Foundry {
     static final DeferredBlock<Gantry> GANTRY=BLOCKS.register("gantry",Gantry::new);
     static final Supplier<BlockEntityType<Works>> WORKS=TYPES.register("gantry",()->BlockEntityType.Builder.of(Works::new,GANTRY.get()).build(null));
     static final Supplier<MenuType<Console>> CONSOLE=MENUS.register("console",()->IMenuTypeExtension.create((id,inv,buf)->new Console(id,inv,buf.readBlockPos())));
+    static final Supplier<BlockEntityType<Depot>> DEPOT=TYPES.register("depot",()->BlockEntityType.Builder.of(Depot::new,Depot.TYPES.stream().map(Foundry::block).toArray(Block[]::new)).build(null));
+    static final Supplier<MenuType<DepotMenu>> DEPOT_MENU=MENUS.register("depot",()->IMenuTypeExtension.create((id,inv,buf)->new DepotMenu(id,inv,(Depot)inv.player.level().getBlockEntity(buf.readBlockPos()))));
     static final ModConfigSpec.Builder CFG=new ModConfigSpec.Builder();
     static final ModConfigSpec.IntValue DRAIN=CFG.defineInRange("energyMultiplier",1,0,20);
     static final ModConfigSpec.IntValue COOL=CFG.defineInRange("cooling",2,1,100);
@@ -47,7 +49,8 @@ public final class Foundry {
     static SoundEvent sound(String path){return BuiltInRegistries.SOUND_EVENT.get(id(path));}
     public Foundry(IEventBus bus,ModContainer mod){
         ITEMS.registerSimpleBlockItem(GANTRY);
-        for(String key:Catalog.BLOCKS) ITEMS.registerSimpleBlockItem(BLOCKS.register(key,()->Set.of("beacon","workbench","charging_pad","hangar").contains(key)?new Service.Station(key):new Block(BlockBehaviour.Properties.of().strength(3).sound(SoundType.METAL).noOcclusion())));
+        for(var role:Depot.TYPES)ITEMS.registerSimpleBlockItem(BLOCKS.register(role,()->new Depot.Unit(role)));
+        for(String key:Catalog.BLOCKS) ITEMS.registerSimpleBlockItem(BLOCKS.register(key,()->Set.of("beacon","workbench","charging_pad").contains(key)?new Service.Station(key):new Block(BlockBehaviour.Properties.of().strength(3).sound(SoundType.METAL).noOcclusion())));
         for(String key:Catalog.COMPONENTS)if(Set.of("blueprint","suitcase","firmware","portable_foundry").contains(key))ITEMS.register(key,()->new Service(key));else ITEMS.registerSimpleItem(key);
         for(var form:Catalog.FORMS){
             ITEMS.registerSimpleItem(form.module());

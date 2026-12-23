@@ -1,0 +1,18 @@
+---- Minecraft Crash Report ----
+
+// It wasn't me (it probably was)
+Please make sure this issue is not caused by Sable before reporting it to other mod authors.
+If you cannot reproduce it without Sable, file a report on the issue tracker
+https://github.com/ryanhcode/sable/issues
+
+// I just don't know what went wrong :(
+
+Time: 2026-12-23 13:15:36
+Description: Rendering screen
+
+java.lang.NullPointerException: Cannot assign field "active" because "this.keys[3]" is null
+	at TRANSFORMER/create_foundry@0.1.0-dev/dev.foundry.Workshop.renderBg(Workshop.java:70) ~[%23179!/:?] {re:classloading}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.gui.screens.inventory.AbstractContainerScreen.renderBackground(AbstractContainerScreen.java:157) ~[neoforge-21.1.268.jar%23177!/:?] {re:mixin,pl:accesstransformer:B,pl:runtimedistcleaner:A,re:classloading,pl:accesstransformer:B,pl:mixin:APP:let_it_walk.mixins.json:client.TabSectionScreenMixin from mod let_it_walk,pl:mixin:APP:simulated.mixins.json:accessor.CreativeModeInventoryScreenAccessor from mod simulated,pl:mixin:A,pl:runtimedistcleaner:A}
+	at TRANSFORMER/create_foundry@0.1.0-dev/dev.foundry.Workshop.drawTree(Workshop.java:79) ~[%23179!/:?] {re:classloading}
+	at TRANSFORMER/create_foundry@0.1.0-dev/dev.foundry.Workshop.render(Workshop.java:124) ~[%23179!/:?] {re:classloading}
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.gui.screens.Screen.renderWithTooltip(Screen.java:112) ~[neoforge-21.1.268.jar%23177!/:?] {re:mixin,pl:accesstransformer:B,pl:runtimedistcleaner:A,re:computing_frames,pl:accesstransformer:B,pl:runtimedistcleaner:A,re:classloading,pl:accesstransformer:B,pl:mixin:APP:ponder-common.mixins.json:client.accessor.ScreenAccessor from mod ponder,pl:mixin:A,pl:runtimedistcleaner:A}

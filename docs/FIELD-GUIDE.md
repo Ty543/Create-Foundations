@@ -1,0 +1,44 @@
+# Field guide to this build
+
+Start with README.md for the controller, research tree and recipe chart. Use the drive key or the Drive button after entry. A launch impulse or teleport occurs when switching on. Most continuous effects refresh only while the drive is on. When testing, clear the area, check the energy meter and leave room to land. Sustained use consumes power according to assembled weight. Flame, climbing and oxygen effects are temporary. Always bring a suitable backup.
+
+| Chassis | Operating instructions and limits |
+|---|---|
+| Arachnid | Activate to spring forward. Press against a wall to climb. Sneak releases the grip. The four articulated outriggers are visual. Feet do not solve for terrain. |
+| Colossus | Activate to resist incoming damage and reduce knockback. Section condition reduces the contribution of that plate. |
+| Strider | Aim before activation to leap. Run and jump with the drive on for the speed and jump effects. |
+| Wraith | Switch Camo off for full cloak and on for a tinted frame. Activate Drive. The server can disable cloaking or exempt it from drain. The visibility filter needs testing against other clients and render mods. |
+| Manta | Submerge and aim along the desired course. Sneak to stop propulsion. Water breathing and conduit effects help navigation. |
+| Falcon | Use Flight in the editor to choose cruise, hover or glide. Choose an unblocked waypoint before enabling guidance. |
+| Mole | Face a soft stone wall with a suitable pick. The drive tries to cut at foot and head height and checks a bounded area for ore. Sneak to pause breaking. Respect server rules and turn off automated mining on protected maps. |
+| Atlas | Activate from a closed inventory to open the 27-slot cargo rack. Loose items nearby are attracted while the drive runs. |
+| Gecko | Hold against a wall or under a low ceiling. Sneak to detach. The camera remains upright. |
+| Engineer | Activate for haste. For blueprint placement equip a scanned plan offhand and the needed block in your main hand. Crouch at the construction site. Contraption repair remains open. |
+| Inferno | Activate before entering a hot area. Uses the game's fire resistance effect. |
+| Glacier | Move across ice with the drive running. Active boots accelerate and clear freezing. |
+| Tether | Aim at a solid block within 32 blocks and activate. Movement pulls toward the anchor. The line releases at close range, excessive distance or a missing block. |
+| Railrunner | Run along rails, dirt paths or stone bricks for the powered speed effect. |
+| Sentinel | Maintain the drive near teammates to grant resistance. The field boundary is visual. It cannot block a projectile directly. |
+| Harvester | Carry seed items and approach mature vanilla crops on the same level. Harvesting requires replacement seed and permission to break the crop. |
+| Specter | Aim at a surface within 14 blocks and activate. The drive checks the nearby landing space. A successful shift spends 100 FE. |
+| Nimbus | Pitch upward to climb in cruise mode. Sneak to descend. The separate flight modes are also available. |
+| Pathfinder | Pause over terrain with power on for a vertical cavity check. Use Map to record points of interest. No automatic structure discovery. |
+| Relay | Activate within six blocks of another equipped pilot to transfer spare charge. Check your own power and turn it off when finished. |
+| Salvager | Approach dropped items within twelve blocks and keep a clear line of sight. The drive draws them toward you. |
+| Titan | Use the enlarged wearable rig for resistance and strength. An independent walking vehicle and its physics are outstanding. |
+
+## Outer shells
+
+First unlock the core through all 22 regular research entries. Research each outer shell separately. Build it on the upgraded controller. With the core equipped, leave the shell in the output and link it. Each controller holds one item, so use separate loaded controllers for simultaneous availability. Dispatch consumes the stored item until return or ejection. Activation and return require time to complete.
+
+| Shell | Available actions |
+|---|---|
+| Architect | Scan a 3 × 3 × 3 region of solid blocks with a blueprint. Activate at a target with the plan offhand. Aim within reach and supply the matching block in the main hand. Crouch to place. |
+| Leviathan | Dive and collect submerged drops. Open the cargo grid by activating without a plan. Activate with a plan offhand for submerged construction where placement checks permit. |
+| Celestial | Use the aerial settings with higher cruise speed and lower continuous draw. |
+| Voidwalker | Select a loaded map point. Activate once. The drive checks clearance and power before attempting the jump. |
+| Fabricator | Activate for a portable crafting grid. Use a portable Foundry and plates for hull repair. The full mobile mechanical factory is outstanding. |
+| Overseer | Assign up to three utility units using Drones. See README.md for individual jobs and supply requirements. |
+| Aegis | Provide resistance and share the shell reserve with nearby pilots. The protective effect and a rendered field are separate from physical collision. |
+
+These notes describe controls and intended effects in the current source. See TESTING.md for the smaller set of observed outcomes.

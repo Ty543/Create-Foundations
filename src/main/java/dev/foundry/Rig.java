@@ -39,16 +39,34 @@ final class Rig<T extends LivingEntity, M extends HumanoidModel<T>> extends Rend
         var stack=Suit.worn(pilot);
         if(!(stack.getItem() instanceof Suit))return;
         var f=Suit.active(stack);var n=Suit.read(stack);
+        if(n.getBoolean("lit")&&pilot instanceof net.minecraft.world.entity.decoration.ArmorStand)light=LightTexture.FULL_BRIGHT;
         float deploy=1-Mth.clamp((n.getLong("ready")-pilot.level().getGameTime()-pt)/Math.max(1,n.getInt("duration")),0,1);
         if(f.shell()&&n.contains("outer")){
             var inner=n.copy();inner.remove("shell");inner.remove("outer");
             draw(pose,buf,light,getParentModel(),Catalog.get(n.getInt("form")),inner,walk,amplitude,age,1,true);
         }
         float scale=f.shell()?1.64f:f.index()==21?1.48f:1;
-        pose.pushPose();pose.translate(0,1.5f*(1-scale),0);pose.scale(scale,scale,scale);
+        pose.pushPose();
+        long rolling=n.getLong("roll")-pilot.level().getGameTime();
+        if(!Client.LIMITED.get()&&rolling>0&&rolling<=14&&n.getBoolean("on")){
+            pose.translate(0,.6,0);pose.mulPose(Axis.ZP.rotationDegrees(360*(14-rolling+pt)/14));pose.translate(0,-.6,0);
+        }
+        pose.translate(0,1.5f*(1-scale),0);pose.scale(scale,scale,scale);
         draw(pose,buf,light,getParentModel(),f,n,walk,amplitude,age,Client.LIMITED.get()?1:deploy,Minecraft.getInstance().player!=null&&pilot.distanceToSqr(Minecraft.getInstance().player)>Client.DETAIL.get()*Client.DETAIL.get());
         pose.popPose();
     }
+    static final String[] MARKS={"","101010010000000","010111010101000","100010001010100","001001010100100",
+        "111101101101111","010110010010111","111001111100111","111001111001111","101101111001001","111100111001111","111100111101111","111001001001001","111101111101111","111101111001111"};
+    static final ModelPart[] INSIGNIA=new ModelPart[MARKS.length];
+    static ModelPart insignia(int id){
+        if(INSIGNIA[id]!=null)return INSIGNIA[id];
+        List<ModelPart.Cube> cubes=new ArrayList<>();
+        for(int i=0;i<15;i++)if(MARKS[id].charAt(i)=='1')
+            cubes.add(new ModelPart.Cube(67,84,(i%3-1.5f)*.4f,(i/3-2.5f)*.4f,0,.405f,.405f,.12f,0,0,0,false,128,128,ALL));
+        return INSIGNIA[id]=new ModelPart(cubes,Map.of());
+    }
+    static final String[] FACES={"helmet","breast","piston_left","piston_right","thigh_left","boot_right","hatch_left","pauldron_right"};
+    static final float[][] STAMP={{0,-7,-5.22f},{0,8,-3.6f},{1,7,-3.65f},{-1,7,-3.65f},{0,5,-3.3f},{0,10,-4.32f},{2,6,4.5f},{-1,0,-3.65f}};
     static final int[] ORDER={7,3,4,4,1,0,5,6};
     static void draw(PoseStack pose,MultiBufferSource buf,int light,HumanoidModel<?> model,Catalog.Form f,CompoundTag n,float walk,float amount,float age,float progress,boolean low){
         boolean active=n.getBoolean("on");
@@ -89,12 +107,28 @@ final class Rig<T extends LivingEntity, M extends HumanoidModel<T>> extends Rend
                     ry+=Mth.sin(cycle)*30*amount*side;
                     rz+=side*(active?Mth.cos(cycle)*18*amount:25);
                 }
-                if(b.name.startsWith("tool")&&active)rz+=age*18;
+                if(b.name.startsWith("tool")){
+                    pose.translate(0,0,active?-.10f:.18f);
+                    if(active)rz+=age*18;
+                }
+                if(b.name.startsWith("tank"))pose.translate(side*(active?.07f:0),active?-.06f:0,active?.10f:0);
+                if(b.name.startsWith("vane"))rz+=active?side*(20+Mth.sin(age*.12f)*4):0;
                 if(slot==0&&n.getBoolean("open"))rx-=30;
                 pose.mulPose(Axis.YP.rotationDegrees(ry));pose.mulPose(Axis.XP.rotationDegrees(rx));pose.mulPose(Axis.ZP.rotationDegrees(rz));
                 pose.translate(-x,-y,-z);
                 b.shell.render(pose,buffer,light,OverlayTexture.NO_OVERLAY,tint);
                 if(!low)b.glow.render(pose,buffer,LightTexture.FULL_BRIGHT,OverlayTexture.NO_OVERLAY);
+                if(!low&&b.name.equals(FACES[slot])){
+                    float[] at=STAMP[slot];int emblem=n.getInt("badge"+slot),digit=n.getInt("number"+slot);
+                    pose.translate(at[0]/16,at[1]/16,at[2]/16);
+                    if(slot==6)pose.mulPose(Axis.YP.rotationDegrees(180));
+                    if(emblem>=1&&emblem<=4){
+                        pose.translate(-.047f,0,0);insignia(emblem).render(pose,buffer,light,OverlayTexture.NO_OVERLAY,0xffe8ad46);pose.translate(.047f,0,0);
+                    }
+                    if(digit>0&&digit<=10){
+                        pose.translate(.047f,0,0);insignia(4+digit).render(pose,buffer,light,OverlayTexture.NO_OVERLAY);
+                    }
+                }
                 pose.popPose();
             }
         }

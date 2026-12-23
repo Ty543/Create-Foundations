@@ -39,13 +39,34 @@ for path in (art/'models/item').glob('*.json'):
     assert k in recipes or k=='unfinished_servo' or k in {r[0] for r in forms},k
 for sound,v in json.loads((art/'sounds.json').read_text()).items():
     assert (art/'sounds'/(sound+'.ogg')).read_bytes()[:4]==b'OggS' and v['subtitle'] in lang
+lessons=(root/'design/lessons.tsv').read_text().splitlines()
+assert len(lessons)==11
+for line in lessons:
+    code,title,station,part,form,*steps=line.split('\t')
+    assert len(steps)==3
+    assert lang['create_foundry.ponder.lesson_'+code+'.header']==title
+    assert all(lang['create_foundry.ponder.lesson_'+code+'.text_'+str(i+1)]==msg for i,msg in enumerate(steps))
+    for item in (station,part,form):assert (art/'models/item'/(item+'.json')).is_file(),item
+for path in (art/'blockstates').glob('*.json'):
+    key=path.stem
+    for folder in (art/'models/block',art/'models/item',data/'loot_table/blocks'):
+        assert (folder/path.name).is_file(),(key,folder)
+    assert (art/'textures/block'/(key+'.png')).read_bytes()[1:4]==b'PNG'
+assert (art/'ponder/bay.nbt').read_bytes()==(data/'structure/bay.nbt').read_bytes()
+with open(root/'docs/requirements.csv') as source:
+    checks=list(csv.DictReader(source))
+    assert len(set(x['ID'] for x in checks))==len(checks)
+    assert len([x for x in checks if x['ID'].startswith('EXTRA-')])==63
+    assert all(all(x.values()) for x in checks)
+print('Checked',len(lessons),'service lessons and',len(checks),'distinct acceptance records')
 if len(sys.argv)>1:
     with zipfile.ZipFile(sys.argv[1]) as jar:
         assert jar.testzip() is None
+        assert jar.read('lessons.tsv')==(root/'design/lessons.tsv').read_bytes()
         assert jar.read('forms.tsv')==(root/'design/forms.tsv').read_bytes()
         for path in resource.rglob('*'):
             if path.is_file():assert jar.read(str(path.relative_to(resource)))==path.read_bytes(),path
-        assert all(path.startswith(('dev/foundry/','META-INF/','assets/','data/','forms.tsv','dev/')) for path in jar.namelist())
+        assert all(path.startswith(('dev/foundry/','META-INF/','assets/','data/','forms.tsv','lessons.tsv','dev/')) for path in jar.namelist())
         print('Packaged resources match the source tree')
 print(f'{len(recipes)} acyclic Foundry recipes, {len(forms)} complete eight-slot rig file sets, {len(lang)} localization keys')
 

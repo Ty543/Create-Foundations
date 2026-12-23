@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "ABA",
+    "CDC",
+    "ABA"
+  ],
+  "key": {
+    "A": {
+      "item": "create_foundry:plate"
+    },
+    "B": {
+      "item": "create_foundry:joint"
+    },
+    "C": {
+      "item": "create:brass_sheet"
+    },
+    "D": {
+      "item": "minecraft:chest"
+    }
+  },
+  "result": {
+    "id": "create_foundry:locker",
+    "count": 1
+  }
+}
