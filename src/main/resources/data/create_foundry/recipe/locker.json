@@ -16,7 +16,7 @@
       "item": "create:brass_sheet"
     },
     "D": {
-      "item": "minecraft:chest"
+      "tag": "c:chests/wooden"
     }
   },
   "result": {

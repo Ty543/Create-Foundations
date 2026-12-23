@@ -18,6 +18,7 @@ public record Control(int action) implements CustomPacketPayload {
         ctx.enqueueWork(()->{if(ctx.player() instanceof ServerPlayer p&&p.isAlive()&&!p.isSpectator())apply(p,c.action);});
     }
     static void apply(ServerPlayer p,int k){
+        if(k==191||k==192||k==193){Consent.respond(p,k);return;}
         var stack=Suit.worn(p);
         var level=p.serverLevel();var now=level.getGameTime();
         if(!(stack.getItem() instanceof Suit a)||!Suit.allowed(stack,p))return;

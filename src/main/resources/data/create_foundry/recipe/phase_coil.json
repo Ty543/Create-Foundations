@@ -13,7 +13,7 @@
       "item": "create_foundry:plate"
     },
     "C": {
-      "item": "minecraft:ender_pearl"
+      "tag": "c:ender_pearls"
     },
     "D": {
       "item": "create_foundry:joint"

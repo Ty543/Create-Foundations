@@ -39,8 +39,7 @@ public final class Recovery extends SavedData {
         var records=vault.getCompound(p.getStringUUID());int found=0;
         for(String id:List.copyOf(records.getAllKeys())){
             if(p.getInventory().getFreeSlot()<0)break;
-            var stack=ItemStack.parseOptional(p.registryAccess(),records.getCompound(id));
-            if(!stack.isEmpty()&&Suit.allowed(stack,p)&&p.getInventory().add(stack)){records.remove(id);found++;setDirty();}
+            if(retrieveSerial(p,id))found++;
         }
         if(found>0)Suit.message(p,"Recovered "+found+" frame(s) from the Foundry vault");
         if(!records.isEmpty())Suit.message(p,"Free an inventory slot, then use the Foundry workbench to recover gear");
@@ -51,14 +50,22 @@ public final class Recovery extends SavedData {
         var records=vault.getCompound(p.getStringUUID());
         if(!records.contains(serial))return false;
         var stack=ItemStack.parseOptional(p.registryAccess(),records.getCompound(serial));
-        if(stack.isEmpty()||!Suit.allowed(stack,p)||!p.getInventory().add(stack))return false;
+        if(stack.isEmpty()||!Suit.allowed(stack,p))return false;
+        String tx=Ledger.get(p).begin(p,"recovery_claim",Ledger.suitPayload(p,stack));
         records.remove(serial);vault.put(p.getStringUUID(),records);setDirty();
+        if(!p.getInventory().add(stack)){
+            records.put(serial,stack.save(p.registryAccess()));vault.put(p.getStringUUID(),records);setDirty();
+            Ledger.get(p).rollback(tx);return false;
+        }
+        Ledger.get(p).commit(tx);
         Suit.message(p,"Recovered 1 frame from the Foundry vault");
         return true;
     }
+    boolean claim(ServerPlayer p,String serial){return retrieveSerial(p,serial);}
     @SubscribeEvent(priority=EventPriority.LOWEST)
     public static void death(LivingDropsEvent e){
         if(!(e.getEntity() instanceof ServerPlayer p))return;
+        Ledger.get(p).reconcile(p);
         Pieces.recover(p);
         Iterator<ItemEntity> iter=e.getDrops().iterator();
         while(iter.hasNext()){
@@ -68,7 +75,7 @@ public final class Recovery extends SavedData {
             }
         }
     }
-    @SubscribeEvent public static void respawn(PlayerEvent.PlayerRespawnEvent e){if(e.getEntity() instanceof ServerPlayer p)get(p).retrieve(p);}
-    @SubscribeEvent public static void join(PlayerEvent.PlayerLoggedInEvent e){if(e.getEntity() instanceof ServerPlayer p){Pieces.recover(p);get(p).retrieve(p);}}
-    @SubscribeEvent public static void leave(PlayerEvent.PlayerLoggedOutEvent e){if(e.getEntity() instanceof ServerPlayer p)Pieces.recover(p);}
+    @SubscribeEvent public static void respawn(PlayerEvent.PlayerRespawnEvent e){if(e.getEntity() instanceof ServerPlayer p){Ledger.get(p).reconcile(p);get(p).retrieve(p);}}
+    @SubscribeEvent public static void join(PlayerEvent.PlayerLoggedInEvent e){if(e.getEntity() instanceof ServerPlayer p){Ledger.get(p).reconcile(p);Pieces.recover(p);get(p).retrieve(p);}}
+    @SubscribeEvent public static void leave(PlayerEvent.PlayerLoggedOutEvent e){if(e.getEntity() instanceof ServerPlayer p){Pieces.recover(p);Consent.clear(p);}}
 }

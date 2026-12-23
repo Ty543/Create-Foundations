@@ -13,7 +13,7 @@
       "item": "create:copper_sheet"
     },
     "C": {
-      "item": "minecraft:redstone"
+      "tag": "c:dusts/redstone"
     },
     "D": {
       "item": "minecraft:amethyst_shard"

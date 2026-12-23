@@ -135,7 +135,7 @@ final class Field {
         var p=l.getPlayerByUUID(tag.getUUID("pilot"));
         if(!(p instanceof ServerPlayer user)||!p.isAlive()||p.distanceToSqr(unit)>400){unit.discard();return;}
         var s=Suit.worn(p);var n=Suit.read(s);
-        if(!n.getBoolean("on")||n.getInt("shell")!=28||n.getInt("reserve")<10){unit.discard();return;}
+        if(!Suit.allowed(s,p)||!n.getBoolean("on")||n.getInt("shell")!=28||n.getInt("reserve")<10){unit.discard();return;}
         int i=tag.getInt("wing");
         double angle=unit.tickCount*.04+2.094*i;
         var goal=p.getEyePosition().add(Math.cos(angle)*1.6,.6,Math.sin(angle)*1.6);

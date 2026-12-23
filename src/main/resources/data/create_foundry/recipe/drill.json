@@ -13,7 +13,7 @@
       "item": "create_foundry:plate"
     },
     "C": {
-      "item": "minecraft:diamond"
+      "tag": "c:gems/diamond"
     },
     "D": {
       "item": "create_foundry:joint"

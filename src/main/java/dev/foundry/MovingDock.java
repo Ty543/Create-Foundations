@@ -7,10 +7,11 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.fml.ModList;
+import java.util.UUID;
 
 final class MovingDock extends MovingInteractionBehaviour {
     static void register(){REGISTRY.register(Foundry.block("hangar"),new MovingDock());}
-    static boolean sableLoaded(){return ModList.get().isLoaded("sable");}
+    static boolean sableLoaded(){return Integrations.sable();}
     static Vec3 worldPoint(AbstractContraptionEntity vehicle,BlockPos local){
         Vec3 point=vehicle.toGlobalVector(Vec3.atCenterOf(local),1f);
         if(!sableLoaded())return point;
@@ -44,7 +45,18 @@ final class MovingDock extends MovingInteractionBehaviour {
         if(pilot.isSpectator()||!pilot.isAlive())return false;
         if(!Vehicles.contraptionSafe(vehicle,pos))return false;
         if(pilot.distanceToSqr(worldPoint(vehicle,pos))>36)return false;
+        UUID owner=hangarOwner(vehicle,pos);
+        if(owner!=null&&!owner.equals(pilot.getUUID()))return false;
         return true;
+    }
+    static UUID hangarOwner(AbstractContraptionEntity vehicle,BlockPos pos){
+        if(vehicle==null||vehicle.getContraption()==null)return null;
+        try{
+            var be=vehicle.getContraption().getBlockEntityClientSide(pos);
+            if(be instanceof Depot depot)return depot.owner;
+        }catch(Throwable ignored){}
+        if(vehicle.level().getBlockEntity(pos) instanceof Depot depot)return depot.owner;
+        return null;
     }
     static boolean dock(Player pilot,AbstractContraptionEntity vehicle,BlockPos pos){
         if(!canDock(pilot,vehicle,pos))return false;

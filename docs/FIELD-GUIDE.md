@@ -43,4 +43,6 @@ First unlock the core through all 22 regular research entries. Research each out
 
 The Omni-Suit can detach any of the eight sections. Detach spends 80 FE and deploys a stationed piece that keeps the core serial, owner, finish and wear. Arm pieces draw nearby drops toward the pilot. Recall reattaches the same piece. Death, logout and login recover deployed pieces onto the core so a serial is not duplicated or lost.
 
+Rescue and suit relocation require consent. Offer transport from the editor, then the other pilot Accepts or Denies within 15 seconds. Owner Override dismounts, ejects a passenger or clears a pending request. Stations, vaults, hangars, docks, drones, Fabricator jobs and Omni pieces stay locked to the owner UUID.
+
 These notes describe controls and intended effects in the current source. See TESTING.md for the smaller set of observed outcomes.

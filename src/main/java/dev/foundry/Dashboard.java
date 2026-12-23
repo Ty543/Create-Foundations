@@ -67,6 +67,9 @@ final class Dashboard extends Screen {
         button("HUD",226,167,67,"Toggle helmet display",()->hud=!hud);
         if(omni){act("Adapt",155,184,50,"Automatic underwater form");act("Return",226,184,47,"Return outer shell to dock");}
         act("Rescue",226,201,82,"Offer nearby player transport");
+        button("Accept",8,8,52,"Accept a pending rescue or relocation",()->Client.send(191));
+        button("Deny",62,8,46,"Deny a pending rescue or relocation",()->Client.send(192));
+        button("Override",110,8,58,"Owner override: dismount, eject or clear consent",()->Client.send(193));
         button("Wheel",155,201,67,"Open command wheel",()->{radial=true;rebuildWidgets();});
     }
     @Override public void tick(){if(!(Suit.worn(minecraft.player).getItem() instanceof Suit))onClose();}

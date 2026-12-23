@@ -28,7 +28,7 @@
       "item": "create_foundry:core"
     },
     "H": {
-      "item": "minecraft:netherite_ingot"
+      "tag": "c:ingots/netherite"
     }
   },
   "result": {

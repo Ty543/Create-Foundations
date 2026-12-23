@@ -55,6 +55,12 @@ Run the commands in the README from the project root with a JDK 21. GameTest run
 | movingDock | Reject missing contraptions and unsuited pilots, keep owner lock, and probe optional Sable without requiring it |
 | fabricatorMill | Craft an iron block from reserved ingots, reject incomplete bills, low energy and cooldown, and restore inputs on cancel |
 | omniPieces | Detach and recall an Omni piece, preserve serial and finish, deny a foreign recall, and recover deployed pieces |
+| rescueConsent | Offer, deny, accept, expire and override a two-player rescue, and require consent before relocating another pilot's frame |
+| ownershipIsolation | Deny a visitor locker, hangar, maintenance, vault, controller, Omni recall and Fabricator actions |
+| contentionSafety | Hold a station writer claim, reject a second writer, and claim a recovery serial only once |
+| crashJournal | Leave recovery, Fabricator and Omni piece transactions pending, then reconcile without loss or duplication |
+| multiplayerSession | Run consent, ownership, contention and journal checks with two distinct fake players |
+| optionalIntegrations | Probe JEI, CC, Jade and Sable without requiring them, and confirm tag-based recipes still load |
 
 The suite calls internal actions with fake players and clears cooldowns when testing a sequence. It does not simulate every input, a real player's travel, shell ability behavior, packet latency, or two networked clients. The machine reload test is an in-memory serialization round trip. The active-system smoke test does not validate each environmental effect. The resource audit checks JSON parsing, internal ingredient references and cycles, geometry counts and dimensions, names, file signatures and packaged bytes. It cannot establish survival balance, visual fit, audio quality or that every external ingredient is accessible.
 

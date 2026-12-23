@@ -40,7 +40,7 @@ Diagnostics for individual parts|Dashboard|forms/0.png|No consumption graph
 Stabilized flight, cruise, hover and rolls|Operations Control Rig||Roll moves the frame and rotates the rig. Camera and skin alignment unverified
 Distinct movement and deployment audio|tools/assets.py Operations||Shared synthesized sounds with pitch variation
 Portable refitting and field repair|Service Control||Field plate repair and donor exchange
-Rescue after explicit consent|Dispatch Operations||Chat invitation and sneak interaction
+Rescue after explicit consent|Dispatch Consent Operations Control|FoundryTests.rescueConsent|Time-bounded request/accept/deny with owner override. Live two-client UI pending
 Third-party chassis and attachment API|FoundryApi||Base-derived mechanics and offhand callback only
 Automatic swimming and saved presets|Control Operations||Movement and paint subset
 Reduce power use while idle|Operations||Economy halves drive cost
@@ -52,32 +52,32 @@ Parallel production, diagnostics and arm upgrades|Works Workshop Tooling|gametes
 Deploy repair and supply drones|Field Fleet Control|fleet_start.png fleet_done.png delivery.png placed.png|Short-range operation verified. More complex tasks and routing untested
 Weight impacts energy and mobility|Operations||Per-part combined mass
 Creative prototyping in isolation|Works DebugCommands|dispatch.png|Separate test instance. Prototype items are transferable
-Redstone and CC peripherals|Works Peripheral||Startup tested. Lua and signal tests pending
+Redstone and CC peripherals|Works Peripheral Integrations|FoundryTests.optionalIntegrations|Lua telemetry and owner-gated control. Live CC runtime pending
 Milestone advancements|tools/assets.py|addons-client.log|Acquisition triggers only
 Helmet optics, zoom and block data|Operations Jade Client|jade.png|Night vision and machine overlays. Optical zoom unverified
 Nano recovery with visible reforming|Operations Rig||Gradual repair and damage coloring
 Maintenance, cleaning, repaint, refit|Works Dashboard Depot|FoundryTests.maintenance|Maintenance bay services a worn frame beside a powered gantry
 Heat and cooling cycle|Operations Works||Cooling item used for manufacture
 Exchange power cells|Control Dashboard||
-Prevent unauthorized use|Works Suit Dispatch|gametest-addons.log|Owner check tested with two fake players
+Prevent unauthorized use|Works Suit Dispatch Depot Recovery Pieces Factory MovingDock|FoundryTests.ownershipIsolation|UUID ownership across stations, recovery, drones, factory and pieces. Live two-client session pending
 Deploy traditional suit cases|Service||Creative duplication edge cases pending
 Arcade and advanced flight inertia|Operations Control||
 Underground scans|Field Operations||Bounded depth and ore probes
 Navigate from expedition beacons|Service||Local home marking
-Wireless charging zones|Depot DepotMenu|transmitter.png gametest-base.log|Rate, budget, range and permissions tested with fake players. Real multi-user contention pending
+Wireless charging zones|Depot DepotMenu Access Recovery Works|FoundryTests.contentionSafety|Single-writer claims and atomic recovery. Live concurrent clients pending
 Transfer energy between suits|Operations||
 Pose and light display stands|Operations Rig Depot|hangar.png falcon.png|Hangar pose and illumination states. Inspect all poses for clipping
 Per-piece names, logos and decals|Dashboard Control Rig|finish.png flux.png|Original marks, single digit and named tags. No external upload path
 Construction ghost previews|Field Client||Wireframe projection. Preview depth and occlusion untested
 Transfer cargo with nearby storage|Service Operations||Backpack and loose pickup only
 Accessible visor weather effects|Client||Optional rain overlay. Untested
-JEI recipes and Jade status|Journal Jade|jei.png jade.png|Base costs shown. Config overrides require review
+JEI recipes and Jade status|Journal Jade Integrations|jei.png jade.png FoundryTests.optionalIntegrations|Config-scaled gantry costs and optional classloading. Live JEI/Jade runtime pending
 Persist full identity, inventory and session|Suit Works Recovery|gametest-addons.log|No universal location journal
-Survive death, logout, crash and duplication attempts|Recovery Works|gametest-addons.log|Vault deduplication and machine reload tested. No crash-safe transaction log
+Survive death, logout, crash and duplication attempts|Recovery Ledger Works Factory Pieces|FoundryTests.crashJournal|SavedData journal reconciles pending claims, factory reserves and pieces. Live crash/reload pending
 Gameplay and visual configuration|Foundry Client||Server and client TOML options
-Synchronize rendering, movement and permissions|Control Operations|gametest-addons.log|Live two-client session pending
+Synchronize rendering, movement and permissions|Control Operations Consent Access|FoundryTests.multiplayerSession|Two fake-player session covers consent, ownership and journal. Live two-client session pending
 Performance and accessibility presets|Client Rig||Distance cutoff and reduced movement only
-Verify exact Gears & Footsteps pack|build.gradle|addons-client.log|No supplied pack. Provisional profile smoke tested"""
+Verify exact Gears & Footsteps pack|build.gradle Integrations recipes|FoundryTests.optionalIntegrations|Tag recipes and optional-mod guards. Exact pack export still unavailable"""
 assert len(extra.splitlines())==63
 for i,line in enumerate(extra.splitlines(),1):row('EXTRA-%02d'%i,*line.split('|'))
 for spec in """Workbench and advanced editor|Service Dashboard|forms/0.png
@@ -110,7 +110,7 @@ Suit case|Service|
 Locker|Depot DepotMenu DepotScreen|locker.png
 Cargo inventory|Service|
 Environmental controls|Dashboard|
-Power sharing and rescue consent|Dispatch Dashboard|
+Power sharing and rescue consent|Dispatch Consent Dashboard Control|FoundryTests.rescueConsent
 Gameplay and rendering configuration|Client Foundry|
 Creative test suite|Workshop DebugCommands|gantry.png""".splitlines():
     goal,src,ev=spec.split('|')

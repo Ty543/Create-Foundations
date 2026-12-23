@@ -48,6 +48,8 @@ final class Pieces {
         n.putInt("energy",n.getInt("energy")-80);
         n.putInt("heat",Math.min(100,n.getInt("heat")+3));
         n.putLong("pieceReady",p.level().getGameTime()+12);
+        var payload=new CompoundTag();payload.putInt("part",part);payload.put("piece",piece);
+        n.putString("pieceTx"+part,Ledger.get(p).begin(p,"piece_detach",payload));
         Suit.message(p,Catalog.PARTS.get(part)+" deployed");
         return true;
     }
@@ -78,6 +80,7 @@ final class Pieces {
         }
         discard(p,n,part);
         restore(n,part,piece);
+        if(n.contains("pieceTx"+part)){Ledger.get(p).commit(n.getString("pieceTx"+part));}
         clear(n,part);
         Suit.message(p,Catalog.PARTS.get(part)+" reattached");
         return true;
@@ -94,7 +97,7 @@ final class Pieces {
         if(piece.contains("integrity"))n.putInt("integrity",Math.min(n.getInt("integrity"),piece.getInt("integrity")));
     }
     static void clear(CompoundTag n,int part){
-        n.remove("detach"+part);n.remove("piece"+part);n.remove("pieceId"+part);
+        n.remove("detach"+part);n.remove("piece"+part);n.remove("pieceId"+part);n.remove("pieceTx"+part);
     }
     static void discard(ServerPlayer p,CompoundTag n,int part){
         if(!(p.level() instanceof ServerLevel level))return;

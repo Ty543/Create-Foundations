@@ -34,11 +34,15 @@ public final class Operations {
         if(e.getTarget() instanceof ArmorStand a&&a.getTags().contains("foundry_stand")){
             e.setCanceled(true);e.setCancellationResult(InteractionResult.SUCCESS);
             if(!(e.getEntity() instanceof ServerPlayer p)||e.getHand()!=InteractionHand.MAIN_HAND||p.isSpectator())return;
-            var stack=Suit.worn(a);if(!Suit.allowed(stack,p))return;
+            var stack=Suit.worn(a);
+            if(!Consent.tryStand(p,a,stack))return;
             var n=Suit.read(stack);
             if(p.isShiftKeyDown()){
                 if(p.getInventory().getFreeSlot()<0)return;
-                a.setItemSlot(EquipmentSlot.CHEST,ItemStack.EMPTY);a.discard();p.getInventory().add(stack);return;
+                String tx=Ledger.get(p).begin(p,"suit_transfer",Ledger.suitPayload(p,stack));
+                a.setItemSlot(EquipmentSlot.CHEST,ItemStack.EMPTY);a.discard();
+                if(!p.getInventory().add(stack)){Recovery.get(p).store(p,stack);Ledger.get(p).rollback(tx);return;}
+                Ledger.get(p).commit(tx);return;
             }
             n.putBoolean("open",!n.getBoolean("open"));Suit.save(stack,n);
             a.getPersistentData().putUUID("pilot",p.getUUID());a.getPersistentData().putLong("timeout",a.level().getGameTime()+200);
@@ -49,7 +53,8 @@ public final class Operations {
         if(e.getTarget().getTags().contains("foundry_stand"))e.setCanceled(true);
         if(e.getTarget() instanceof ServerPlayer pilot&&e.getEntity() instanceof ServerPlayer p&&p.isShiftKeyDown()){
             var data=p.getPersistentData();
-            if(data.hasUUID("foundry_rescuer")&&pilot.getUUID().equals(data.getUUID("foundry_rescuer"))){
+            Consent.expire(p);
+            if(p.getPersistentData().hasUUID("foundry_rescuer")&&pilot.getUUID().equals(p.getPersistentData().getUUID("foundry_rescuer"))){
                 Dispatch.rescue(p,false);e.setCanceled(true);
             }
         }
@@ -139,6 +144,7 @@ public final class Operations {
     @SubscribeEvent public static void tick(PlayerTickEvent.Post e){
         if(!(e.getEntity() instanceof ServerPlayer p)||!p.isAlive()||p.isSpectator())return;
         Training.tick(p);
+        Consent.expire(p);
         var s=Suit.worn(p);
         if(!(s.getItem() instanceof Suit a)||!Suit.allowed(s,p))return;
         var l=p.serverLevel();var n=Suit.read(s);
