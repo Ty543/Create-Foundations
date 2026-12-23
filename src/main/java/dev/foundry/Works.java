@@ -14,7 +14,7 @@ public class Works extends KineticBlockEntity {
     static final int OUTPUT=9, FINISH=12000;
     UUID owner;
     int selected,job=-1,progress,studied,shells;
-    boolean auto,repeat,parallel,quality;
+    boolean auto,repeat,parallel,quality,internalTransfer;
     final ArrayDeque<Integer> queue=new ArrayDeque<>();
     static final int LIMIT=8;
     boolean exportable(){
@@ -54,7 +54,25 @@ public class Works extends KineticBlockEntity {
     final ItemStackHandler inventory=new ItemStackHandler(10){
         @Override protected void onContentsChanged(int slot){setChanged();}
         @Override public boolean isItemValid(int i,ItemStack s){return i!=OUTPUT||s.getItem() instanceof Suit;}
+        @Override public ItemStack extractItem(int slot,int amount,boolean simulate){
+            ItemStack extracted=super.extractItem(slot,amount,simulate);
+            if(!simulate&&!internalTransfer)notifyExtractedSuit(slot,extracted);
+            return extracted;
+        }
+        @Override public void setStackInSlot(int slot,ItemStack stack){
+            ItemStack previous=getStackInSlot(slot).copy();
+            super.setStackInSlot(slot,stack);
+            if(internalTransfer)return;
+            notifyReplacedSuit(slot,previous,stack);
+        }
+        @Override public void deserializeNBT(HolderLookup.Provider provider,CompoundTag nbt){
+            boolean previous=internalTransfer;internalTransfer=true;
+            try{super.deserializeNBT(provider,nbt);}
+            finally{internalTransfer=previous;}
+        }
     };
+    void beginInternalTransfer(){internalTransfer=true;}
+    void endInternalTransfer(){internalTransfer=false;}
     final IItemHandler automation=new RangedWrapper(inventory,0,10){
         @Override public ItemStack extractItem(int i,int amount,boolean simulate){
             ItemStack extracted=i==OUTPUT && auto && exportable()?super.extractItem(i,amount,simulate):ItemStack.EMPTY;
@@ -71,6 +89,14 @@ public class Works extends KineticBlockEntity {
         var n=Suit.read(extracted);
         if(!n.hasUUID("serial")||level==null||level.isClientSide||!(level instanceof net.minecraft.server.level.ServerLevel serverLevel))return;
         Ledger.get(serverLevel.getServer()).cancelSourceTransfer(serverLevel,worldPosition,slot,n.getUUID("serial"));
+    }
+    void notifyReplacedSuit(int slot,ItemStack previous,ItemStack next){
+        if(previous==null||previous.isEmpty()||!(previous.getItem() instanceof Suit))return;
+        var n=Suit.read(previous);
+        if(!n.hasUUID("serial"))return;
+        UUID serial=n.getUUID("serial");
+        if(next!=null&&next.getItem() instanceof Suit&&serial.equals(FoundryApi.serial(next).orElse(null)))return;
+        notifyExtractedSuit(slot,previous);
     }
     boolean claim(Player p){
         if(owner==null){owner=p.getUUID();setChanged();}
@@ -200,7 +226,11 @@ public class Works extends KineticBlockEntity {
     @Override public void invalidate(){SuitStores.untrack(this);super.invalidate();}
     @Override public void onChunkUnloaded(){SuitStores.untrack(this);super.onChunkUnloaded();}
     @Override public void destroy(){
-        if(level!=null&&!level.isClientSide)for(int i=0;i<=OUTPUT;i++)net.minecraft.world.Containers.dropItemStack(level,worldPosition.getX()+.5,worldPosition.getY()+1,worldPosition.getZ()+.5,inventory.extractItem(i,64,false));
+        if(level!=null&&!level.isClientSide)for(int i=0;i<=OUTPUT;i++){
+            var dropped=inventory.getStackInSlot(i).copy();
+            notifyExtractedSuit(i,dropped);
+            net.minecraft.world.Containers.dropItemStack(level,worldPosition.getX()+.5,worldPosition.getY()+1,worldPosition.getZ()+.5,inventory.extractItem(i,64,false));
+        }
         super.destroy();
     }
     @Override protected void write(CompoundTag t,HolderLookup.Provider r,boolean sync){
@@ -210,7 +240,11 @@ public class Works extends KineticBlockEntity {
         t.putInt("progress",progress);t.putInt("job",job);t.putInt("selected",selected);t.putInt("studied",studied);t.putInt("shells",shells);t.putBoolean("export",auto);t.putBoolean("repeat",repeat);
     }
     @Override protected void read(CompoundTag t,HolderLookup.Provider r,boolean sync){
-        super.read(t,r,sync);if(t.contains("parts"))inventory.deserializeNBT(r,t.getCompound("parts"));if(t.hasUUID("owner"))owner=t.getUUID("owner");
+        super.read(t,r,sync);
+        boolean previous=internalTransfer;internalTransfer=true;
+        try{if(t.contains("parts"))inventory.deserializeNBT(r,t.getCompound("parts"));}
+        finally{internalTransfer=previous;}
+        if(t.hasUUID("owner"))owner=t.getUUID("owner");
         queue.clear();
         for(int entry:t.getIntArray("queue"))if(entry>=0&&entry<Catalog.FORMS.size()&&queue.size()<LIMIT)queue.addLast(entry);
         quality=t.getBoolean("quality");parallel=t.getBoolean("parallel");

@@ -6,7 +6,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import java.util.ArrayList;
 import java.util.List;
@@ -60,10 +59,11 @@ public final class Ledger extends SavedData {
             String kind=tx.getString("kind");
             if(!"suit_transfer".equals(kind)&&!"hangar_transfer".equals(kind)&&!"locker_swap".equals(kind)&&!"maintenance_swap".equals(kind))continue;
             var payload=tx.getCompound("payload");
-            boolean match=serial!=null&&payload.hasUUID("serial")&&serial.equals(payload.getUUID("serial"));
-            if(!match&&payload.contains("sourceDim")&&dim.equals(payload.getString("sourceDim"))
+            boolean match;
+            if(serial!=null&&payload.hasUUID("serial"))match=serial.equals(payload.getUUID("serial"));
+            else match=payload.contains("sourceDim")&&dim.equals(payload.getString("sourceDim"))
                 &&payload.contains("sourcePos")&&payload.getLong("sourcePos")==packed
-                &&(!payload.contains("sourceSlot")||payload.getInt("sourceSlot")==slot||slot<0))match=true;
+                &&(!payload.contains("sourceSlot")||payload.getInt("sourceSlot")==slot||slot<0);
             if(!match)continue;
             journal.remove(id);changed=true;
         }
@@ -118,7 +118,7 @@ public final class Ledger extends SavedData {
         boolean keep=false;
         switch(kind){
             case "recovery_claim" -> restoreRecovery(player,payload);
-            case "factory_reserve" -> keep=!restoreFactory(player,payload,tx.getString("id"),tx.getBoolean("active"));
+            case "factory_reserve" -> keep=!restoreFactory(player,tx.getString("id"),tx);
             case "piece_detach" -> Pieces.recover(player);
             case "hangar_transfer","locker_swap","suit_transfer","maintenance_swap" -> keep=restoreSuit(player,payload);
             default -> {}
@@ -131,12 +131,15 @@ public final class Ledger extends SavedData {
         var stack=ItemStack.parseOptional(player.registryAccess(),payload.getCompound("stack"));
         if(stack.isEmpty()||!Suit.read(stack).hasUUID("serial"))return;
         UUID serial=Suit.read(stack).getUUID("serial");
-        if(holds(player,serial))return;
+        if(serialExists(player,serial,payload))return;
         Recovery.get(player).store(player,stack);
     }
-    boolean restoreFactory(ServerPlayer player,CompoundTag payload,String txId,boolean active){
+    boolean restoreFactory(ServerPlayer player,String txId,CompoundTag tx){
+        var payload=tx==null?new CompoundTag():tx.getCompound("payload");
+        boolean active=tx!=null&&tx.getBoolean("active");
         if(restoreFactoryPass(player,payload,txId,false))return true;
-        if(restoreFactoryPass(player,payload,txId,true))return true;
+        boolean keyed=active||payload.hasUUID("suitSerial");
+        if(!keyed&&restoreFactoryPass(player,payload,txId,true))return true;
         // Keep the reservation if a matching busy suit still exists outside this player's inventory.
         if(txId!=null&&!txId.isEmpty()&&SuitStores.txExists(player.getServer(),txId))return false;
         // Active jobs stay pending when the suit is stored outside scanned containers.
@@ -222,13 +225,4 @@ public final class Ledger extends SavedData {
         return tx.hasUUID("player")?tx.getUUID("player"):null;
     }
     @SubscribeEvent public static void started(ServerStartedEvent e){get(e.getServer()).reconcileAll(e.getServer());}
-    @SubscribeEvent public static void login(PlayerEvent.PlayerLoggedInEvent e){
-        if(e.getEntity() instanceof ServerPlayer p){Recovery.get(p).retrieve(p);get(p).reconcile(p);}
-    }
-    @SubscribeEvent public static void respawn(PlayerEvent.PlayerRespawnEvent e){
-        if(e.getEntity() instanceof ServerPlayer p){Recovery.get(p).retrieve(p);get(p).reconcile(p);}
-    }
-    @SubscribeEvent public static void clone(PlayerEvent.Clone e){
-        if(e.getEntity() instanceof ServerPlayer p){Recovery.get(p).retrieve(p);get(p).reconcile(p);}
-    }
 }

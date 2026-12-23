@@ -20,7 +20,7 @@ final class Depot extends BlockEntity {
     final int kind;
     UUID owner;
     int range=6,course,spacing=4,stages=5,output,rpm,bayPart;
-    boolean enabled,shared;
+    boolean enabled,shared,internalTransfer;
     final ItemStackHandler rack=new ItemStackHandler(4){
         public boolean isItemValid(int i,ItemStack stack){
             return stack.getItem() instanceof Suit && !Suit.read(stack).contains("shell");
@@ -28,15 +28,36 @@ final class Depot extends BlockEntity {
         protected void onContentsChanged(int i){setChanged();}
         @Override public ItemStack extractItem(int slot,int amount,boolean simulate){
             ItemStack extracted=super.extractItem(slot,amount,simulate);
-            if(!simulate)notifyExtractedSuit(slot,extracted);
+            if(!simulate&&!internalTransfer)notifyExtractedSuit(slot,extracted);
             return extracted;
         }
+        @Override public void setStackInSlot(int slot,ItemStack stack){
+            ItemStack previous=getStackInSlot(slot).copy();
+            super.setStackInSlot(slot,stack);
+            if(internalTransfer)return;
+            notifyReplacedSuit(slot,previous,stack);
+        }
+        @Override public void deserializeNBT(HolderLookup.Provider provider,CompoundTag nbt){
+            boolean previous=internalTransfer;internalTransfer=true;
+            try{super.deserializeNBT(provider,nbt);}
+            finally{internalTransfer=previous;}
+        }
     };
+    void beginInternalTransfer(){internalTransfer=true;}
+    void endInternalTransfer(){internalTransfer=false;}
     void notifyExtractedSuit(int slot,ItemStack extracted){
         if(extracted==null||extracted.isEmpty()||!(extracted.getItem() instanceof Suit))return;
         var n=Suit.read(extracted);
         if(!n.hasUUID("serial")||level==null||level.isClientSide||!(level instanceof net.minecraft.server.level.ServerLevel serverLevel))return;
         Ledger.get(serverLevel.getServer()).cancelSourceTransfer(serverLevel,worldPosition,slot,n.getUUID("serial"));
+    }
+    void notifyReplacedSuit(int slot,ItemStack previous,ItemStack next){
+        if(previous==null||previous.isEmpty()||!(previous.getItem() instanceof Suit))return;
+        var n=Suit.read(previous);
+        if(!n.hasUUID("serial"))return;
+        UUID serial=n.getUUID("serial");
+        if(next!=null&&next.getItem() instanceof Suit&&serial.equals(FoundryApi.serial(next).orElse(null)))return;
+        notifyExtractedSuit(slot,previous);
     }
     Depot(BlockPos pos,BlockState state){
         super(Foundry.DEPOT.get(),pos,state);kind=TYPES.indexOf(((Unit)state.getBlock()).role);
@@ -60,7 +81,9 @@ final class Depot extends BlockEntity {
     @Override protected void loadAdditional(CompoundTag t,HolderLookup.Provider r){
         super.loadAdditional(t,r);
         owner=t.hasUUID("owner")?t.getUUID("owner"):null;
-        if(t.contains("rack"))rack.deserializeNBT(r,t.getCompound("rack"));
+        boolean previous=internalTransfer;internalTransfer=true;
+        try{if(t.contains("rack"))rack.deserializeNBT(r,t.getCompound("rack"));}
+        finally{internalTransfer=previous;}
         enabled=t.getBoolean("enabled");shared=t.getBoolean("shared");
         range=Math.clamp(t.getInt("range"),2,12);course=Math.clamp(t.getInt("course"),0,3);
         spacing=Math.clamp(t.getInt("spacing"),2,6);stages=Math.clamp(t.getInt("stages"),2,10);
@@ -204,7 +227,9 @@ final class Depot extends BlockEntity {
         if(!authorized(p))return false;
         if(!Access.begin(this,p)){Suit.message(p,"Station busy");return false;}
         try{
-        return commitAction(p,key);
+            beginInternalTransfer();
+            try{return commitAction(p,key);}
+            finally{endInternalTransfer();}
         }finally{Access.end(this);}
     }
     boolean commitAction(ServerPlayer p,int key){
@@ -291,7 +316,10 @@ final class Depot extends BlockEntity {
         }
         @Override protected void onRemove(BlockState old,Level level,BlockPos pos,BlockState next,boolean moving){
             if(!old.is(next.getBlock())&&!level.isClientSide&&level.getBlockEntity(pos) instanceof Depot depot){
-                for(int i=0;i<4;i++)net.minecraft.world.Containers.dropItemStack(level,pos.getX(),pos.getY(),pos.getZ(),depot.rack.extractItem(i,1,false));
+                for(int i=0;i<4;i++){
+                    depot.notifyExtractedSuit(i,depot.rack.getStackInSlot(i).copy());
+                    net.minecraft.world.Containers.dropItemStack(level,pos.getX(),pos.getY(),pos.getZ(),depot.rack.extractItem(i,1,false));
+                }
             }
             super.onRemove(old,level,pos,next,moving);
         }

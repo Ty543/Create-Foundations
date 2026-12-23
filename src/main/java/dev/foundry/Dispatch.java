@@ -25,11 +25,18 @@ final class Dispatch {
         if(worn.isEmpty()&&dock.getItem() instanceof Suit a&&!a.form.shell()&&Suit.allowed(dock,p)){
             String tx=Ledger.get(p).begin(p,"suit_transfer",Ledger.suitPayload(p,dock,l.dimension().location().toString(),pos,9));
             if(!Suit.fit(p,dock.copy(),45)){Ledger.get(p).rollback(tx);Suit.message(p,"One endpoint must be empty. Return outer shells first.");return;}
-            w.inventory.setStackInSlot(9,ItemStack.EMPTY);Ledger.get(p).commit(tx);
+            w.beginInternalTransfer();
+            try{w.inventory.setStackInSlot(9,ItemStack.EMPTY);}
+            finally{w.endInternalTransfer();}
+            Ledger.get(p).commit(tx);
             Ledger.get(p).flush(p.getServer());
         }else if(dock.isEmpty()&&worn.getItem() instanceof Suit&&Suit.allowed(worn,p)&&!Suit.read(worn).contains("shell")&&p.containerMenu==p.inventoryMenu){
             String tx=Ledger.get(p).begin(p,"suit_transfer",Ledger.suitPayload(p,worn,l.dimension().location().toString(),pos,9));
-            p.setItemSlot(EquipmentSlot.CHEST,ItemStack.EMPTY);w.inventory.setStackInSlot(9,worn);Ledger.get(p).commit(tx);
+            p.setItemSlot(EquipmentSlot.CHEST,ItemStack.EMPTY);
+            w.beginInternalTransfer();
+            try{w.inventory.setStackInSlot(9,worn);}
+            finally{w.endInternalTransfer();}
+            Ledger.get(p).commit(tx);
             Ledger.get(p).flush(p.getServer());
         }else{Suit.message(p,"One endpoint must be empty. Return outer shells first.");return;}
         w.setChanged();w.sendData();

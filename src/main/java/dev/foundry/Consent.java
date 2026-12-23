@@ -200,8 +200,6 @@ final class Consent {
         if(owner==null||!pending(owner))return false;
         var data=owner.getPersistentData();
         UUID current=pendingActor(data);
-        String pending=pendingKind(data);
-        UUID pendingSuit=data.hasUUID(PENDING_SUIT)?data.getUUID(PENDING_SUIT):null;
         if(current==null)return false;
         if(identicalPending(owner,actor,kind,serial))return false;
         return true;

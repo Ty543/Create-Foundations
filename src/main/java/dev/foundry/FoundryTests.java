@@ -1391,6 +1391,148 @@ public class FoundryTests {
         carrier.getInventory().clearContent();carrier.getEnderChestInventory().setItem(0,ItemStack.EMPTY);
         carrier.setItemSlot(EquipmentSlot.CHEST,ItemStack.EMPTY);
     }
+    @GameTest(template="bay") public static void reusedSlot(GameTestHelper h){
+        var p=pilot(h,"reuse_slot");p.moveTo(h.absolutePos(UNIT.above(6)),0,0);h.getLevel().addFreshEntity(p);
+        Works w=h.getBlockEntity(UNIT);w.claim(p);w.auto=true;
+        var suitA=new ItemStack(Foundry.item("gecko"));Suit.init(suitA,p);
+        var serialA=Suit.read(suitA).getUUID("serial");
+        w.inventory.setStackInSlot(9,suitA);
+        String tx=Ledger.get(p).begin(p,"suit_transfer",Ledger.suitPayload(p,suitA,h.getLevel().dimension().location().toString(),w.getBlockPos(),9));
+        w.beginInternalTransfer();
+        try{w.inventory.setStackInSlot(9,ItemStack.EMPTY);}
+        finally{w.endInternalTransfer();}
+        var suitB=new ItemStack(Foundry.item("manta"));Suit.init(suitB,p);
+        var serialB=Suit.read(suitB).getUUID("serial");
+        w.inventory.setStackInSlot(9,suitB);
+        h.assertTrue(w.automation.extractItem(9,1,true).getItem() instanceof Suit,"Simulated reuse extract missed suit B");
+        var extracted=w.automation.extractItem(9,1,false);
+        h.assertTrue(serialB.equals(FoundryApi.serial(extracted).orElse(null)),"Reuse extract did not take suit B");
+        h.assertTrue(Ledger.get(p).pending(tx),"Exporting suit B cancelled suit A's pending transfer");
+        Ledger.get(p).reconcile(p);
+        h.assertTrue(Ledger.holds(p,serialA),"Reconcile did not recover suit A after slot reuse");
+        h.assertTrue(!Ledger.holds(p,serialB),"Slot reuse duplicated suit B onto the player");
+        h.assertTrue(!Ledger.get(p).pending(tx),"Suit A transfer stayed pending after recovery");
+        h.succeed();
+    }
+    @GameTest(template="bay") public static void breakDock(GameTestHelper h){
+        var p=pilot(h,"break_dock");p.moveTo(h.absolutePos(UNIT.above(6)),0,0);h.getLevel().addFreshEntity(p);
+        Works w=h.getBlockEntity(UNIT);w.claim(p);
+        var suit=new ItemStack(Foundry.item("gecko"));Suit.init(suit,p);
+        var serial=Suit.read(suit).getUUID("serial");
+        w.inventory.setStackInSlot(9,suit);
+        String tx=Ledger.get(p).begin(p,"suit_transfer",Ledger.suitPayload(p,suit,h.getLevel().dimension().location().toString(),w.getBlockPos(),9));
+        h.assertTrue(Ledger.get(p).pending(tx),"Break-dock transfer journal missing");
+        BlockPos abs=h.absolutePos(UNIT);
+        h.getLevel().destroyBlock(abs,true);
+        int drops=0;
+        for(var entity:h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,new net.minecraft.world.phys.AABB(abs).inflate(4)))
+            if(serial.equals(FoundryApi.serial(entity.getItem()).orElse(null)))drops++;
+        h.assertTrue(drops==1,"Broken dock dropped "+drops+" suit entities");
+        Ledger.get(p).reconcile(p);
+        h.assertTrue(!Ledger.holds(p,serial),"Broken dock reconcile duplicated the dropped suit");
+        h.assertTrue(!Ledger.get(p).pending(tx),"Broken dock left the transfer journal pending");
+        h.succeed();
+    }
+    @GameTest(template="bay") public static void menuChest(GameTestHelper h){
+        menuExtract(h,"menu_chest",false);
+        h.succeed();
+    }
+    @GameTest(template="bay") public static void menuCase(GameTestHelper h){
+        menuExtract(h,"menu_case",true);
+        h.succeed();
+    }
+    static void menuExtract(GameTestHelper h,String name,boolean suitcase){
+        var p=pilot(h,name);p.moveTo(h.absolutePos(UNIT.above()),0,0);h.getLevel().addFreshEntity(p);
+        Works w=h.getBlockEntity(UNIT);w.claim(p);
+        var suit=new ItemStack(Foundry.item("gecko"));Suit.init(suit,p);
+        var serial=Suit.read(suit).getUUID("serial");
+        w.inventory.setStackInSlot(9,suit);
+        String tx=Ledger.get(p).begin(p,"suit_transfer",Ledger.suitPayload(p,suit,h.getLevel().dimension().location().toString(),w.getBlockPos(),9));
+        p.containerMenu=new Console(1,p.getInventory(),w.getBlockPos());
+        p.containerMenu.clicked(9,0,net.minecraft.world.inventory.ClickType.QUICK_MOVE,p);
+        var moved=inventorySerial(p,serial);
+        h.assertTrue(moved.getItem() instanceof Suit,name+" shift-click did not move the suit");
+        p.getInventory().clearContent();
+        if(suitcase){
+            var bag=new ItemStack(Foundry.item("suitcase"));
+            var tag=Suit.read(bag);tag.put("packed",moved.save(p.registryAccess()));Suit.save(bag,tag);
+            p.getInventory().add(bag);
+            h.assertTrue(SuitStores.holdsAnywhere(p,serial),name+" suitcase hid the packed serial");
+        }else{
+            BlockPos chestPos=UNIT.offset(-2,0,0);h.setBlock(chestPos,Blocks.CHEST);
+            ((net.minecraft.world.Container)h.getBlockEntity(chestPos)).setItem(0,moved);
+        }
+        Ledger.get(p).reconcile(p);
+        h.assertTrue(!Ledger.holds(p,serial),name+" reconcile duplicated the menu-extracted suit");
+        h.assertTrue(!Ledger.get(p).pending(tx),name+" left the transfer journal pending");
+    }
+    @GameTest(template="bay") public static void lockerMenu(GameTestHelper h){
+        var p=pilot(h,"locker_menu");p.moveTo(h.absolutePos(UNIT.above(4)),0,0);h.getLevel().addFreshEntity(p);
+        var pos=UNIT.above(4);h.setBlock(pos,Foundry.block("locker"));
+        Depot depot=h.getBlockEntity(pos);depot.owner=p.getUUID();
+        var suit=new ItemStack(Foundry.item("strider"));Suit.init(suit,p);
+        var serial=Suit.read(suit).getUUID("serial");
+        depot.rack.setStackInSlot(3,suit);
+        String tx=Ledger.get(p).begin(p,"locker_swap",depot.sourcePayload(p,suit,3));
+        p.containerMenu=new DepotMenu(1,p.getInventory(),depot);
+        p.containerMenu.clicked(3,0,net.minecraft.world.inventory.ClickType.QUICK_MOVE,p);
+        var moved=inventorySerial(p,serial);
+        h.assertTrue(moved.getItem() instanceof Suit,"Locker shift-click did not move the suit");
+        p.getInventory().clearContent();
+        BlockPos chestPos=UNIT.offset(-2,0,0);h.setBlock(chestPos,Blocks.CHEST);
+        ((net.minecraft.world.Container)h.getBlockEntity(chestPos)).setItem(0,moved);
+        Ledger.get(p).reconcile(p);
+        h.assertTrue(!Ledger.holds(p,serial),"Locker menu reconcile duplicated the extracted suit");
+        h.assertTrue(!Ledger.get(p).pending(tx),"Locker menu left the transfer journal pending");
+        h.succeed();
+    }
+    @GameTest(template="bay") public static void claimNested(GameTestHelper h){
+        var p=pilot(h,"claim_nested");p.moveTo(h.absolutePos(UNIT.above(6)),0,0);h.getLevel().addFreshEntity(p);
+        var suit=new ItemStack(Foundry.item("falcon"));Suit.init(suit,p);
+        var serial=Suit.read(suit).getUUID("serial");
+        String tx=Ledger.get(p).begin(p,"recovery_claim",Ledger.suitPayload(p,suit));
+        p.getInventory().add(nestedShulker(suit.copy()));
+        h.assertTrue(SuitStores.holdsAnywhere(p,serial),"Nested shulker serial was invisible");
+        Ledger.get(p).reconcile(p);
+        Recovery.get(p).retrieve(p);
+        h.assertTrue(!Ledger.holds(p,serial),"Nested recovery claim duplicated the suit");
+        h.assertTrue(SuitStores.holdsAnywhere(p,serial),"Nested recovery claim lost the shulker suit");
+        h.assertTrue(!Ledger.get(p).pending(tx),"Nested recovery claim stayed pending");
+        h.succeed();
+    }
+    @GameTest(template="bay") public static void sameOwnerLegacy(GameTestHelper h){
+        var p=busyFabricator(h,"same_owner");
+        String tx=Suit.read(Suit.worn(p)).getString("fabTx");
+        var real=Suit.worn(p).copy();
+        var realSerial=Suit.read(real).getUUID("serial");
+        p.setItemSlot(EquipmentSlot.CHEST,ItemStack.EMPTY);
+        BlockPos chestPos=UNIT.offset(-2,0,0);h.setBlock(chestPos,Blocks.CHEST);
+        ((net.minecraft.world.Container)h.getBlockEntity(chestPos)).setItem(0,real);
+        var old=legacyBusySuitOwned(h,p);
+        p.getInventory().add(old);
+        Ledger.get(p).reconcile(p);
+        h.assertTrue(Ledger.get(p).pending(tx),"Same-owner legacy suit closed the active reservation");
+        var stored=((net.minecraft.world.Container)h.getBlockEntity(chestPos)).getItem(0);
+        h.assertTrue(stored.getItem() instanceof Suit&&Factory.busy(Suit.read(stored)),"Same-owner legacy reconcile cleared the chest suit");
+        h.assertTrue(realSerial.equals(FoundryApi.serial(stored).orElse(null)),"Chest lost the active Fabricator suit");
+        ((net.minecraft.world.Container)h.getBlockEntity(chestPos)).setItem(0,ItemStack.EMPTY);
+        p.getInventory().add(stored);
+        Pieces.recover(p);
+        h.assertTrue(p.getInventory().countItem(Items.IRON_INGOT)==18,"Same-owner recovery iron "+p.getInventory().countItem(Items.IRON_INGOT));
+        h.assertTrue(!Ledger.get(p).pending(tx),"Same-owner recovery left the reservation pending");
+        p.getInventory().clearContent();h.succeed();
+    }
+    static ItemStack legacyBusySuitOwned(GameTestHelper h,net.minecraft.server.level.ServerPlayer owner){
+        var suit=new ItemStack(Foundry.item("omni"));Suit.init(suit,owner);
+        var n=Suit.read(suit);n.putInt("shell",27);n.putBoolean("on",true);
+        var hold=new net.minecraft.nbt.ListTag();
+        for(int i=0;i<9;i++)hold.add(new ItemStack(Items.IRON_INGOT).save(h.getLevel().registryAccess()));
+        n.put("fabHold",hold);n.putInt("fabLeft",10);
+        n.put("fabOut",new ItemStack(Items.IRON_BLOCK).save(h.getLevel().registryAccess()));
+        n.remove("fabTx");n.remove("fabOwner");
+        Suit.save(suit,n);
+        return suit;
+    }
     static ItemStack inventorySerial(net.minecraft.server.level.ServerPlayer p,java.util.UUID serial){
         for(var stack:p.getInventory().items)if(serial.equals(FoundryApi.serial(stack).orElse(null)))return stack;
         for(var stack:p.getInventory().offhand)if(serial.equals(FoundryApi.serial(stack).orElse(null)))return stack;

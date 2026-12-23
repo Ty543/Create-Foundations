@@ -81,6 +81,13 @@ Run the commands in the README from the project root with a JDK 21. GameTest run
 | otherVault | Store a transferred suit in the owner's recovery vault, reconcile the mover, and retrieve exactly one serial for the owner |
 | storedContainers | Keep a busy Fabricator journal pending while the suit sits in a chest, hopper, shulker box, nested container, bundle or offline carrier inventory |
 | legacyForeign | Refuse to clear or refund a foreign legacy Fabricator job when reconciling an empty or genuine reservation |
+| reusedSlot | Export suit B from a reused dock slot and keep suit A's pending transfer recoverable |
+| breakDock | Break a docked controller, drop one suit, and reconcile without duplicating the serial |
+| menuChest | Shift-click a docked suit out of the controller menu into a chest and reconcile without duplication |
+| menuCase | Shift-click a docked suit into a Foundry suitcase and reconcile without duplication |
+| lockerMenu | Shift-click locker slot 3 out of the locker menu into a chest and reconcile without duplication |
+| claimNested | Replay a recovery claim while the suit sits in a shulker box and retrieve without duplication |
+| sameOwnerLegacy | Keep an active Fabricator reservation pending beside a same-owner legacy suit, then recover both jobs |
 
 The suite calls internal actions with fake players and clears cooldowns when testing a sequence. It does not simulate every input, a real player's travel, shell ability behavior, packet latency, or two networked clients. The machine reload test is an in-memory serialization round trip. The active-system smoke test does not validate each environmental effect. The resource audit checks JSON parsing, internal ingredient references and cycles, geometry counts and dimensions, names, file signatures and packaged bytes. It cannot establish survival balance, visual fit, audio quality or that every external ingredient is accessible.
 
