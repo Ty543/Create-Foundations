@@ -3,8 +3,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.network.chat.Component;
-import java.util.Comparator;
 
 final class Dispatch {
     static void link(ServerPlayer p,ItemStack remote,Works w){
@@ -24,28 +22,17 @@ final class Dispatch {
             Suit.message(p,"Linked gantry must be assembled, loaded, powered and idle");return;
         }
         var dock=w.inventory.getStackInSlot(9);var worn=Suit.worn(p);
-        if(worn.isEmpty()&&dock.getItem() instanceof Suit a&&!a.form.shell()&&Suit.fit(p,dock.copy(),45)){
-            w.inventory.setStackInSlot(9,ItemStack.EMPTY);
+        if(worn.isEmpty()&&dock.getItem() instanceof Suit a&&!a.form.shell()&&Suit.allowed(dock,p)&&Suit.fit(p,dock.copy(),45)){
+            String tx=Ledger.get(p).begin(p,"suit_transfer",Ledger.suitPayload(p,dock));
+            w.inventory.setStackInSlot(9,ItemStack.EMPTY);Ledger.get(p).commit(tx);
         }else if(dock.isEmpty()&&worn.getItem() instanceof Suit&&Suit.allowed(worn,p)&&!Suit.read(worn).contains("shell")&&p.containerMenu==p.inventoryMenu){
-            p.setItemSlot(EquipmentSlot.CHEST,ItemStack.EMPTY);w.inventory.setStackInSlot(9,worn);
+            String tx=Ledger.get(p).begin(p,"suit_transfer",Ledger.suitPayload(p,worn));
+            p.setItemSlot(EquipmentSlot.CHEST,ItemStack.EMPTY);w.inventory.setStackInSlot(9,worn);Ledger.get(p).commit(tx);
         }else{Suit.message(p,"One endpoint must be empty. Return outer shells first.");return;}
         w.setChanged();w.sendData();
     }
     static void rescue(ServerPlayer p,boolean request){
-        var world=p.serverLevel();var data=p.getPersistentData();
-        if(p.isPassenger()){p.stopRiding();return;}
-        if(request){
-            var target=world.getEntitiesOfClass(ServerPlayer.class,p.getBoundingBox().inflate(5),q->q!=p&&!q.isSpectator()&&q.isAlive()&&p.hasLineOfSight(q))
-              .stream().min(Comparator.comparingDouble(q->q.distanceToSqr(p))).orElse(null);
-            if(target==null){Suit.message(p,"No nearby pilot");return;}
-            var invite=target.getPersistentData();invite.putUUID("foundry_rescuer",p.getUUID());invite.putLong("foundry_until",world.getGameTime()+300);
-            target.sendSystemMessage(Component.literal(p.getScoreboardName()+" offers transport. Sneak and interact with this pilot within 15 seconds to accept."));
-            Suit.message(p,"Transport offered to "+target.getScoreboardName());
-        }else if(data.hasUUID("foundry_rescuer")&&world.getGameTime()<=data.getLong("foundry_until")){
-            var pilot=world.getPlayerByUUID(data.getUUID("foundry_rescuer"));
-            if(pilot!=null&&pilot!=p&&pilot.distanceToSqr(p)<36&&pilot.isAlive()&&Suit.worn(pilot).getItem() instanceof Suit&&pilot.getPassengers().isEmpty()&&!pilot.isPassenger()&&p.hasLineOfSight(pilot)){
-                data.remove("foundry_rescuer");p.startRiding(pilot,true);
-            }
-        }
+        if(request)Consent.offerRescue(p);
+        else Consent.acceptRide(p);
     }
 }

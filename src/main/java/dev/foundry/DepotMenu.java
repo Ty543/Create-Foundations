@@ -43,6 +43,7 @@ final class DepotMenu extends AbstractContainerMenu {
         if(depot.kind==0){
             for(int i=0;i<4;i++)addSlot(new SlotItemHandler(depot.rack,i,27+i*54,32){
                 public boolean mayPlace(ItemStack s){return depot.rack.isItemValid(0,s)&&Suit.allowed(s,inv.player);}
+                public boolean mayPickup(Player p){var s=getItem();return s.isEmpty()||Suit.allowed(s,p);}
             });
             for(int i=0;i<27;i++)addSlot(new Slot(inv,9+i,35+i%9*18,94+i/9*18));
             for(int i=0;i<9;i++)addSlot(new Slot(inv,i,35+i*18,152));

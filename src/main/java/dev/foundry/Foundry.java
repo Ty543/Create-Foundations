@@ -61,7 +61,7 @@ public final class Foundry {
         TABS.register("works",()->CreativeModeTab.builder().title(Component.translatable("group.create_foundry"))
             .icon(()->new ItemStack(GANTRY.get())).displayItems((params,out)->ITEMS.getEntries().forEach(i->out.accept(i.get()))).build());
         for(var reg:List.of(BLOCKS,ITEMS,TYPES,MENUS,TABS,SOUNDS))reg.register(bus);
-        if(net.neoforged.fml.ModList.get().isLoaded("computercraft"))bus.addListener((RegisterCapabilitiesEvent e)->Peripheral.register(e));
+        if(Integrations.computercraft())bus.addListener((RegisterCapabilitiesEvent e)->Peripheral.register(e));
         bus.addListener((RegisterCapabilitiesEvent e)->e.registerBlockEntity(Capabilities.ItemHandler.BLOCK,WORKS.get(),(w,face)->w.automation));
         bus.addListener((RegisterPayloadHandlersEvent e)->e.registrar("1").playToServer(Control.TYPE,Control.CODEC,Control::handle));
         bus.addListener((net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent e)->e.enqueueWork(()->{BlockStressValues.IMPACTS.register(GANTRY.get(),()->8.);MovingDock.register();}));
@@ -69,6 +69,7 @@ public final class Foundry {
         NeoForge.EVENT_BUS.register(Operations.class);
         NeoForge.EVENT_BUS.register(Forms.class);
         NeoForge.EVENT_BUS.register(Recovery.class);
+        NeoForge.EVENT_BUS.register(Ledger.class);
         NeoForge.EVENT_BUS.addListener(DebugCommands::register);
         if(net.neoforged.fml.loading.FMLEnvironment.dist.isClient())Client.configure(mod);
     }

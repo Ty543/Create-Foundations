@@ -23,7 +23,7 @@ final class Factory {
     }
     static boolean busy(CompoundTag n){return n.contains("fabOut")||n.getInt("fabLeft")>0;}
     static void clear(CompoundTag n){
-        n.remove("fabOut");n.remove("fabLeft");n.remove("fabHold");n.remove("fabReady");
+        n.remove("fabOut");n.remove("fabLeft");n.remove("fabHold");n.remove("fabReady");n.remove("fabTx");
     }
     static boolean start(ServerPlayer p,CompoundTag n){
         if(!fabricator(Suit.active(Suit.worn(p)).index())){Suit.message(p,"Fabricator production needs the mobile factory shell");return false;}
@@ -46,6 +46,8 @@ final class Factory {
         n.putInt(key,n.getInt(key)-COST);
         n.putInt("heat",Math.min(100,n.getInt("heat")+HEAT));
         n.putLong("fabReady",now+TIME+10);
+        var payload=new CompoundTag();payload.put("fabHold",n.get("fabHold"));payload.put("fabOut",n.get("fabOut"));
+        n.putString("fabTx",Ledger.get(p).begin(p,"factory_reserve",payload));
         Suit.save(Suit.worn(p),n);
         Suit.message(p,"Fabricating "+match.result.getHoverName().getString());
         return true;
@@ -62,6 +64,7 @@ final class Factory {
         if(!canFit(p,result)){n.putInt("fabLeft",1);return;}
         if(!give(p,result.copy())){n.putInt("fabLeft",1);return;}
         n.remove("fabHold");
+        if(n.contains("fabTx")){Ledger.get(p).commit(n.getString("fabTx"));n.remove("fabTx");}
         clear(n);
         Suit.message(p,"Factory cycle complete");
     }
@@ -72,6 +75,7 @@ final class Factory {
     }
     static void abort(ServerPlayer p,CompoundTag n){
         restore(p,n);
+        if(n.contains("fabTx")){Ledger.get(p).rollback(n.getString("fabTx"));n.remove("fabTx");}
         clear(n);
     }
     static void restore(ServerPlayer p,CompoundTag n){
@@ -83,6 +87,7 @@ final class Factory {
         n.remove("fabHold");
         n.remove("fabOut");
         n.remove("fabLeft");
+        n.remove("fabTx");
     }
     record Match(ItemStack result,List<ItemStack> taken){}
     static Match find(ServerPlayer p,ItemStack want){

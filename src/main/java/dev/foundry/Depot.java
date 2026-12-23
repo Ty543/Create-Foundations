@@ -125,13 +125,19 @@ final class Depot extends BlockEntity {
                 ||!Operations.place(p,s.copy(),net.minecraft.world.phys.Vec3.atBottomCenterOf(worldPosition.above()),p.getYRot())){
                 Suit.message(p,"Requires a worn physical frame and overhead space");return false;
             }
-            p.setItemSlot(EquipmentSlot.CHEST,ItemStack.EMPTY);return true;
+            String tx=Ledger.get(p).begin(p,"hangar_transfer",Ledger.suitPayload(p,s));
+            p.setItemSlot(EquipmentSlot.CHEST,ItemStack.EMPTY);Ledger.get(p).commit(tx);return true;
         }
-        var s=Suit.worn(a);if(!Suit.allowed(s,p))return false;var n=Suit.read(s);
+        var s=Suit.worn(a);
+        if(!Suit.allowed(s,p)&&!Consent.acceptedSuit(p,s)){Consent.requestSuit(p,s,"suit");return false;}
+        var n=Suit.read(s);
         switch(key){
             case 1 -> {
                 if(p.getInventory().getFreeSlot()<0)return false;
-                a.setItemSlot(EquipmentSlot.CHEST,ItemStack.EMPTY);a.discard();p.getInventory().add(s);return true;
+                String tx=Ledger.get(p).begin(p,"hangar_transfer",Ledger.suitPayload(p,s));
+                a.setItemSlot(EquipmentSlot.CHEST,ItemStack.EMPTY);a.discard();
+                if(!p.getInventory().add(s)){Recovery.get(p).store(p,s);Ledger.get(p).rollback(tx);return false;}
+                Ledger.get(p).commit(tx);return true;
             }
             case 2 -> {
                 int style=(n.getInt("pose")+1)%4;n.putInt("pose",style);
@@ -177,6 +183,12 @@ final class Depot extends BlockEntity {
     }
     boolean action(ServerPlayer p,int key){
         if(!authorized(p))return false;
+        if(!Access.begin(this,p)){Suit.message(p,"Station busy");return false;}
+        try{
+        return commitAction(p,key);
+        }finally{Access.end(this);}
+    }
+    boolean commitAction(ServerPlayer p,int key){
         if(kind==3)return hangar(p,key);
         if(kind==0){
             if(key<0||key>=4)return false;
@@ -189,9 +201,11 @@ final class Depot extends BlockEntity {
                 if(n.getLong("ready")>p.level().getGameTime())return false;
                 n.putBoolean("on",false);Suit.save(worn,n);
             }
+            String tx=Ledger.get(p).begin(p,"locker_swap",Ledger.suitPayload(p,worn.isEmpty()?stored:worn));
             p.setItemSlot(EquipmentSlot.CHEST,ItemStack.EMPTY);
-            if(!stored.isEmpty()&&!Suit.fit(p,stored,35)){p.setItemSlot(EquipmentSlot.CHEST,worn);return false;}
+            if(!stored.isEmpty()&&!Suit.fit(p,stored,35)){p.setItemSlot(EquipmentSlot.CHEST,worn);Ledger.get(p).rollback(tx);return false;}
             rack.setStackInSlot(key,worn);
+            Ledger.get(p).commit(tx);
         }else if(kind==1){
             switch(key){
                 case 0 -> enabled=!enabled;
@@ -218,8 +232,10 @@ final class Depot extends BlockEntity {
                     if(n.getBoolean("on")||n.contains("shell")){Suit.message(p,"Power down and release the shell first");return false;}
                     int slot=p.getInventory().findSlotMatchingItem(new ItemStack(Foundry.item("plate")));
                     if(slot<0){Suit.message(p,"Carry a plate to refit the selected section");return false;}
+                    String tx=Ledger.get(p).begin(p,"maintenance_swap",Ledger.suitPayload(p,worn));
                     p.getInventory().removeItem(slot,1);
                     n.putInt(Catalog.PARTS.get(bayPart),0);Suit.save(worn,n);
+                    Ledger.get(p).commit(tx);
                 }
                 default -> {return false;}
             }

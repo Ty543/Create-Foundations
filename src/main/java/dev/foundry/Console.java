@@ -13,7 +13,10 @@ public final class Console extends AbstractContainerMenu {
         this.pos=pos;works=(Works)inv.player.level().getBlockEntity(pos);
         if(!inv.player.level().isClientSide)works.action(inv.player,-1);
         for(int i=0;i<9;i++)addSlot(new SlotItemHandler(works.inventory,i,10+i*18,85));
-        addSlot(new SlotItemHandler(works.inventory,9,184,85));
+        addSlot(new SlotItemHandler(works.inventory,9,184,85){
+            public boolean mayPickup(Player p){var s=getItem();return !(s.getItem() instanceof Suit)||Suit.allowed(s,p);}
+            public boolean mayPlace(ItemStack s){return s.getItem() instanceof Suit&&Suit.allowed(s,inv.player);}
+        });
         for(int i=0;i<27;i++)addSlot(new Slot(inv,9+i,10+i%9*18,126+i/9*18));
         for(int i=0;i<9;i++)addSlot(new Slot(inv,i,10+i*18,184));
     }

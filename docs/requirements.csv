@@ -234,7 +234,7 @@ EXTRA-22,Diagnostics for individual parts,Partial,Dashboard,forms/0.png,No consu
 EXTRA-23,"Stabilized flight, cruise, hover and rolls",Unverified,Operations Control Rig,No runtime evidence,Roll moves the frame and rotates the rig. Camera and skin alignment unverified
 EXTRA-24,Distinct movement and deployment audio,Unverified,tools/assets.py Operations,No runtime evidence,Shared synthesized sounds with pitch variation
 EXTRA-25,Portable refitting and field repair,Unverified,Service Control,No runtime evidence,Field plate repair and donor exchange
-EXTRA-26,Rescue after explicit consent,Unverified,Dispatch Operations,No runtime evidence,Chat invitation and sneak interaction
+EXTRA-26,Rescue after explicit consent,Partial,Dispatch Consent Operations Control,FoundryTests.rescueConsent,Time-bounded request/accept/deny with owner override. Live two-client UI pending
 EXTRA-27,Third-party chassis and attachment API,Unverified,FoundryApi,No runtime evidence,Base-derived mechanics and offhand callback only
 EXTRA-28,Automatic swimming and saved presets,Unverified,Control Operations,No runtime evidence,Movement and paint subset
 EXTRA-29,Reduce power use while idle,Unverified,Operations,No runtime evidence,Economy halves drive cost
@@ -246,32 +246,32 @@ EXTRA-34,"Parallel production, diagnostics and arm upgrades",Partial,Works Works
 EXTRA-35,Deploy repair and supply drones,Partial,Field Fleet Control,fleet_start.png fleet_done.png delivery.png placed.png,Short-range operation verified. More complex tasks and routing untested
 EXTRA-36,Weight impacts energy and mobility,Unverified,Operations,No runtime evidence,Per-part combined mass
 EXTRA-37,Creative prototyping in isolation,Partial,Works DebugCommands,dispatch.png,Separate test instance. Prototype items are transferable
-EXTRA-38,Redstone and CC peripherals,Unverified,Works Peripheral,No runtime evidence,Startup tested. Lua and signal tests pending
+EXTRA-38,Redstone and CC peripherals,Partial,Works Peripheral Integrations,FoundryTests.optionalIntegrations,Lua telemetry and owner-gated control. Live CC runtime pending
 EXTRA-39,Milestone advancements,Partial,tools/assets.py,addons-client.log,Acquisition triggers only
 EXTRA-40,"Helmet optics, zoom and block data",Partial,Operations Jade Client,jade.png,Night vision and machine overlays. Optical zoom unverified
 EXTRA-41,Nano recovery with visible reforming,Unverified,Operations Rig,No runtime evidence,Gradual repair and damage coloring
 EXTRA-42,"Maintenance, cleaning, repaint, refit",Partial,Works Dashboard Depot,FoundryTests.maintenance,Maintenance bay services a worn frame beside a powered gantry
 EXTRA-43,Heat and cooling cycle,Unverified,Operations Works,No runtime evidence,Cooling item used for manufacture
 EXTRA-44,Exchange power cells,Unverified,Control Dashboard,No runtime evidence,Full requested behavior requires implementation and acceptance testing
-EXTRA-45,Prevent unauthorized use,Partial,Works Suit Dispatch,gametest-addons.log,Owner check tested with two fake players
+EXTRA-45,Prevent unauthorized use,Partial,Works Suit Dispatch Depot Recovery Pieces Factory MovingDock,FoundryTests.ownershipIsolation,"UUID ownership across stations, recovery, drones, factory and pieces. Live two-client session pending"
 EXTRA-46,Deploy traditional suit cases,Unverified,Service,No runtime evidence,Creative duplication edge cases pending
 EXTRA-47,Arcade and advanced flight inertia,Unverified,Operations Control,No runtime evidence,Full requested behavior requires implementation and acceptance testing
 EXTRA-48,Underground scans,Unverified,Field Operations,No runtime evidence,Bounded depth and ore probes
 EXTRA-49,Navigate from expedition beacons,Unverified,Service,No runtime evidence,Local home marking
-EXTRA-50,Wireless charging zones,Partial,Depot DepotMenu,transmitter.png gametest-base.log,"Rate, budget, range and permissions tested with fake players. Real multi-user contention pending"
+EXTRA-50,Wireless charging zones,Partial,Depot DepotMenu Access Recovery Works,FoundryTests.contentionSafety,Single-writer claims and atomic recovery. Live concurrent clients pending
 EXTRA-51,Transfer energy between suits,Unverified,Operations,No runtime evidence,Full requested behavior requires implementation and acceptance testing
 EXTRA-52,Pose and light display stands,Partial,Operations Rig Depot,hangar.png falcon.png,Hangar pose and illumination states. Inspect all poses for clipping
 EXTRA-53,"Per-piece names, logos and decals",Partial,Dashboard Control Rig,finish.png flux.png,"Original marks, single digit and named tags. No external upload path"
 EXTRA-54,Construction ghost previews,Unverified,Field Client,No runtime evidence,Wireframe projection. Preview depth and occlusion untested
 EXTRA-55,Transfer cargo with nearby storage,Unverified,Service Operations,No runtime evidence,Backpack and loose pickup only
 EXTRA-56,Accessible visor weather effects,Unverified,Client,No runtime evidence,Optional rain overlay. Untested
-EXTRA-57,JEI recipes and Jade status,Partial,Journal Jade,jei.png jade.png,Base costs shown. Config overrides require review
+EXTRA-57,JEI recipes and Jade status,Partial,Journal Jade Integrations,jei.png jade.png FoundryTests.optionalIntegrations,Config-scaled gantry costs and optional classloading. Live JEI/Jade runtime pending
 EXTRA-58,"Persist full identity, inventory and session",Partial,Suit Works Recovery,gametest-addons.log,No universal location journal
-EXTRA-59,"Survive death, logout, crash and duplication attempts",Partial,Recovery Works,gametest-addons.log,Vault deduplication and machine reload tested. No crash-safe transaction log
+EXTRA-59,"Survive death, logout, crash and duplication attempts",Partial,Recovery Ledger Works Factory Pieces,FoundryTests.crashJournal,"SavedData journal reconciles pending claims, factory reserves and pieces. Live crash/reload pending"
 EXTRA-60,Gameplay and visual configuration,Unverified,Foundry Client,No runtime evidence,Server and client TOML options
-EXTRA-61,"Synchronize rendering, movement and permissions",Partial,Control Operations,gametest-addons.log,Live two-client session pending
+EXTRA-61,"Synchronize rendering, movement and permissions",Partial,Control Operations Consent Access,FoundryTests.multiplayerSession,"Two fake-player session covers consent, ownership and journal. Live two-client session pending"
 EXTRA-62,Performance and accessibility presets,Unverified,Client Rig,No runtime evidence,Distance cutoff and reduced movement only
-EXTRA-63,Verify exact Gears & Footsteps pack,Partial,build.gradle,addons-client.log,No supplied pack. Provisional profile smoke tested
+EXTRA-63,Verify exact Gears & Footsteps pack,Partial,build.gradle Integrations recipes,FoundryTests.optionalIntegrations,Tag recipes and optional-mod guards. Exact pack export still unavailable
 GUI-1,"Workbench and advanced editor — keyboard, mouse, scaling, validation and multiplayer",Partial,Service Dashboard,forms/0.png,Check dedicated screen coverage and all interactions against section 8
 GUI-2,"Assembly controller — keyboard, mouse, scaling, validation and multiplayer",Partial,Workshop Console,assembly.png,Check dedicated screen coverage and all interactions against section 8
 GUI-3,"Legendary controller — keyboard, mouse, scaling, validation and multiplayer",Partial,Workshop Console,returned.png,Check dedicated screen coverage and all interactions against section 8
@@ -302,7 +302,7 @@ GUI-27,"Suit case — keyboard, mouse, scaling, validation and multiplayer",Unve
 GUI-28,"Locker — keyboard, mouse, scaling, validation and multiplayer",Partial,Depot DepotMenu DepotScreen,locker.png,Check dedicated screen coverage and all interactions against section 8
 GUI-29,"Cargo inventory — keyboard, mouse, scaling, validation and multiplayer",Unverified,Service,No runtime evidence,Check dedicated screen coverage and all interactions against section 8
 GUI-30,"Environmental controls — keyboard, mouse, scaling, validation and multiplayer",Unverified,Dashboard,No runtime evidence,Check dedicated screen coverage and all interactions against section 8
-GUI-31,"Power sharing and rescue consent — keyboard, mouse, scaling, validation and multiplayer",Unverified,Dispatch Dashboard,No runtime evidence,Check dedicated screen coverage and all interactions against section 8
+GUI-31,"Power sharing and rescue consent — keyboard, mouse, scaling, validation and multiplayer",Partial,Dispatch Consent Dashboard Control,FoundryTests.rescueConsent,Check dedicated screen coverage and all interactions against section 8
 GUI-32,"Gameplay and rendering configuration — keyboard, mouse, scaling, validation and multiplayer",Unverified,Client Foundry,No runtime evidence,Check dedicated screen coverage and all interactions against section 8
 GUI-33,"Creative test suite — keyboard, mouse, scaling, validation and multiplayer",Partial,Workshop DebugCommands,gantry.png,Check dedicated screen coverage and all interactions against section 8
 ASSET-sounds-alarm,Verify in game and audit UI or subtitle coverage,Partial,src/main/resources/assets/create_foundry/sounds/alarm.ogg,tools/audit.py,Runtime inspection of each asset pending

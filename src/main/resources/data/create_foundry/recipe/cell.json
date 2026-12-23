@@ -10,10 +10,10 @@
       "item": "create:copper_sheet"
     },
     "B": {
-      "item": "minecraft:redstone"
+      "tag": "c:dusts/redstone"
     },
     "C": {
-      "item": "minecraft:iron_nugget"
+      "tag": "c:nuggets/iron"
     },
     "D": {
       "item": "minecraft:amethyst_shard"

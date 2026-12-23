@@ -18,3 +18,4 @@ This snapshot is incomplete. Review docs/requirements.csv and docs/TESTING.md be
 * Added a maintenance bay, a workbench recovery screen, and Ponder lessons for gantry equip, modules, docking and contraptions.
 * Added client motion cues for the remaining MOTION rows, then Sentinel/Aegis barriers, Wraith/Overseer stealth and survival, Architect 5×5×5 placement and Arachnid foot-contact climbing.
 * Added Titan walker physics and safer contraption docking, Fabricator mobile production, and Omni detachable piece dispatch with recall.
+* Added rescue consent, UUID ownership isolation, station contention claims, a crash-safe transaction journal, and optional JEI/CC/Jade/pack guards.

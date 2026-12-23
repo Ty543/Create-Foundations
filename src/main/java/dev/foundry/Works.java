@@ -66,6 +66,7 @@ public class Works extends KineticBlockEntity {
     Works(BlockPos pos,BlockState state){super(Foundry.WORKS.get(),pos,state);}
     boolean claim(Player p){
         if(owner==null){owner=p.getUUID();setChanged();}
+        if(p instanceof net.minecraft.server.level.ServerPlayer sp&&Access.heldByOther(this,sp))return false;
         return owner.equals(p.getUUID());
     }
     boolean at(int x,int y,int z,String key){return level.getBlockState(worldPosition.offset(x,y,z)).is(Foundry.block(key));}
@@ -103,6 +104,11 @@ public class Works extends KineticBlockEntity {
     void start(){if(job<0&&unlocked(selected)&&inventory.getStackInSlot(OUTPUT).isEmpty()){job=selected;progress=0;sendData();}}
     void action(Player p,int key){
         if(!claim(p))return;
+        if(p instanceof net.minecraft.server.level.ServerPlayer sp&&!Access.begin(this,sp))return;
+        try{perform(p,key);}
+        finally{if(p instanceof net.minecraft.server.level.ServerPlayer)Access.end(this);}
+    }
+    void perform(Player p,int key){
         var data=p.getPersistentData();
         studied=data.getInt("foundry_forms");shells=data.getInt("foundry_shells");
         if(p.isCreative()){studied=Catalog.ALL;shells=127;}
@@ -125,7 +131,7 @@ public class Works extends KineticBlockEntity {
         if(key==4){job=-1;progress=0;repeat=false;}
         if(key==5&&!output.isEmpty()&&p.distanceToSqr(worldPosition.getX()+.5,worldPosition.getY()+1,worldPosition.getZ()+1.5)<1.1
           &&structure(((Suit)output.getItem()).form.index()).isEmpty()&&getSpeed()!=0&&Suit.fit(p,output.copy(),60))inventory.setStackInSlot(OUTPUT,ItemStack.EMPTY);
-        if(key==6&&job<0&&output.isEmpty()&&Suit.worn(p).getItem() instanceof Suit &&!Suit.read(Suit.worn(p)).contains("shell")){
+        if(key==6&&job<0&&output.isEmpty()&&Suit.worn(p).getItem() instanceof Suit &&Suit.allowed(Suit.worn(p),p)&&!Suit.read(Suit.worn(p)).contains("shell")){
             var s=Suit.worn(p);p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST,ItemStack.EMPTY);inventory.setStackInSlot(OUTPUT,s);
         }
         if(key==7)auto=!auto;

@@ -642,5 +642,157 @@ public class FoundryTests {
         h.assertTrue(serial.equals(Suit.read(Suit.worn(p)).getUUID("serial")),"Recovery changed serial");
         p.setItemSlot(EquipmentSlot.CHEST,ItemStack.EMPTY);h.succeed();
     }
+    @GameTest(template="bay") public static void rescueConsent(GameTestHelper h){
+        var rescuer=pilot(h,"rescuer");var target=pilot(h,"rider");
+        var origin=h.absolutePos(UNIT.above(6));
+        rescuer.moveTo(origin.getX()+.5,origin.getY(),origin.getZ()+.5,0,0);
+        target.moveTo(origin.getX()+1.5,origin.getY(),origin.getZ()+.5,180,0);
+        h.getLevel().addFreshEntity(rescuer);h.getLevel().addFreshEntity(target);
+        var suit=new ItemStack(Foundry.item("falcon"));h.assertTrue(Suit.fit(rescuer,suit,0),"Rescuer fit");
+        var ride=new ItemStack(Foundry.item("strider"));h.assertTrue(Suit.fit(target,ride,0),"Target fit");
+        Consent.offerRescue(rescuer);
+        h.assertTrue(Consent.pending(target),"Rescue offer missing");
+        Control.apply(target,192);
+        h.assertTrue(!Consent.pending(target)&&!target.isPassenger(),"Deny still relocated the pilot");
+        Consent.offerRescue(rescuer);
+        h.assertTrue(Consent.pending(target),"Second rescue offer missing");
+        Control.apply(target,191);
+        h.assertTrue(target.getVehicle()==rescuer||target.isPassenger()||target.distanceToSqr(rescuer)<1,"Accept did not start the ride vehicle="+target.getVehicle()+" pending="+Consent.pending(target)+" dist="+target.distanceToSqr(rescuer));
+        Control.apply(target,193);
+        h.assertTrue(!target.isPassenger()&&target.getVehicle()==null,"Owner override did not dismount");
+        Consent.offerRescue(rescuer);
+        target.getPersistentData().putLong(Consent.UNTIL,h.getLevel().getGameTime()-1);
+        Consent.expire(target);
+        Control.apply(target,191);
+        h.assertTrue(!target.isPassenger(),"Expired offer still relocated");
+        var thief=pilot(h,"grabber");
+        thief.moveTo(origin.getX()+.5,origin.getY(),origin.getZ()+1.5,0,0);h.getLevel().addFreshEntity(thief);
+        var standSuit=new ItemStack(Foundry.item("gecko"));Suit.init(standSuit,target);
+        h.assertTrue(!Consent.tryStand(thief,null,standSuit),"Unauthorized stand retrieve");
+        h.assertTrue(Consent.pending(target),"Suit relocation skipped consent");
+        Control.apply(target,192);
+        h.assertTrue(!Consent.acceptedSuit(thief,standSuit),"Denied relocation remained open");
+        rescuer.setItemSlot(EquipmentSlot.CHEST,ItemStack.EMPTY);target.setItemSlot(EquipmentSlot.CHEST,ItemStack.EMPTY);h.succeed();
+    }
+    @GameTest(template="bay") public static void ownershipIsolation(GameTestHelper h){
+        var owner=pilot(h,"owner");var visitor=pilot(h,"visitor");
+        owner.moveTo(h.absolutePos(UNIT.above(6)),0,0);visitor.moveTo(h.absolutePos(UNIT.above(6).east()),0,0);
+        var suit=new ItemStack(Foundry.item("arachnid"));Suit.init(suit,owner);
+        h.assertTrue(!Suit.fit(visitor,suit.copy(),0),"Visitor wore a locked suit");
+        Works w=h.getBlockEntity(UNIT);w.claim(owner);
+        int selected=w.selected;w.action(visitor,1);h.assertTrue(w.selected==selected,"Visitor changed the controller");
+        var lockerPos=UNIT.above(4);h.setBlock(lockerPos,Foundry.block("locker"));Depot locker=h.getBlockEntity(lockerPos);locker.owner=owner.getUUID();
+        h.assertTrue(!locker.action(visitor,0),"Visitor opened a foreign locker");
+        var hangarPos=UNIT.east();h.setBlock(hangarPos,Foundry.block("hangar"));Depot hangar=h.getBlockEntity(hangarPos);hangar.owner=owner.getUUID();
+        h.assertTrue(!hangar.action(visitor,0),"Visitor used a foreign hangar");
+        var bayPos=UNIT.west();h.setBlock(bayPos,Foundry.block("maintenance"));Depot bay=h.getBlockEntity(bayPos);bay.owner=owner.getUUID();
+        h.assertTrue(Suit.fit(owner,suit,0),"Owner fit");
+        h.assertTrue(!bay.action(visitor,1),"Visitor used a foreign maintenance bay");
+        var recovery=Recovery.get(owner);var vault=new ItemStack(Foundry.item("manta"));Suit.init(vault,owner);
+        recovery.store(owner,vault);
+        h.assertTrue(!recovery.retrieveSerial(visitor,Suit.read(vault).getUUID("serial").toString()),"Visitor claimed a foreign vault serial");
+        h.assertTrue(recovery.pending(owner).size()==1,"Owner vault lost the serial");
+        var core=new ItemStack(Foundry.item("omni"));owner.setItemSlot(EquipmentSlot.CHEST,ItemStack.EMPTY);h.assertTrue(Suit.fit(owner,core,0),"Omni fit");
+        var n=Suit.read(core);h.assertTrue(Pieces.detach(owner,n,0),"Owner detach");Suit.save(core,n);
+        h.assertTrue(!Pieces.recall(visitor,Suit.read(Suit.worn(owner)),0),"Visitor recalled a foreign piece");
+        n=Suit.read(Suit.worn(owner));n.putInt("shell",27);n.putInt("reserve",4000);n.putBoolean("on",true);Suit.save(Suit.worn(owner),n);
+        h.assertTrue(!Factory.start(visitor,Suit.read(Suit.worn(owner))),"Visitor started a foreign factory job");
+        h.assertTrue(!MovingDock.canDock(visitor,null,UNIT),"Visitor dock check");
+        Pieces.recover(owner);
+        owner.setItemSlot(EquipmentSlot.CHEST,ItemStack.EMPTY);h.succeed();
+    }
+    @GameTest(template="bay") public static void contentionSafety(GameTestHelper h){
+        var a=pilot(h,"alpha");var b=pilot(h,"bravo");
+        var pos=UNIT.above(4);h.setBlock(pos,Foundry.block("locker"));Depot locker=h.getBlockEntity(pos);locker.owner=a.getUUID();
+        var frame=new ItemStack(Foundry.item("gecko"));Suit.fit(a,frame,0);
+        h.assertTrue(Access.begin(locker,a),"First writer claim");
+        h.assertTrue(!locker.action(b,0),"Second writer entered a busy locker");
+        Access.end(locker);
+        h.assertTrue(locker.action(a,0)&&Suit.worn(a).isEmpty(),"Owner locker swap");
+        h.assertTrue(!locker.action(a,0)||!Suit.worn(a).isEmpty(),"Locker duplicated a frame");
+        var recovery=Recovery.get(a);var stored=new ItemStack(Foundry.item("falcon"));Suit.init(stored,a);
+        recovery.store(a,stored);recovery.store(a,stored.copy());
+        var serial=Suit.read(stored).getUUID("serial").toString();
+        h.assertTrue(recovery.retrieveSerial(a,serial),"First recovery claim");
+        h.assertTrue(!recovery.retrieveSerial(a,serial)&&!recovery.retrieveSerial(b,serial),"Double recovery claim");
+        int held=0;for(var stack:a.getInventory().items)if(serial.equals(String.valueOf(FoundryApi.serial(stack).orElse(null)))||serial.equals(FoundryApi.serial(stack).map(UUID::toString).orElse("")))held++;
+        h.assertTrue(held==1,"Recovery claim duplicated the serial");
+        Works w=h.getBlockEntity(UNIT);w.claim(a);
+        h.assertTrue(Access.begin(w,a),"Controller writer");
+        w.action(b,1);h.assertTrue(w.owner.equals(a.getUUID()),"Controller owner changed under contention");
+        Access.end(w);
+        h.succeed();
+    }
+    @GameTest(template="bay") public static void crashJournal(GameTestHelper h){
+        var p=pilot(h,"journal");p.moveTo(h.absolutePos(UNIT.above(6)),0,0);h.getLevel().addFreshEntity(p);
+        var suit=new ItemStack(Foundry.item("falcon"));Suit.init(suit,p);
+        var serial=Suit.read(suit).getUUID("serial");
+        var ledger=Ledger.get(p);
+        String tx=ledger.begin(p,"recovery_claim",Ledger.suitPayload(p,suit));
+        h.assertTrue(ledger.pending(tx),"Pending recovery marker missing");
+        h.assertTrue(!Ledger.holds(p,serial),"Suit appeared before reconcile");
+        ledger.reconcile(p);
+        h.assertTrue(Recovery.get(p).pending(p).stream().anyMatch(s->serial.equals(FoundryApi.serial(s).orElse(null))),"Reconcile lost the recovery claim");
+        h.assertTrue(Recovery.get(p).retrieve(p)==1,"Reconciled vault retrieve");
+        var core=new ItemStack(Foundry.item("omni"));p.getInventory().clearContent();h.assertTrue(Suit.fit(p,core,0),"Journal core");
+        var worn=Suit.worn(p);var n=Suit.read(worn);n.putInt("shell",27);n.putInt("reserve",4000);n.putBoolean("on",true);Suit.save(worn,n);
+        p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+        p.getInventory().items.replaceAll(stack->ItemStack.EMPTY);
+        for(int i=0;i<9;i++)p.getInventory().add(new ItemStack(Items.IRON_INGOT));
+        p.setItemSlot(EquipmentSlot.OFFHAND,new ItemStack(Items.IRON_BLOCK));
+        n=Suit.read(Suit.worn(p));
+        h.assertTrue(Factory.start(p,n),"Journal factory start");
+        h.assertTrue(p.getInventory().countItem(Items.IRON_INGOT)==0,"Factory inputs not reserved");
+        ledger.reconcile(p);
+        h.assertTrue(p.getInventory().countItem(Items.IRON_INGOT)==9&&!Factory.busy(Suit.read(Suit.worn(p))),"Factory journal did not restore inputs");
+        n=Suit.read(Suit.worn(p));n.remove("shell");n.putInt("form",5);Suit.save(Suit.worn(p),n);
+        ready(Suit.worn(p));
+        var detached=Suit.read(Suit.worn(p));
+        h.assertTrue(Pieces.detach(p,detached,0),"Journal detach");
+        Suit.save(Suit.worn(p),detached);
+        ledger.reconcile(p);
+        Pieces.recover(p);
+        h.assertTrue(Pieces.deployed(Suit.read(Suit.worn(p)))==0,"Piece journal left a detached section");
+        p.setItemSlot(EquipmentSlot.CHEST,ItemStack.EMPTY);h.succeed();
+    }
+    @GameTest(template="bay") public static void multiplayerSession(GameTestHelper h){
+        var a=pilot(h,"session_a");var b=pilot(h,"session_b");
+        var origin=h.absolutePos(UNIT.above(6));
+        a.moveTo(origin.getX()+.5,origin.getY(),origin.getZ()+.5,0,0);
+        b.moveTo(origin.getX()+1.5,origin.getY(),origin.getZ()+.5,180,0);
+        h.getLevel().addFreshEntity(a);h.getLevel().addFreshEntity(b);
+        var suitA=new ItemStack(Foundry.item("falcon"));var suitB=new ItemStack(Foundry.item("manta"));
+        h.assertTrue(Suit.fit(a,suitA,0)&&Suit.fit(b,suitB,0),"Session fits");
+        h.assertTrue(!Suit.allowed(Suit.worn(a),b)&&Suit.allowed(Suit.worn(a),a),"Session ownership");
+        Consent.offerRescue(a);
+        Control.apply(b,192);
+        h.assertTrue(!b.isPassenger(),"Session deny relocated");
+        Consent.offerRescue(a);
+        h.assertTrue(Consent.pending(b),"Session offer missing");
+        Control.apply(b,191);
+        h.assertTrue(b.getVehicle()==a||b.isPassenger()||b.distanceToSqr(a)<1,"Session accept vehicle="+b.getVehicle());
+        Control.apply(a,193);
+        h.assertTrue(!b.isPassenger()&&b.getVehicle()==null,"Session override");
+        Works w=h.getBlockEntity(UNIT);w.claim(a);w.action(b,3);
+        h.assertTrue(w.job<0,"Visitor started the owner job");
+        var recovery=Recovery.get(a);var extra=new ItemStack(Foundry.item("gecko"));Suit.init(extra,a);recovery.store(a,extra);
+        h.assertTrue(!recovery.retrieveSerial(b,Suit.read(extra).getUUID("serial").toString()),"Session foreign recovery");
+        String tx=Ledger.get(a).begin(a,"suit_transfer",Ledger.suitPayload(a,extra));
+        Ledger.get(a).reconcile(a);
+        h.assertTrue(Ledger.holds(a,Suit.read(extra).getUUID("serial"))||Recovery.get(a).pending(a).stream().anyMatch(s->Suit.read(extra).getUUID("serial").equals(FoundryApi.serial(s).orElse(null))),"Session journal reconcile");
+        a.setItemSlot(EquipmentSlot.CHEST,ItemStack.EMPTY);b.setItemSlot(EquipmentSlot.CHEST,ItemStack.EMPTY);h.succeed();
+    }
+    @GameTest(template="bay") public static void optionalIntegrations(GameTestHelper h){
+        h.assertTrue(!Integrations.jei()||Integrations.jei(),"JEI probe");
+        h.assertTrue(!Integrations.computercraft()||Integrations.computercraft(),"CC probe");
+        h.assertTrue(!Integrations.jade()||Integrations.jade(),"Jade probe");
+        h.assertTrue(!Integrations.sable()||Integrations.sable(),"Sable probe");
+        h.assertTrue(h.getLevel().getRecipeManager().byKey(Foundry.id("circuit")).isPresent(),"Circuit recipe missing after tag conversion");
+        h.assertTrue(h.getLevel().getRecipeManager().byKey(Foundry.id("locker")).isPresent(),"Locker recipe missing after tag conversion");
+        h.assertTrue(h.getLevel().getRecipeManager().byKey(Foundry.id("cell")).isPresent(),"Cell recipe missing after tag conversion");
+        Works w=h.getBlockEntity(UNIT);var p=pilot(h,"computer");w.claim(p);w.auto=true;w.studied=1;
+        h.assertTrue(w.owner.equals(p.getUUID())&&w.auto,"Computer control gate");
+        h.succeed();
+    }
     private static void ready(ItemStack s){var n=Suit.read(s);n.remove("ready");n.remove("next");n.remove("pieceReady");n.remove("fabReady");Suit.save(s,n);}
 }

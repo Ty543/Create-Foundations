@@ -11,7 +11,7 @@
       "item": "minecraft:netherite_scrap"
     },
     {
-      "item": "minecraft:redstone"
+      "tag": "c:dusts/redstone"
     },
     {
       "item": "create:zinc_ingot"
