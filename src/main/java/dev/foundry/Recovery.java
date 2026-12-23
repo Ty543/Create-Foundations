@@ -36,14 +36,46 @@ public final class Recovery extends SavedData {
         return stacks;
     }
     boolean holdsSerial(UUID serial){
+        return holdsSerial(serial,registry());
+    }
+    boolean holdsSerial(UUID serial,HolderLookup.Provider registry){
         if(serial==null)return false;
         String key=serial.toString();
         for(String id:vault.getAllKeys()){
             if(id.endsWith("/refunds"))continue;
             var records=vault.getCompound(id);
             if(records.contains(key))return true;
+            if(registry==null)continue;
+            for(String record:records.getAllKeys()){
+                var stack=ItemStack.parseOptional(registry,records.getCompound(record));
+                if(SuitStores.stackHoldsSerial(stack,serial,registry))return true;
+            }
         }
         return false;
+    }
+    boolean holdsSerialOutsideRecord(UUID serial,String exceptKey,HolderLookup.Provider registry){
+        if(serial==null)return false;
+        for(String id:vault.getAllKeys()){
+            if(id.endsWith("/refunds"))continue;
+            var records=vault.getCompound(id);
+            for(String record:records.getAllKeys()){
+                if(exceptKey!=null&&exceptKey.equals(record))continue;
+                if(serial.toString().equals(record))return true;
+                if(registry==null)continue;
+                var stack=ItemStack.parseOptional(registry,records.getCompound(record));
+                if(SuitStores.stackHoldsSerial(stack,serial,registry))return true;
+            }
+        }
+        return false;
+    }
+    static HolderLookup.Provider registry(){
+        try{
+            var server=net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+            return server==null?null:server.registryAccess();
+        }catch(Throwable e){
+            Foundry.LOG.error("Failed to resolve registry for Foundry recovery serials",e);
+            return null;
+        }
     }
     int retrieve(ServerPlayer p){
         retrieveRefunds(p);
@@ -90,7 +122,7 @@ public final class Recovery extends SavedData {
         var stack=ItemStack.parseOptional(p.registryAccess(),records.getCompound(serial));
         if(stack.isEmpty()||!Suit.allowed(stack,p))return false;
         UUID id=Suit.read(stack).hasUUID("serial")?Suit.read(stack).getUUID("serial"):parseSerial(serial);
-        if(id!=null&&serialHeldOutsideVault(p,id)){
+        if(id!=null&&(serialHeldOutsideVault(p,id)||holdsSerialOutsideRecord(id,serial,p.registryAccess()))){
             records.remove(serial);vault.put(p.getStringUUID(),records);setDirty();
             return false;
         }

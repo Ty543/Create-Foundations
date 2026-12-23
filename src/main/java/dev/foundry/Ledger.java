@@ -53,24 +53,58 @@ public final class Ledger extends SavedData {
         if(committed==null||!transferKind(committed.getString("kind")))return;
         var payload=committed.getCompound("payload");
         String committedId=committed.getString("id");
-        boolean hasSerial=payload.hasUUID("serial");
-        UUID serial=hasSerial?payload.getUUID("serial"):null;
+        var registry=registry();
+        var committedSerials=payloadSerials(payload,registry);
         boolean changed=false;
         for(String otherId:List.copyOf(journal.getAllKeys())){
             if(otherId.equals(committedId))continue;
             var tx=journal.getCompound(otherId);
             if(!"pending".equals(tx.getString("state"))||!transferKind(tx.getString("kind")))continue;
             var other=tx.getCompound("payload");
-            boolean match;
-            if(hasSerial)match=other.hasUUID("serial")&&serial.equals(other.getUUID("serial"));
-            else match=payload.contains("sourceDim")&&payload.contains("sourcePos")
-                &&other.contains("sourceDim")&&payload.getString("sourceDim").equals(other.getString("sourceDim"))
-                &&other.getLong("sourcePos")==payload.getLong("sourcePos")
-                &&(!payload.contains("sourceSlot")||!other.contains("sourceSlot")||other.getInt("sourceSlot")==payload.getInt("sourceSlot"));
-            if(!match)continue;
+            if(!transferMatch(payload,committedSerials,other,payloadSerials(other,registry)))continue;
             journal.remove(otherId);changed=true;
         }
         if(changed)setDirty();
+    }
+    static boolean transferMatch(CompoundTag incoming,java.util.Set<UUID> incomingSerials,CompoundTag pending,java.util.Set<UUID> pendingSerials){
+        if(incomingSerials!=null&&!incomingSerials.isEmpty()){
+            if(pendingSerials==null||pendingSerials.isEmpty())return false;
+            for(UUID serial:incomingSerials)if(pendingSerials.contains(serial))return true;
+            return false;
+        }
+        if(pendingSerials!=null&&!pendingSerials.isEmpty())return false;
+        return incoming!=null&&pending!=null&&incoming.contains("sourceDim")&&incoming.contains("sourcePos")
+            &&pending.contains("sourceDim")&&incoming.getString("sourceDim").equals(pending.getString("sourceDim"))
+            &&pending.getLong("sourcePos")==incoming.getLong("sourcePos")
+            &&(!incoming.contains("sourceSlot")||!pending.contains("sourceSlot")||pending.getInt("sourceSlot")==incoming.getInt("sourceSlot"));
+    }
+    static java.util.Set<UUID> payloadSerials(CompoundTag payload,HolderLookup.Provider registry){
+        var serials=new java.util.LinkedHashSet<UUID>();
+        UUID serial=payloadSerial(payload,registry);
+        if(serial!=null)serials.add(serial);
+        if(payload!=null&&payload.hasUUID("secondarySerial"))serials.add(payload.getUUID("secondarySerial"));
+        return serials;
+    }
+    static UUID payloadSerial(CompoundTag payload,HolderLookup.Provider registry){
+        if(payload==null)return null;
+        if(payload.hasUUID("serial"))return payload.getUUID("serial");
+        if(registry==null)return null;
+        UUID nested=serialFromSavedStack(payload,"suit",registry);
+        return nested!=null?nested:serialFromSavedStack(payload,"stack",registry);
+    }
+    static UUID serialFromSavedStack(CompoundTag payload,String key,HolderLookup.Provider registry){
+        if(payload==null||registry==null||key==null||!payload.contains(key))return null;
+        var stack=ItemStack.parseOptional(registry,payload.getCompound(key));
+        return FoundryApi.serial(stack).orElse(null);
+    }
+    static HolderLookup.Provider registry(){
+        try{
+            var server=net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+            return server==null?null:server.registryAccess();
+        }catch(Throwable e){
+            Foundry.LOG.error("Failed to resolve registry for Foundry ledger serials",e);
+            return null;
+        }
     }
     void markActive(String id){
         if(id==null||!journal.contains(id))return;
@@ -88,8 +122,10 @@ public final class Ledger extends SavedData {
             String kind=tx.getString("kind");
             if(!"suit_transfer".equals(kind)&&!"hangar_transfer".equals(kind)&&!"locker_swap".equals(kind)&&!"maintenance_swap".equals(kind))continue;
             var payload=tx.getCompound("payload");
+            var pendingSerials=payloadSerials(payload,level.registryAccess());
             boolean match;
-            if(serial!=null&&payload.hasUUID("serial"))match=serial.equals(payload.getUUID("serial"));
+            if(serial!=null)match=pendingSerials.contains(serial);
+            else if(!pendingSerials.isEmpty())match=false;
             else match=payload.contains("sourceDim")&&dim.equals(payload.getString("sourceDim"))
                 &&payload.contains("sourcePos")&&payload.getLong("sourcePos")==packed
                 &&(!payload.contains("sourceSlot")||payload.getInt("sourceSlot")==slot||slot<0);
@@ -223,7 +259,7 @@ public final class Ledger extends SavedData {
             &&SuitStores.sourceHolds(player.getServer(),payload.getString("sourceDim"),payload.getLong("sourcePos"),payload.contains("sourceSlot")?payload.getInt("sourceSlot"):-1,serial))
             return true;
         if(SuitStores.serialExists(player.getServer(),serial))return true;
-        if(Recovery.get(player).holdsSerial(serial))return true;
+        if(Recovery.get(player).holdsSerial(serial,player.registryAccess()))return true;
         return false;
     }
     static boolean holds(ServerPlayer player,UUID serial){

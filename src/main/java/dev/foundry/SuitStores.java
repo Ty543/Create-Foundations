@@ -60,6 +60,65 @@ final class SuitStores {
             var stand=depot.display();
             if(stand!=null&&serial.equals(FoundryApi.serial(Suit.worn(stand)).orElse(null)))return true;
         }
+        return loadedWorldHolds(server,serial,registry);
+    }
+    static boolean loadedWorldHolds(MinecraftServer server,UUID serial,HolderLookup.Provider registry){
+        if(server==null||serial==null)return false;
+        int radius=Math.max(2,Math.max(server.getPlayerList().getViewDistance(),server.getPlayerList().getSimulationDistance()))+2;
+        for(var level:server.getAllLevels()){
+            if(level==null)continue;
+            var levelRegistry=registryOf(level,registry);
+            if(loadedEntitiesHold(level,serial,levelRegistry))return true;
+            var chunks=new HashSet<Long>();
+            collectLoadedChunks(chunks,level.getSharedSpawnPos(),radius);
+            for(var player:level.players())if(player!=null)collectLoadedChunks(chunks,player.blockPosition(),radius);
+            for(var player:server.getPlayerList().getPlayers())
+                if(player!=null&&player.serverLevel()==level)collectLoadedChunks(chunks,player.blockPosition(),radius);
+            WORKS.removeIf(works->works==null||works.isRemoved()||works.getLevel()==null);
+            DEPOTS.removeIf(depot->depot==null||depot.isRemoved()||depot.getLevel()==null);
+            for(var works:WORKS)if(works.getLevel()==level)collectLoadedChunks(chunks,works.getBlockPos(),radius);
+            for(var depot:DEPOTS)if(depot.getLevel()==level)collectLoadedChunks(chunks,depot.getBlockPos(),radius);
+            for(long packed:chunks){
+                int cx=net.minecraft.world.level.ChunkPos.getX(packed),cz=net.minecraft.world.level.ChunkPos.getZ(packed);
+                var chunk=level.getChunkSource().getChunkNow(cx,cz);
+                if(chunk==null)continue;
+                for(var be:chunk.getBlockEntities().values())if(blockEntityHolds(level,be,serial,levelRegistry))return true;
+            }
+        }
+        return false;
+    }
+    static void collectLoadedChunks(java.util.Set<Long> chunks,BlockPos pos,int radius){
+        if(chunks==null||pos==null||radius<0)return;
+        int originX=pos.getX()>>4,originZ=pos.getZ()>>4;
+        for(int cx=originX-radius;cx<=originX+radius;cx++)
+            for(int cz=originZ-radius;cz<=originZ+radius;cz++)
+                chunks.add(net.minecraft.world.level.ChunkPos.asLong(cx,cz));
+    }
+    static boolean loadedEntitiesHold(ServerLevel level,UUID serial,HolderLookup.Provider registry){
+        if(level==null||serial==null)return false;
+        for(var entity:level.getAllEntities()){
+            if(entity==null||entity.isRemoved())continue;
+            if(entity instanceof net.minecraft.world.entity.item.ItemEntity item&&stackHoldsSerial(item.getItem(),serial,registry))return true;
+            if(entity instanceof net.minecraft.world.entity.decoration.ItemFrame frame&&stackHoldsSerial(frame.getItem(),serial,registry))return true;
+            if(entity instanceof ArmorStand stand){
+                for(var slot:net.minecraft.world.entity.EquipmentSlot.values())
+                    if(stackHoldsSerial(stand.getItemBySlot(slot),serial,registry))return true;
+            }
+            if(entity instanceof net.minecraft.world.Container container&&containerHolds(container,serial,registry))return true;
+        }
+        return false;
+    }
+    static boolean blockEntityHolds(ServerLevel level,BlockEntity be,UUID serial,HolderLookup.Provider registry){
+        if(level==null||be==null||serial==null)return false;
+        if(be instanceof net.minecraft.world.Container container)return containerHolds(container,serial,registry);
+        var handler=level.getCapability(net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK,be.getBlockPos(),null);
+        if(handler==null)return false;
+        for(int i=0;i<handler.getSlots();i++)if(stackHoldsSerial(handler.getStackInSlot(i),serial,registry))return true;
+        return false;
+    }
+    static boolean containerHolds(net.minecraft.world.Container container,UUID serial,HolderLookup.Provider registry){
+        if(container==null)return false;
+        for(int i=0;i<container.getContainerSize();i++)if(stackHoldsSerial(container.getItem(i),serial,registry))return true;
         return false;
     }
     static boolean sourceHolds(MinecraftServer server,String dim,long pos,int slot,UUID serial){
@@ -155,7 +214,7 @@ final class SuitStores {
     }
     static boolean stackHoldsSerial(ItemStack stack,UUID serial,HolderLookup.Provider registry){
         if(stack==null||stack.isEmpty()||serial==null)return false;
-        if(serial.equals(FoundryApi.serial(stack).orElse(null)))return true;
+        if(stack.getItem() instanceof Suit&&serial.equals(FoundryApi.serial(stack).orElse(null)))return true;
         return nestedHoldsSerial(stack,serial,registry);
     }
     static boolean nestedHoldsSerial(ItemStack stack,UUID serial){

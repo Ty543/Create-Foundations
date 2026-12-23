@@ -30,6 +30,7 @@ public final class FoundryApi {
         return Suit.worn(p).getItem() instanceof Suit?Optional.of(Suit.active(Suit.worn(p))):Optional.empty();
     }
     public static Optional<UUID> serial(ItemStack stack){
+        if(stack==null||stack.isEmpty()||!(stack.getItem() instanceof Suit))return Optional.empty();
         var n=Suit.read(stack);return n.hasUUID("serial")?Optional.of(n.getUUID("serial")):Optional.empty();
     }
     static void run(Suit item,ServerPlayer p,long now){
