@@ -259,12 +259,17 @@ final class Depot extends BlockEntity {
             if(!worn.isEmpty()&&(!rack.isItemValid(key,worn)||!Suit.allowed(worn,p)))return false;
             if(!stored.isEmpty()&&(!(stored.getItem() instanceof Suit a)||a.form.shell()||!Suit.allowed(stored,p)))return false;
             if(worn.isEmpty()&&stored.isEmpty())return false;
+            if(worn.getItem() instanceof Suit)Suit.init(worn,p);
+            if(stored.getItem() instanceof Suit)Suit.init(stored,p);
             if(!worn.isEmpty()){
                 var n=Suit.read(worn);
                 if(n.getLong("ready")>p.level().getGameTime())return false;
                 n.putBoolean("on",false);Suit.save(worn,n);
             }
-            String tx=Ledger.get(p).begin(p,"locker_swap",sourcePayload(p,worn.isEmpty()?stored:worn,key));
+            var payload=sourcePayload(p,worn.isEmpty()?stored:worn,key);
+            if(!worn.isEmpty()&&!stored.isEmpty()&&Suit.read(stored).hasUUID("serial"))
+                payload.putUUID("secondarySerial",Suit.read(stored).getUUID("serial"));
+            String tx=Ledger.get(p).begin(p,"locker_swap",payload);
             p.setItemSlot(EquipmentSlot.CHEST,ItemStack.EMPTY);
             if(!stored.isEmpty()&&!Suit.fit(p,stored,35)){p.setItemSlot(EquipmentSlot.CHEST,worn);Ledger.get(p).rollback(tx);return false;}
             rack.setStackInSlot(key,worn);

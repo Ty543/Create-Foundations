@@ -94,6 +94,14 @@ Run the commands in the README from the project root with a JDK 21. GameTest run
 | shellClaim | Keep a pending `recovery_claim` from duplicating a shell deployed in an Omni core `outer` compound |
 | staleVault | Drop a stale vault entry on login when the original suit is already packed in a suitcase |
 | unrelatedPacked | Ignore `packed` NBT on ordinary paper so a missing suit still vaults from `recovery_claim` |
+| twoFrames | Swap two locker suits after a pending journal for the stored frame, pack and archive the retrieved suit, relog, and keep one serial |
+| freshLocker | Take a fresh uninitialized locker suit and keep an older pending serialized journal for that slot |
+| legacyMismatch | Commit a serial-less locker transfer and leave an older pending serialized journal at the same slot |
+| legacyRetry | Retry a locker take whose older pending journal stores the serial only inside the saved suit stack |
+| vaultOuter | Store an Omni core with a deployed outer shell in the recovery vault and refuse a duplicate shell claim |
+| droppedCase | Drop a suitcase holding a suit and refuse stale vault delivery of that serial |
+| chestVault | Store a suitcase holding a suit in a loaded chest and refuse stale vault delivery of that serial |
+| unrelatedSerial | Ignore a matching `serial` tag on ordinary paper so vault retrieval still returns the legitimate suit |
 
 The suite calls internal actions with fake players and clears cooldowns when testing a sequence. It does not simulate every input, a real player's travel, shell ability behavior, packet latency, or two networked clients. The machine reload test is an in-memory serialization round trip. The active-system smoke test does not validate each environmental effect. The resource audit checks JSON parsing, internal ingredient references and cycles, geometry counts and dimensions, names, file signatures and packaged bytes. It cannot establish survival balance, visual fit, audio quality or that every external ingredient is accessible.
 
@@ -275,5 +283,23 @@ This checkpoint was recorded on 23 December 2026 from `cursor/round6-audit-fixes
 Archive SHA-256: `e3ecb81102257185006ac069fda7637e29173f6faf9e1720ad34db918be26ee7`. Archive size: 1,374,134 bytes.
 
 The six new GameTests cover dock and locker transfer retries that supersede older pending journals, an unloaded locker retry after login, Omni outer-shell recovery, stale vault delivery, and unrelated `packed` NBT. Committing a transfer journal also removes other pending transfer records for the same serial. SuitStores inspects Omni `outer` compounds and only reads `packed` data from Foundry suitcases. Recovery drops a vault entry when that serial already exists outside the vault.
+
+Live client review of consent, two networked clients and the exact Gears & Footsteps pack export remain outstanding.
+
+## Round-7 audit packaged checkpoint
+
+This checkpoint was recorded on 23 December 2026 from `cursor/round7-audit-fixes-95b7` after the independent Codex CLI re-test of `df5d2a1`. Java 21 ran the five required commands. Every required GameTest suite discovered 80 tests and reported `All 80 required tests passed`.
+
+| Command | Result |
+|---|---|
+| `./gradlew build` | BUILD SUCCESSFUL |
+| `python3 tools/audit.py build/libs/create_foundry-1.21.1-0.1.0-dev.jar` | 11 service lessons, 482 acceptance records, packaged resources match, 60 recipes, 30 rigs, 435 localization keys |
+| `./gradlew runGameTestServer` | 80 tests, all passed |
+| `./gradlew runPackagedTests` | 80 tests, all passed. Archive loaded from build/installed-base/mods |
+| `./gradlew runPackagedTests -PwithTools -PwithFlight` | 80 tests, all passed. JEI, Jade, CC: Tweaked and Sable loaded |
+
+Archive SHA-256: `3e784d9c0ab43e02395f247359403e92a12c3c91cae85ade02c8123b68967029`. Archive size: 1,381,338 bytes.
+
+The eight new GameTests cover two-suit locker retries, fresh uninitialized locker takes, serial-less versus serialized journal matching, legacy suit-stack serials, vaulted Omni outer shells, dropped suitcases, chest-stored suitcases, and unrelated `serial` tags. Locker swaps journal both involved serials. Fresh suits receive a serial before the transfer payload is written. Serial-less commits and cancels no longer erase serialized journals. Recovery inspects nested vault stacks. SuitStores scans loaded dropped items and vanilla containers without loading chunks. `FoundryApi.serial` reads identities only from Foundry suits.
 
 Live client review of consent, two networked clients and the exact Gears & Footsteps pack export remain outstanding.

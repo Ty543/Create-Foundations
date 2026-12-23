@@ -1669,6 +1669,192 @@ public class FoundryTests {
         h.assertTrue(!Ledger.holds(p,serial),"Unrelated packed recovery delivered the suit onto the player");
         h.succeed();
     }
+    @GameTest(template="bay") public static void twoFrames(GameTestHelper h){
+        var p=pilot(h,"two_frames");p.moveTo(h.absolutePos(UNIT.above(4)),0,0);h.getLevel().addFreshEntity(p);
+        var pos=UNIT.above(4);h.setBlock(pos,Foundry.block("locker"));
+        Depot depot=h.getBlockEntity(pos);depot.owner=p.getUUID();
+        var stored=new ItemStack(Foundry.item("strider"));Suit.init(stored,p);
+        var worn=new ItemStack(Foundry.item("falcon"));Suit.init(worn,p);
+        var serialA=Suit.read(stored).getUUID("serial");
+        var serialB=Suit.read(worn).getUUID("serial");
+        depot.rack.setStackInSlot(0,stored);
+        String oldTx=Ledger.get(p).begin(p,"locker_swap",depot.sourcePayload(p,stored,0));
+        h.assertTrue(Ledger.get(p).pending(oldTx),"Two-suit locker journal missing");
+        h.assertTrue(Suit.fit(p,worn,0),"Two-suit locker could not equip the worn frame");
+        h.assertTrue(depot.action(p,0)&&serialA.equals(FoundryApi.serial(Suit.worn(p)).orElse(null)),"Two-suit locker swap failed");
+        h.assertTrue(serialB.equals(FoundryApi.serial(depot.rack.getStackInSlot(0)).orElse(null)),"Two-suit locker did not store the worn frame");
+        h.assertTrue(!Ledger.get(p).pending(oldTx),"Two-suit locker left the retrieved suit journal pending");
+        packWorn(p);
+        archivePacked(h,p);
+        cycleLogin(p);
+        Ledger.get(p).reconcile(p);
+        int copiesA=archivedSerialCopies(h,p,serialA);
+        int copiesB=worldSerialCopies(h,p,serialB);
+        h.assertTrue(copiesA==1,"Two-suit locker duplicated retrieved serial copies="+copiesA);
+        h.assertTrue(copiesB==1,"Two-suit locker duplicated stored serial copies="+copiesB);
+        h.assertTrue(!Ledger.holds(p,serialA),"Two-suit locker restored a duplicate onto the player");
+        h.succeed();
+    }
+    @GameTest(template="bay") public static void freshLocker(GameTestHelper h){
+        var p=pilot(h,"fresh_locker");p.moveTo(h.absolutePos(UNIT.above(4)),0,0);h.getLevel().addFreshEntity(p);
+        var pos=UNIT.above(4);h.setBlock(pos,Foundry.block("locker"));
+        Depot depot=h.getBlockEntity(pos);depot.owner=p.getUUID();
+        var suit=new ItemStack(Foundry.item("manta"));Suit.init(suit,p);
+        var serial=Suit.read(suit).getUUID("serial");
+        depot.rack.setStackInSlot(0,suit);
+        String oldTx=Ledger.get(p).begin(p,"locker_swap",depot.sourcePayload(p,suit,0));
+        h.assertTrue(Ledger.get(p).pending(oldTx),"Fresh locker journal missing");
+        depot.beginInternalTransfer();
+        try{depot.rack.setStackInSlot(0,new ItemStack(Foundry.item("gecko")));}
+        finally{depot.endInternalTransfer();}
+        h.assertTrue(!Suit.read(depot.rack.getStackInSlot(0)).hasUUID("serial"),"Fresh locker suit was already initialized");
+        h.assertTrue(depot.action(p,0)&&Suit.worn(p).getItem() instanceof Suit,"Fresh locker take failed");
+        h.assertTrue(Ledger.get(p).pending(oldTx),"Fresh locker erased the older serialized journal");
+        Ledger.get(p).reconcile(p);
+        h.assertTrue(serial.equals(FoundryApi.serial(inventorySerial(p,serial)).orElse(null))||serial.equals(FoundryApi.serial(Suit.worn(p)).orElse(null)),"Fresh locker lost the original serialized suit");
+        h.assertTrue(!Ledger.get(p).pending(oldTx),"Fresh locker left the restored journal pending");
+        h.succeed();
+    }
+    @GameTest(template="bay") public static void legacyMismatch(GameTestHelper h){
+        var p=pilot(h,"legacy_mismatch");p.moveTo(h.absolutePos(UNIT.above(4)),0,0);h.getLevel().addFreshEntity(p);
+        var pos=UNIT.above(4);h.setBlock(pos,Foundry.block("locker"));
+        Depot depot=h.getBlockEntity(pos);depot.owner=p.getUUID();
+        var suit=new ItemStack(Foundry.item("strider"));Suit.init(suit,p);
+        depot.rack.setStackInSlot(0,suit);
+        String oldTx=Ledger.get(p).begin(p,"locker_swap",depot.sourcePayload(p,suit,0));
+        var bare=new net.minecraft.nbt.CompoundTag();
+        bare.putString("sourceDim",h.getLevel().dimension().location().toString());
+        bare.putLong("sourcePos",depot.getBlockPos().asLong());
+        bare.putInt("sourceSlot",0);
+        String freshTx=Ledger.get(p).begin(p,"locker_swap",bare);
+        Ledger.get(p).commit(freshTx);
+        h.assertTrue(Ledger.get(p).pending(oldTx),"Serial-less commit erased the older serialized journal");
+        h.succeed();
+    }
+    @GameTest(template="bay") public static void legacyRetry(GameTestHelper h){
+        var p=pilot(h,"legacy_retry");p.moveTo(h.absolutePos(UNIT.above(4)),0,0);h.getLevel().addFreshEntity(p);
+        var pos=UNIT.above(4);h.setBlock(pos,Foundry.block("locker"));
+        Depot depot=h.getBlockEntity(pos);depot.owner=p.getUUID();
+        var suit=new ItemStack(Foundry.item("strider"));Suit.init(suit,p);
+        var serial=Suit.read(suit).getUUID("serial");
+        depot.rack.setStackInSlot(0,suit);
+        var payload=depot.sourcePayload(p,suit,0);
+        payload.remove("serial");
+        String oldTx=Ledger.get(p).begin(p,"locker_swap",payload);
+        h.assertTrue(Ledger.get(p).pending(oldTx),"Legacy retry journal missing");
+        h.assertTrue(!payload.hasUUID("serial"),"Legacy retry payload still had a top-level serial");
+        h.assertTrue(depot.action(p,0)&&serial.equals(FoundryApi.serial(Suit.worn(p)).orElse(null)),"Legacy retry locker transfer failed");
+        h.assertTrue(!Ledger.get(p).pending(oldTx),"Legacy retry left the nested-serial journal pending");
+        packWorn(p);
+        archivePacked(h,p);
+        cycleLogin(p);
+        Ledger.get(p).reconcile(p);
+        int copies=archivedSerialCopies(h,p,serial);
+        h.assertTrue(copies==1,"Legacy retry duplicated serial copies="+copies);
+        h.assertTrue(!Ledger.holds(p,serial),"Legacy retry restored a duplicate onto the player");
+        h.succeed();
+    }
+    @GameTest(template="bay") public static void vaultOuter(GameTestHelper h){
+        var p=pilot(h,"vault_outer");p.moveTo(h.absolutePos(new BlockPos(2,8,2)),0,0);h.getLevel().addFreshEntity(p);
+        var core=new ItemStack(Foundry.item("omni"));Suit.fit(p,core,0);
+        p.getPersistentData().putInt("foundry_shells",127);
+        Works w=h.getBlockEntity(UNIT);w.claim(p);
+        var shell=new ItemStack(Foundry.item("aegis"));Suit.init(shell,p);
+        var shellSerial=Suit.read(shell).getUUID("serial");
+        var coreSerial=Suit.read(Suit.worn(p)).getUUID("serial");
+        w.inventory.setStackInSlot(9,shell);w.action(p,11);
+        ready(Suit.worn(p));Control.apply(p,46);
+        h.assertTrue(Suit.read(Suit.worn(p)).contains("outer"),"Vault outer core did not deploy the shell");
+        var vaulted=Suit.worn(p).copy();
+        p.setItemSlot(EquipmentSlot.CHEST,ItemStack.EMPTY);
+        Recovery.get(p).store(p,vaulted);
+        h.assertTrue(Recovery.get(p).holdsSerial(shellSerial),"Vaulted Omni core hid the nested outer shell");
+        Recovery.get(p).store(p,shell.copy());
+        String tx=Ledger.get(p).begin(p,"recovery_claim",Ledger.suitPayload(p,shell));
+        Ledger.get(p).reconcile(p);
+        h.assertTrue(!Ledger.holds(p,shellSerial),"Vaulted Omni recovery claim duplicated the outer shell");
+        h.assertTrue(!Recovery.get(p).retrieveSerial(p,shellSerial.toString()),"Vaulted Omni delivered a nested outer shell");
+        h.assertTrue(!Ledger.holds(p,shellSerial),"Vaulted Omni retrieve duplicated the outer shell");
+        h.assertTrue(Recovery.get(p).holdsSerial(coreSerial),"Vaulted Omni core disappeared");
+        h.assertTrue(Recovery.get(p).retrieveSerial(p,coreSerial.toString()),"Vaulted Omni core could not be retrieved");
+        h.assertTrue(SuitStores.holdsAnywhere(p,shellSerial),"Retrieved Omni core lost the nested outer shell");
+        h.assertTrue(!Ledger.get(p).pending(tx),"Vaulted Omni recovery claim stayed pending");
+        int copies=SuitStores.holdsAnywhere(p,shellSerial)?1:0;
+        if(Ledger.holds(p,shellSerial))copies++;
+        h.assertTrue(copies==1,"Vaulted Omni outer shell copies="+copies);
+        h.succeed();
+    }
+    @GameTest(template="bay") public static void droppedCase(GameTestHelper h){
+        var p=pilot(h,"dropped_case");p.moveTo(h.absolutePos(UNIT.above(6)),0,0);h.getLevel().addFreshEntity(p);
+        var suit=new ItemStack(Foundry.item("falcon"));Suit.init(suit,p);
+        var serial=Suit.read(suit).getUUID("serial");
+        var bag=new ItemStack(Foundry.item("suitcase"));
+        var tag=Suit.read(bag);tag.put("packed",suit.save(p.registryAccess()));Suit.save(bag,tag);
+        var drop=new net.minecraft.world.entity.item.ItemEntity(h.getLevel(),p.getX(),p.getY(),p.getZ(),bag);
+        h.getLevel().addFreshEntity(drop);
+        Recovery.get(p).store(p,suit.copy());
+        String tx=Ledger.get(p).begin(p,"recovery_claim",Ledger.suitPayload(p,suit));
+        h.assertTrue(SuitStores.serialExists(p.getServer(),serial),"Dropped suitcase serial was invisible");
+        Recovery.join(new net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent(p));
+        h.assertTrue(!Recovery.get(p).holdsSerial(serial),"Login kept the dropped-suitcase vault entry");
+        h.assertTrue(!Ledger.holds(p,serial),"Login delivered a duplicate of the dropped suitcase suit");
+        h.assertTrue(SuitStores.stackHoldsSerial(drop.getItem(),serial,p.registryAccess()),"Login lost the dropped suitcase suit");
+        h.assertTrue(!Ledger.get(p).pending(tx),"Login left the dropped-suitcase claim pending");
+        int copies=worldSerialCopies(h,p,serial);
+        h.assertTrue(copies==1,"Dropped suitcase duplicated serial copies="+copies);
+        drop.discard();
+        h.succeed();
+    }
+    @GameTest(template="bay") public static void chestVault(GameTestHelper h){
+        var p=pilot(h,"chest_vault");p.moveTo(h.absolutePos(UNIT.above(6)),0,0);h.getLevel().addFreshEntity(p);
+        var suit=new ItemStack(Foundry.item("manta"));Suit.init(suit,p);
+        var serial=Suit.read(suit).getUUID("serial");
+        var bag=new ItemStack(Foundry.item("suitcase"));
+        var tag=Suit.read(bag);tag.put("packed",suit.save(p.registryAccess()));Suit.save(bag,tag);
+        BlockPos chestPos=UNIT.offset(-2,0,0);h.setBlock(chestPos,Blocks.CHEST);
+        ((net.minecraft.world.Container)h.getBlockEntity(chestPos)).setItem(0,bag);
+        Recovery.get(p).store(p,suit.copy());
+        String tx=Ledger.get(p).begin(p,"recovery_claim",Ledger.suitPayload(p,suit));
+        h.assertTrue(SuitStores.serialExists(p.getServer(),serial),"Chest suitcase serial was invisible");
+        Recovery.join(new net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent(p));
+        h.assertTrue(!Recovery.get(p).holdsSerial(serial),"Login kept the chest vault entry");
+        h.assertTrue(!Ledger.holds(p,serial),"Login delivered a duplicate of the chest suitcase suit");
+        var stored=((net.minecraft.world.Container)h.getBlockEntity(chestPos)).getItem(0);
+        h.assertTrue(SuitStores.stackHoldsSerial(stored,serial,p.registryAccess()),"Login lost the chest suitcase suit");
+        h.assertTrue(!Ledger.get(p).pending(tx),"Login left the chest vault claim pending");
+        int copies=archivedSerialCopies(h,p,serial);
+        h.assertTrue(copies==1,"Chest vault duplicated serial copies="+copies);
+        h.succeed();
+    }
+    @GameTest(template="bay") public static void unrelatedSerial(GameTestHelper h){
+        var p=pilot(h,"unrelated_serial");p.moveTo(h.absolutePos(UNIT.above(6)),0,0);h.getLevel().addFreshEntity(p);
+        var suit=new ItemStack(Foundry.item("gecko"));Suit.init(suit,p);
+        var serial=Suit.read(suit).getUUID("serial");
+        Recovery.get(p).store(p,suit);
+        var paper=new ItemStack(Items.PAPER);
+        var tag=Suit.read(paper);tag.putUUID("serial",serial);Suit.save(paper,tag);
+        p.getInventory().add(paper);
+        h.assertTrue(FoundryApi.serial(paper).isEmpty(),"Paper serial tag counted as a suit identity");
+        h.assertTrue(!SuitStores.holdsAnywhere(p,serial),"Paper serial tag counted as the vaulted suit");
+        h.assertTrue(Recovery.get(p).retrieveSerial(p,serial.toString()),"Unrelated serial blocked legitimate vault retrieval");
+        h.assertTrue(serial.equals(FoundryApi.serial(inventorySerial(p,serial)).orElse(null)),"Unrelated serial dropped the legitimate suit");
+        h.assertTrue(p.getInventory().countItem(Items.PAPER)==1,"Unrelated serial consumed the paper");
+        h.succeed();
+    }
+    static int worldSerialCopies(GameTestHelper h,net.minecraft.server.level.ServerPlayer p,java.util.UUID serial){
+        int n=archivedSerialCopies(h,p,serial);
+        var registry=p.registryAccess();
+        for(var entity:h.getLevel().getAllEntities()){
+            if(entity==null||entity.isRemoved())continue;
+            if(entity instanceof net.minecraft.world.entity.item.ItemEntity item&&SuitStores.stackHoldsSerial(item.getItem(),serial,registry))n++;
+            else if(entity instanceof net.minecraft.world.Container container){
+                for(int i=0;i<container.getContainerSize();i++)if(SuitStores.stackHoldsSerial(container.getItem(i),serial,registry))n++;
+            }
+        }
+        if(h.getBlockState(UNIT.above(4)).is(Foundry.block("locker"))&&h.getBlockEntity(UNIT.above(4)) instanceof Depot depot)
+            for(int i=0;i<depot.rack.getSlots();i++)if(SuitStores.stackHoldsSerial(depot.rack.getStackInSlot(i),serial,registry))n++;
+        return n;
+    }
     static void packWorn(net.minecraft.server.level.ServerPlayer p){
         var worn=Suit.worn(p);
         var bag=new ItemStack(Foundry.item("suitcase"));
