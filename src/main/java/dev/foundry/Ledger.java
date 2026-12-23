@@ -35,13 +35,42 @@ public final class Ledger extends SavedData {
         flush(player.getServer());
         return id;
     }
-    void commit(String id){mark(id,"committed");}
+    void commit(String id){
+        if(id!=null&&journal.contains(id))supersedeTransfers(journal.getCompound(id));
+        mark(id,"committed");
+    }
     void rollback(String id){mark(id,"rollback");}
     void mark(String id,String state){
         if(id==null||!journal.contains(id))return;
         var tx=journal.getCompound(id);tx.putString("state",state);journal.put(id,tx);setDirty();
         if(!"pending".equals(state))journal.remove(id);
         flush(serverOf(tx));
+    }
+    static boolean transferKind(String kind){
+        return "suit_transfer".equals(kind)||"hangar_transfer".equals(kind)||"locker_swap".equals(kind)||"maintenance_swap".equals(kind);
+    }
+    void supersedeTransfers(CompoundTag committed){
+        if(committed==null||!transferKind(committed.getString("kind")))return;
+        var payload=committed.getCompound("payload");
+        String committedId=committed.getString("id");
+        boolean hasSerial=payload.hasUUID("serial");
+        UUID serial=hasSerial?payload.getUUID("serial"):null;
+        boolean changed=false;
+        for(String otherId:List.copyOf(journal.getAllKeys())){
+            if(otherId.equals(committedId))continue;
+            var tx=journal.getCompound(otherId);
+            if(!"pending".equals(tx.getString("state"))||!transferKind(tx.getString("kind")))continue;
+            var other=tx.getCompound("payload");
+            boolean match;
+            if(hasSerial)match=other.hasUUID("serial")&&serial.equals(other.getUUID("serial"));
+            else match=payload.contains("sourceDim")&&payload.contains("sourcePos")
+                &&other.contains("sourceDim")&&payload.getString("sourceDim").equals(other.getString("sourceDim"))
+                &&other.getLong("sourcePos")==payload.getLong("sourcePos")
+                &&(!payload.contains("sourceSlot")||!other.contains("sourceSlot")||other.getInt("sourceSlot")==payload.getInt("sourceSlot"));
+            if(!match)continue;
+            journal.remove(otherId);changed=true;
+        }
+        if(changed)setDirty();
     }
     void markActive(String id){
         if(id==null||!journal.contains(id))return;
